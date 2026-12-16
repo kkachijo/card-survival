@@ -79,7 +79,7 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 40px}
 </style>
 <section id="setup" hidden>
   <h2>한 화면에서 하기</h2>
-  <p>폰이나 컴퓨터 하나를 돌려가며 하는 버전이에요. 시작하면 각자 캐릭터와 가호 카드를 뽑고, 필드는 룰렛으로 정해져요.</p>
+  <p>폰이나 컴퓨터 하나를 돌려가며 하는 버전이에요. 시작하면 차례 순서를 랜덤으로 정하고, 각자 캐릭터와 가호 카드를 뽑고, 필드는 룰렛으로 정해져요. 3턴까지는 공격할 수 없고, 몬스터는 6턴부터 나와요.</p>
   <label>인원 <select id="np"></select></label>
   <div id="names"></div>
   <button class="pri" id="bStart">게임 시작</button>
@@ -269,6 +269,31 @@ html{background:#060a14}
 @keyframes winA{50%{box-shadow:0 0 0 6px rgba(255,215,106,.6),0 0 30px #ffd76a}}
 .pop{animation:popA .45s cubic-bezier(.2,1.7,.4,1) both}
 @media (prefers-reduced-motion:reduce){#wx{display:none}.flip .f0{display:none}.flip .f1{transform:none}}
+/* 차례 번호, 패시브 줄, 초반 규칙 */
+.pl .sn{display:inline-grid;place-items:center;min-width:24px;height:24px;margin-right:7px;padding:0 4px;border-radius:12px;background:rgba(255,255,255,.13);font:600 13px/1 "Noto Sans KR",sans-serif;vertical-align:3px}
+.pl.now .sn{background:var(--blue);color:var(--bg)}
+.pl .psv{display:block;width:100%;min-height:0;margin:7px 0 2px;padding:5px 9px;text-align:left;font-size:12.5px;line-height:1.42;color:#dfe6f3;background:rgba(255,215,106,.08);border:1px solid rgba(255,215,106,.32);border-radius:8px}
+.pl .psv>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pl .psv b{color:#ffd76a}
+.pl .psv:hover{background:rgba(255,215,106,.15)}
+#fban .peace{border-color:#6fbf8f}
+#fban .peace span{color:#cfeedd}
+/* 순서 정하기 · 전직 연출 */
+#fxo.ordbg{background:rgba(3,6,14,.96)}
+#fxo.jobbg{background:radial-gradient(circle,rgba(52,30,92,.93),rgba(0,0,0,.96))}
+.ord{list-style:none;padding:0;margin:4px 0;width:min(92vw,380px);display:grid;gap:6px}
+.ord.two{grid-template-columns:1fr 1fr;width:min(94vw,520px)}
+.ord li{display:flex;gap:12px;align-items:center;background:#141c2d;border:1px solid transparent;border-radius:10px;padding:7px 12px;text-align:left}
+.ord li b{font-family:"Do Hyeon";font-weight:400;font-size:22px;min-width:28px;color:#9aa7bf}
+.ord li span{font-family:"Do Hyeon";font-size:22px;opacity:.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ord li.on{background:#33301f;border-color:#ffd76a;animation:popA .3s both}
+.ord li.on b{color:#ffd76a}
+.ord li.on span{opacity:1}
+.psx{width:min(92vw,440px);text-align:left;background:rgba(255,215,106,.1);border:1px solid rgba(255,215,106,.5);border-radius:12px;padding:8px 12px;animation:popA .35s .3s both}
+.psx b{display:block;font-family:"Do Hyeon";font-weight:400;font-size:20px;color:#ffd76a}
+.psx span{font-size:14px;line-height:1.5;color:#eef2fa}
+.psx.u{background:rgba(120,160,255,.1);border-color:rgba(120,160,255,.5);animation-delay:.45s}
+.psx.u b{color:#a9c4ff}
 </style>
 <section id="board">
   <div id="net" hidden></div>
@@ -588,18 +613,33 @@ function overText(){if(!S||!S.over)return'';if(S.over.win>=0&&P(S.over.win))retu
 /* 데미지 말고 체력이 바로 깎이는 효과 (이펙트 포함) */
 function hurt(t,n,why,k,src){if(!t||t.dead)return;n=Math.max(0,Math.floor(n)||0);if(!n)return;t.hpPre=t.hp;const pre=t.hp;t.hp-=n;if(src)t.lastBy=ix(src);fx('hit',{p:ix(t),n,pre,hp:t.hp,k:k||'true',src:src?ix(src):null,why:why||''})}
 function fxB(t,l,o){fx('block',{p:ix(t),l,src:o&&o.src?ix(o.src):null,why:(o&&o.why)||''})}
+/* 초반 규칙: 3턴까지 공격 금지, 5턴까지 몬스터 없음 */
+const PEACE=3,NOMON=5;
+const peace=()=>!!S&&S.round<=PEACE;
+function isAtk(d){if(!d||d.react)return false;return d.t==='atk'||isT(d,'mag')||(d.t==='skill'&&(!!d.dmg||['ram','halve','oreo','bigbang'].includes(d.fx)))||d.fx==='boom'||d.fx==='nuke'}
+function roundNote(){if(S.round===PEACE+1){log(`⚔️ ${S.round}턴부터 공격할 수 있어요`);fx('note',{p:-1,l:`⚔️ ${S.round}턴! 이제 공격할 수 있어요`})}
+ if(S.round===NOMON+1){log(`👹 ${S.round}턴부터 몬스터가 나올 수 있어요`);fx('note',{p:-1,l:`👹 ${S.round}턴! 이제 몬스터가 나올 수 있어요`})}}
+/* 패시브 이름과 설명 나누기 ("둔갑술: ..." → ['둔갑술','...']) */
+function psSplit(j){const t=PASS[j]||'';const k=t.indexOf(':');return k>0?[t.slice(0,k).trim(),t.slice(k+1).trim()]:['',t]}
+const ultOf=j=>ULT[j]&&!['크로노스','경찰'].includes(j)?ULT[j]:null;
+function jobInfo(p){const j=J(p)||{},[pn,pd]=psSplit(p.job),u=ultOf(p.job);
+ openM(`<h2>${esc(p.name)} · ${esc(p.job)}</h2><p style="color:var(--sub)">${esc(p.base)} 출신 · 직업 능력치 공${esc(j.a)} 방${esc(j.d)} 체${esc(j.h)} 마${esc(j.m)}</p><p><b>✨ 패시브${pn?' · '+esc(pn):''}</b><br>${esc(pd||'없음')}</p>${u?`<p><b>⚡ 전용기 · ${esc(u[0])}</b><br>${esc(u[1])}</p>`:''}<div class="row"><button data-c>닫기</button></div>`);$('#mb [data-c]').onclick=()=>closeM()}
 
 /* ---------- 직업 ---------- */
-function setJob(p,nj,o={}){const om={},oh=J(p).h+fd(p,'h')+gB(p,'h');K3.forEach(k=>om[k]=maxS(p,k));
+function setJob(p,nj,o={}){const oj=p.job,om={},oh=J(p).h+fd(p,'h')+gB(p,'h');K3.forEach(k=>om[k]=maxS(p,k));
  p.job=nj;p.ov=o.ov||null;p.swp=null;K3.forEach(k=>p.cur[k]=Math.max(0,maxS(p,k)-(om[k]-p.cur[k])));p.hp+=J(p).h+fd(p,'h')+gB(p,'h')-oh;
  p.jobR=S.round;p.dodge=nj==='소드 마스터'?2:0;p.sw=0;p.holy=0;p.hunger=0;p.charm=0;p.taint=0;p.vik=0;p.duel=0;p.medUsed=-1;p.elfReady=nj==='엘프';p.elfAt=S.round;p.ass=false;p.madQ=false;p.soldier=0;p.ki=0;
  if(!o.keepUlt){p.hand=p.hand.filter(c=>c.k!=='ult')}
  if(!o.noUlt&&ULT[nj]&&!['크로노스','경찰'].includes(nj)){p.hand.push({u:nu(),k:'ult',job:nj,ready:S.round+(nj==='마왕'?5:3),x:1})}
- log(`${p.name}: ${nj}(으)로 전직`)}
+ log(`${p.name}: ${nj}(으)로 전직`);if(nj!==oj)fx('job',{p:ix(p),j:nj,o:oj||'',h:o.h||'',u:o.noUlt?0:1})}
 function canJob(p,j){const r=JOB[j].r;return p.job!==j&&(r==='모두'||r===p.base)}
 
 /* ---------- 카드 뽑기 / 함정 / 몬스터 ---------- */
-function rawDraw(){if(!S.deck.length){if(!S.grave.length)return null;S.deck=shuffle(S.grave);S.grave=[];log('덱이 떨어져 묘지를 섞어 새 덱을 만들었어요')}return S.deck.pop()}
+function rawDraw(){if(!S.deck.length){if(!S.grave.length)return null;S.deck=shuffle(S.grave);S.grave=[];log('덱이 떨어져 묘지를 섞어 새 덱을 만들었어요')}let c=S.deck.pop();
+ /* 5턴까지는 몬스터가 안 나옴: 덱 아무 곳(맨 위 말고)에 다시 넣고 다음 카드 */
+ if(c&&S.round<=NOMON&&D(c).t==='mon'){if(!S.deck.length&&S.grave.length){S.deck=shuffle(S.grave);S.grave=[];log('덱이 떨어져 묘지를 섞어 새 덱을 만들었어요')}
+  for(let t=0;t<80&&D(c).t==='mon'&&S.deck.some(x=>D(x).t!=='mon');t++){S.deck.splice(R(S.deck.length),0,c);c=S.deck.pop()}}
+ return c}
 async function draw(p,n=1){for(let i=0;i<n;i++){const c=rawDraw();if(!c){log('덱과 묘지가 모두 비었어요');return}await receive(p,c);if(S.over||p.dead)return}}
 async function receive(p,c){const d=D(c);if(d.t==='trap'){log(`${p.name}: 함정 「${d.n}」!`);await trap(p,c);return}if(d.t==='mon'){spawn(p,c);return}p.hand.push(c)}
 async function pickRand(p,cards,n,title){if(n<=0||!cards.length)return[];n=Math.min(n,cards.length);if(p.job==='거너'){const u=await pickCards(title+' (거너: 직접 고름)',cards,n,{noCancel:1,who:ix(p)});return cards.filter(c=>u.includes(c.u))}return shuffle(cards.slice()).slice(0,n)}
@@ -609,8 +649,8 @@ async function trap(p,c){const d=D(c);toGrave(c);fx('trap',{p:ix(p),k:c.k});
   if(r){rmHand(p,r);toGrave(r);log(`${p.name}: ${cname(r)}로 함정 무시`);useFx(p,r.k,null,'함정 무시','');return}}
  switch(d.n){
  case'지진':for(const q of alive()){const g=await pickRand(q,q.hand,2,`${q.name}: 지진으로 삭제할 카드`);g.forEach(x=>{rmHand(q,x);toGrave(x)});}log('지진: 모두 카드 2장 삭제');break;
- case'푸른 달의 밤':setJob(p,'구미호',{noUlt:1});break;
- case'붉은 달의 밤':setJob(p,'웨어울프',{noUlt:1});break;
+ case'푸른 달의 밤':setJob(p,'구미호',{noUlt:1,h:'🌙 푸른 달의 밤!'});break;
+ case'붉은 달의 밤':setJob(p,'웨어울프',{noUlt:1,h:'🌕 붉은 달의 밤!'});break;
  case'악마의 성배':{const r=await choose('악마의 성배',[{l:'체력 -10',v:'h'},{l:'마력 -10',v:'m'}],{noCancel:1,who:ix(p)});if(r==='h')hurt(p,10,'악마의 성배','trap');else debuff(p,'m',10);log(`${p.name}: 악마의 성배 ${r==='h'?'체력':'마력'} -10`);break}
  case'능지처참':{const r=await choose('능지처참: 1턴간 0이 될 능력치',K3.map(k=>({l:KN[k],v:k})),{noCancel:1,who:ix(p)});p.zero=r;addPend({seat:ix(p),at:S.round+1,ty:'unzero',p:ix(p)});log(`${p.name}: ${KN[r]} 1턴간 0`);break}
  case'화이트 아웃':{p.frozen+=1;const g=await pickRand(p,p.hand,1,'버릴 카드');g.forEach(x=>{rmHand(p,x);toGrave(x)});log(`${p.name}: 1턴 빙결, 카드 1장 버림`);break}
@@ -653,7 +693,7 @@ async function runPend(s){const due=S.pend.filter(e=>e.seat===s&&S.round>=e.at);
   case'aura':foes(p).forEach(q=>hurt(q,30,'치유의 오라 반전','ult',p));log(`치유의 오라 반전: ${p.name} 빼고 모두 체력 -30`);break;
   case'ass':if(!P(e.t).dead){P(e.t).perm.d-=15;log(`음영극살: ${P(e.t).name} 방어 영구 -15`)}p.assUntil=0;break;
   case'nuke':if(!P(e.t).dead){const q=P(e.t);hurt(q,Math.max(0,q.hp),'☢ 뉴클리어','boom',p);q.hp=Math.min(q.hp,0);log(`☢ 뉴클리어: ${q.name}`)}break;
-  case'mashinEnd':if(!p.dead){setJob(p,'마왕',{noUlt:1,keepUlt:1});p.frozen+=1;debuff(p,'d',Math.floor(avail(p,'d')/2));log(`${p.name}: 마신 해제, 1턴 빙결, 방어 절반`)}break;
+  case'mashinEnd':if(!p.dead){setJob(p,'마왕',{noUlt:1,keepUlt:1,h:'마신 해제'});p.frozen+=1;debuff(p,'d',Math.floor(avail(p,'d')/2));log(`${p.name}: 마신 해제, 1턴 빙결, 방어 절반`)}break;
   case'heroEnd':K3.forEach(k=>debuff(p,k,e.n));p.hp-=e.n;p.gvB-=5;log(`${p.name}: 찬란한 광휘 종료`);break;
   case'vikEnd':debuff(p,'a',e.a);debuff(p,'d',e.d);p.hp-=e.h;log(`${p.name}: 바이킹의 혼 종료`);break;
   case'capEnd':e.ts.forEach(i=>P(i).actCap=0);break;
@@ -686,7 +726,7 @@ function endSeat(p){if(p.dead)return;
  if(p.job==='알데바란')foes(p).forEach(q=>{const c=shuffle(q.hand.filter(x=>!x.x))[0];if(c){rmHand(q,c);toGrave(c)}});
  if(p.job==='절도범'){const os=foes(p).filter(q=>q.hand.some(x=>!x.x));if(os.length){const q=os[R(os.length)];const c=shuffle(q.hand.filter(x=>!x.x))[0];rmHand(q,c);p.hand.push(c);log(`${p.name}: ${q.name}의 카드 1장을 가져옴`)}}}
 async function nextTurn(){const n=S.players.length;
- for(let guard=0;guard<n*3;guard++){S.cur=(S.cur+1)%n;if(S.cur===S.start){S.round++;if(S.weather&&S.round>=S.weather.next)setWeather()}
+ for(let guard=0;guard<n*3;guard++){S.cur=(S.cur+1)%n;if(S.cur===S.start){S.round++;roundNote();if(S.weather&&S.round>=S.weather.next)setWeather()}
   const r=await startSeat(S.cur);if(S.over)return;if(r==='play'||r==='frozen'){S.phase=r;S.reveal=false;fx('turn',{p:S.cur,fr:r==='frozen'?1:0});return}}}
 
 /* ---------- 카드 쓰기 ---------- */
@@ -702,6 +742,7 @@ function why(p,c){const d=D(c);if(S.phase!=='play')return'지금은 쓸 수 없�
  if(d.trade||d.t==='gem'||d.t==='ore')return`${d.need||'인물'}에게 가져가는 카드예요 (위쪽 인물 버튼)`;
  if(d.react&&d.react!=='trap'&&d.react!=='tele')return d.react==='auto'?'조건이 되면 자동으로 쓰여요':'상대 차례에 조건이 되면 쓸 수 있어요';
  if(d.react==='trap')return'함정이 나올 때 쓸 수 있어요';
+ if(peace()&&isAtk(d))return`${PEACE}턴까지는 공격할 수 없어요 (${PEACE+1}턴부터 가능)`;
  if(d.t==='job')return canJob(p,d.job)?'':`${JOB[d.job].r} 계열만 쓸 수 있어요`;
  const mm=isT(d,'mag')&&p.multi>0&&maxCost(d)<=60;const free=d.free||mm;
  if(!free&&S.acts<=0)return'행동이 남지 않았어요';
@@ -724,7 +765,7 @@ async function useCard(u){const p=cur();const c=p.hand.find(x=>x.u===u);if(!c)re
  S.actor=ix(p);S.batch++;
  const multiMag=isT(d,'mag')&&p.multi>0&&maxCost(d)<=60;const free=d.free||d.t==='job'||multiMag;
  let ok=false;
- if(d.t==='job'){rmHand(p,c);toGrave(c);useFx(p,c.k,null,'','');setJob(p,d.job);ok=true}
+ if(d.t==='job'){rmHand(p,c);toGrave(c);useFx(p,c.k,null,'','',1);setJob(p,d.job);ok=true}
  else if(c.k==='ult')ok=await ult(p,c);
  else if(d.t==='atk'||d.t==='mag'||(d.t==='skill'&&(d.dmg||d.fx)))ok=await attackCard(p,c,d,multiMag);
  else if(d.t==='item'||d.t==='wpn')ok=await itemCard(p,c,d);
@@ -792,7 +833,7 @@ async function special(p,c,d){let t;
  switch(d.fx){
   case'turn2':S.acts+=2;break;
   case'absdef':p.absDef=true;addPend({seat:ix(p),at:S.round+2,ty:'absEnd',p:ix(p)});break;
-  case'unjob':setJob(t,t.base,{noUlt:1});break;
+  case'unjob':setJob(t,t.base,{noUlt:1,h:'↩️ 전직 초기화'});break;
   case'multi':p.multi=5;break;
   case'immune':K3.forEach(k=>{if(p.xa[k]<0)p.xa[k]=0});p.frozen=0;p.zero=null;log(`${p.name}: 디버프와 빙결 해제`);break;
   case'wipe':t.hand.filter(x=>!x.x).forEach(toGrave);t.hand=t.hand.filter(x=>x.x);log(`${t.name}의 손패 소멸`);break;
@@ -852,7 +893,7 @@ async function ult(p,c){const j=c.job;let t,ref;
   case'알데바란':case'리겔':case'베텔게우스':setJob(p,p.job,{ov:{a:60,d:40,h:50,m:50,f:'별들의 세계'},noUlt:1});p.hand.push({u:nu(),k:'빅뱅',x:1});break;
   case'광전사':p.vik=Math.max(0,(p.vik||0)-1);p.vikB=5;break;
   case'메딕':alive().forEach(q=>{q.hp+=20;q.heals++});addPend({seat:ix(p),at:S.round+2,ty:'aura',p:ix(p)});break;
-  case'마왕':setJob(p,'마신',{noUlt:1});addPend({seat:ix(p),at:S.round+2,ty:'mashinEnd',p:ix(p)});S.acts+=2;break;
+  case'마왕':setJob(p,'마신',{noUlt:1,h:'😈 마신 강림!'});addPend({seat:ix(p),at:S.round+2,ty:'mashinEnd',p:ix(p)});S.acts+=2;break;
   case'대천사':{const n=p.holy*2;p.holy=0;for(const q of foes(p))await strike(p,{p:ix(q)},n,{t:'ult',n:'정화의 불꽃'},{label:'정화의 불꽃',noReact:1});break}
   case'타락천사':K3.forEach(k=>p.xa[k]+=tf[k]||0);p.taint-=K3.reduce((s,k)=>s+(tf[k]||0),0);p.gvB+=10;addPend({seat:ix(p),at:S.round+2,ty:'taint',p:ix(p),ref});break;
   case'매드 사이언티스트':p.madQ=true;log('? 카드 효과가 적용돼요');break;
@@ -868,11 +909,11 @@ async function ult(p,c){const j=c.job;let t,ref;
 function passives(p){const b=[];if(S.phase!=='play')return b;
  if(p.job==='메딕')b.push({l:'자가재생 (카드 2장 → 체력 5)',dis:p.medUsed===S.round||S.acts<=0||p.hand.filter(x=>!x.x).length<2,f:async()=>{const u=await pickCards('버릴 카드 2장',p.hand.filter(x=>!x.x),2);if(!u)return;p.hand.filter(x=>u.includes(x.u)).forEach(x=>{rmHand(p,x);toGrave(x)});p.hp+=5;p.heals++;p.medUsed=S.round;S.acts--;log(`${p.name}: 자가재생 체력 +5`)}});
  if(p.job==='광전사')b.push({l:'바이킹의 혼',dis:(p.vik||0)>=1,f:async()=>{const e=p.vikB||0;p.vik=(p.vik||0)+1;p.xa.a+=15+e;p.xa.d+=10+e;p.hp+=10+e;addPend({seat:ix(p),at:S.round+1,ty:'vikEnd',p:ix(p),a:15+e,d:10+e,h:10+e});log(`${p.name}: 바이킹의 혼`)}});
- if(p.job==='웨어울프')b.push({l:`살육 (허기 ${p.hunger}/5)`,dis:p.hunger<5||!foes(p).length,f:async()=>{const os=foes(p);const t=os[R(os.length)];hurt(t,10,'살육의 시간','atk',p);p.hunger=0;log(`${p.name}: 살육의 시간, ${t.name} 체력 -10`)}});
+ if(p.job==='웨어울프')b.push({l:`살육 (허기 ${p.hunger}/5)`+(peace()?` · ${PEACE+1}턴부터`:''),dis:peace()||p.hunger<5||!foes(p).length,f:async()=>{const os=foes(p);const t=os[R(os.length)];hurt(t,10,'살육의 시간','atk',p);p.hunger=0;log(`${p.name}: 살육의 시간, ${t.name} 체력 -10`)}});
  if(p.job==='구미호'){const lv=p.charmLv||0;b.push({l:`둔갑술 (매혹 ${p.charm})`,dis:!((p.charm>=5&&lv<1)||(p.charm>=10&&lv<2)),f:async()=>{const k=await choose('기본 능력치 +5',['a','d','h','m'].map(k=>({l:KN[k],v:k})));if(!k)return;p.perm[k]+=5;if(k==='h')p.hp+=5;else p.cur[k]+=5;p.charmLv=lv+1;if(p.charmLv>=2){p.charm=0;p.charmLv=0;log(`${p.name}: 매혹 10, 초기화`)}log(`${p.name}: ${KN[k]} 영구 +5`)}})}
- if(p.job==='타락천사')b.push({l:`타락의 권능 (타락 ${p.taint})`,dis:p.taint<10,f:async()=>{p.taint-=10;foes(p).forEach(q=>{K3.forEach(k=>debuff(q,k,5));hurt(q,5,'타락의 권능','mag',p)});log(`${p.name}: 다른 플레이어 모든 능력치 -5`)}});
+ if(p.job==='타락천사')b.push({l:`타락의 권능 (타락 ${p.taint})`+(peace()?` · ${PEACE+1}턴부터`:''),dis:peace()||p.taint<10,f:async()=>{p.taint-=10;foes(p).forEach(q=>{K3.forEach(k=>debuff(q,k,5));hurt(q,5,'타락의 권능','mag',p)});log(`${p.name}: 다른 플레이어 모든 능력치 -5`)}});
  if(p.job==='암살자')b.push({l:'음영극살',dis:!!p.ass,f:async()=>{const t=await pickPlayer(p,'음영극살 대상');if(t==null)return;p.ass=true;p.assUntil=S.round+2;addPend({seat:ix(p),at:S.round+2,ty:'ass',p:ix(p),t});log(`${p.name}: 음영극살 지정`)}});
- if(p.job==='검투사')b.push({l:`결투 (${2-(p.duel||0)}번 남음)`,dis:(p.duel||0)>=2,f:async()=>{const t=await pickPlayer(p,'결투 상대');if(t==null)return;p.duel=(p.duel||0)+1;const q=P(t);const qa=q.hand.filter(x=>D(x).t==='atk'),pa=p.hand.filter(x=>D(x).t==='atk');
+ if(p.job==='검투사')b.push({l:`결투 (${2-(p.duel||0)}번 남음)`+(peace()?` · ${PEACE+1}턴부터`:''),dis:peace()||(p.duel||0)>=2,f:async()=>{const t=await pickPlayer(p,'결투 상대');if(t==null)return;p.duel=(p.duel||0)+1;const q=P(t);const qa=q.hand.filter(x=>D(x).t==='atk'),pa=p.hand.filter(x=>D(x).t==='atk');
   const loserQ=qa.length<=pa.length;const used=loserQ?qa.length:pa.length+1;qa.slice(0,loserQ?qa.length:pa.length+1).forEach(x=>{rmHand(q,x);toGrave(x)});pa.slice(0,loserQ?qa.length:pa.length).forEach(x=>{rmHand(p,x);toGrave(x)});void used;const L=loserQ?q:p;hurt(L,5,'결투','atk',loserQ?p:q);log(`결투: ${L.name}이(가) 공격 카드를 못 내서 체력 -5`)}});
  if(p.job==='소환술사'||p.job==='마검사'){b.push({l:`기력 모으기 (남은 행동 ${S.acts}, 기력 ${p.ki||0})`,dis:S.acts<=0,f:async()=>{const per=p.job==='소환술사'?2:1;let got=0;for(let i=0;i<S.acts;i++)if(Math.random()<.5)got+=per;log(`${p.name}: 남은 행동 ${S.acts}번을 기력으로 (성공 ${got/per}번, 기력 +${got})`);p.ki=(p.ki||0)+got;S.acts=0}});
   b.push({l:`소환 (기력 ${p.ki||0}, 행동 1)`,dis:S.acts<=0||!SUMK.some(n=>sumFree(n)&&SUM[n].c<=(p.ki||0)),f:async()=>{const n=await choose('어떤 소환수를 부를까요?',SUMK.filter(sumFree).map(n=>({l:`${n} (기력 ${SUM[n].c})`,s:sumTxt(n),v:n,dis:SUM[n].c>(p.ki||0)})));if(!n)return;S.acts--;summon(p,n)}});
@@ -932,9 +973,11 @@ async function wTick(p){const w=S.weather;if(!w||w.off||(p.res&&p.res[w.s]))retu
 /* ---------- 세팅: 캐릭터·가호 뽑기 → 필드 룰렛 ---------- */
 async function newGame(names,uids){
  S={u:0,v:0,round:1,players:[],deck:[],grave:[],mons:[],pend:[],bombs:[],log:[],ack:{},field:null,people:shuffle(PEOPLE.slice()).slice(0,3),cur:0,start:0,acts:0,phase:'setup',reveal:true,over:null,batch:0,dc:0,actor:null,sid:rid(),fx:[],fxN:0,used:[],weather:null};
- names.forEach((nm,i)=>{const p=mkPlayer(nm,null,i);p.uid=uids?uids[i]:null;p.gaho=null;S.players.push(p)});
+ /* 차례 순서는 랜덤 (자리 번호 = 차례 순서) */
+ shuffle(names.map((_,k)=>k)).forEach((k,i)=>{const p=mkPlayer(names[k],null,i);p.uid=uids?uids[k]:null;p.gaho=null;S.players.push(p)});
  Object.values(CD).forEach(d=>{if(d.x||d.k==='ult'||(d.need&&!S.people.includes(d.need)))return;for(let i=0;i<d.cnt;i++)S.deck.push({u:nu(),k:d.k})});shuffle(S.deck);
- log(`새 게임! 인물: ${S.people.join(', ')}. 캐릭터와 가호 카드를 뽑아요.`);
+ log(`🎲 차례 순서: ${S.players.map((p,i)=>`${i+1}. ${p.name}`).join(' → ')}`);fx('order');
+ log(`새 게임! 인물: ${S.people.join(', ')}. 이 순서로 캐릭터와 가호 카드를 뽑아요.`);
  await runSetup()}
 async function runSetup(){if(!S||S.phase!=='setup')return;VIEW='game';
  if(!S.pool)S.pool={c:shuffle(BASES.slice()),g:shuffle(GAHO.map(g=>g[0]))};
@@ -947,7 +990,7 @@ async function runSetup(){if(!S||S.phase!=='setup')return;VIEW='game';
  if(!S.field){S.field=FIELDS[R(FIELDS.length)];log(`🎡 필드 룰렛: ${S.field}`);fx('roulette',{f:S.field,from:null})}
  S.players.forEach(p=>{regen(p);p.hp=JOB[p.base].h+fd(p,'h')+gB(p,'h');const g=GAHO.find(x=>x[0]===p.gaho);if(g&&g[1]===p.base){if(g[2]==='h')p.hp+=5;else p.xa[g[2]]+=5}p.heals=0});
  S.players.forEach(p=>{for(let i=0;i<3;i++){let c=null;for(let t=0;t<300&&!c;t++){c=S.deck.pop();if(c&&(D(c).t==='trap'||D(c).t==='mon')){S.deck.unshift(c);c=null}}if(c)p.hand.push(c)}});
- delete S.pool;S.phase='play';S.reveal=false;S.start=S.cur=R(S.players.length);
+ delete S.pool;S.phase='play';S.reveal=false;S.start=S.cur=0;
  log(`게임 시작! 필드: ${S.field}, 인물: ${S.people.join(', ')}. ${P(S.cur).name}부터 시작해요.`);S.players.forEach(p=>log(`${p.name}: ${p.base} · ${p.gaho}`));
  setWeather();
  const r=await startSeat(S.cur);if(S.over)return;if(r==='skip'){await nextTurn();return}S.phase=r==='frozen'?'frozen':'play';fx('turn',{p:S.cur,fr:r==='frozen'?1:0})}
@@ -1144,7 +1187,7 @@ function renderRoom(){const rd=NET.rd;const B=[];
  if(!rd){$('#rvTitle').textContent='방 불러오는 중…';$('#rvNote').textContent='';$('#seats').innerHTML='';$('#rvHere').textContent='';$('#rvBtns').innerHTML='<button data-a="exit">로비로</button>';return}
  const iAmHost=rd.host===NET.myId,seats=Array.isArray(rd.seats)?rd.seats:[],seated=seats.some(x=>x.uid===NET.myId),hp=hostPeer();
  $('#rvTitle').textContent=`방 ${rd.code}`;
- $('#rvNote').textContent=rd.status!=='lobby'?'게임을 불러오는 중이에요…':iAmHost?(NET.isAuth?'친구들이 참가하면 게임을 시작하세요. 2명부터 10명까지 할 수 있어요. 친구에게 방 코드를 알려주세요.':'방을 여는 중이에요… (새로고침 직후엔 30초쯤 걸릴 수 있어요)'):!NET.linked?'방장 화면에 연결하는 중이에요…':!hp?'방장이 접속해 있어야 참가할 수 있어요.':seated?'방장이 시작하기를 기다리고 있어요.':'참가하기를 누르면 자리에 앉아요.';
+ $('#rvNote').textContent=rd.status!=='lobby'?'게임을 불러오는 중이에요…':iAmHost?(NET.isAuth?'친구들이 참가하면 게임을 시작하세요. 2명부터 10명까지 할 수 있어요. 친구에게 방 코드를 알려주세요. 차례 순서는 시작할 때 랜덤으로 정해져요.':'방을 여는 중이에요… (새로고침 직후엔 30초쯤 걸릴 수 있어요)'):!NET.linked?'방장 화면에 연결하는 중이에요…':!hp?'방장이 접속해 있어야 참가할 수 있어요.':seated?'방장이 시작하기를 기다리고 있어요.':'참가하기를 누르면 자리에 앉아요.';
  $('#seats').innerHTML=seats.map(x=>`<li>${esc(cleanName(x.name))}${x.uid===rd.host?' (방장)':''}${x.uid===NET.myId?' · 나':''}${iAmHost&&NET.isAuth&&x.uid!==rd.host&&rd.status==='lobby'?` <button data-kick="${esc(x.uid)}">내보내기</button>`:''}</li>`).join('');
  const here=peers().filter(pe=>inRoom(pe)).map(pe=>cleanName(pe.presence.name));
  $('#rvHere').textContent=here.length?`지금 이 방을 보고 있는 사람: ${here.join(', ')}`:'';
@@ -1167,7 +1210,7 @@ const FXP={sid:null,last:0,run:null,ov:{hp:{},alive:{}},skip:null,holdF:undefine
 let FXOFF=false;try{FXOFF=new URLSearchParams(location.search).get('fx')==='0'}catch(e){}
 function fxOn(){return!window.AUTO&&!FXOFF}
 function fx(t,o={}){if(!S)return;if(!Array.isArray(S.fx))S.fx=[];S.fxN=(S.fxN||0)+1;S.fx.push(Object.assign({},o,{i:S.fxN,t,b:S.batch,at:Date.now()}));if(S.fx.length>50)S.fx.splice(0,S.fx.length-50);if(fxOn())setTimeout(fxKick,0)}
-function useFx(p,k,job,to,l){fx('card',{p:ix(p),k,job:job||null,to:to||'',l:l||''});if(!Array.isArray(S.used))S.used=[];S.used.unshift({k,job:job||null,p:ix(p),r:S.round,to:to||''});if(S.used.length>12)S.used.length=12}
+function useFx(p,k,job,to,l,quiet){if(!quiet)fx('card',{p:ix(p),k,job:job||null,to:to||'',l:l||''});if(!Array.isArray(S.used))S.used=[];S.used.unshift({k,job:job||null,p:ix(p),r:S.round,to:to||''});if(S.used.length>12)S.used.length=12}
 function fxNew(){if(!S||!Array.isArray(S.fx))return[];
  if(S.sid!==FXP.sid){FXP.sid=S.sid;FXP.seen=new Set();const now=Date.now();const keep=S.fx.filter(e=>Math.abs(now-e.at)<7000).slice(-6);FXP.last=keep.length?keep[0].i-1:(S.fxN||0)}
  return S.fx.filter(e=>e.i>FXP.last)}
@@ -1187,7 +1230,7 @@ function fxGroup(ev){const a=ev[0],g=[a];
 async function fxPlay(g){const e=g[0];
  switch(e.t){case'card':return fxCard(e);case'act':case'note':return fxNote(e);case'hit':case'block':case'mhit':return fxHits(g);
   case'trap':return fxTrap(e);case'mon':return fxMon(e);case'reveal':return fxReveal(e);case'pick':return fxPick(e);
-  case'roulette':return fxRoulette(e);case'weather':return fxWeather(e);case'death':return fxDeath(g);case'over':return fxOver();case'turn':return fxTurn(e)}}
+  case'roulette':return fxRoulette(e);case'weather':return fxWeather(e);case'death':return fxDeath(g);case'over':return fxOver();case'turn':return fxTurn(e);case'order':return fxOrder(e);case'job':return fxJob(e)}}
 const pname=i=>S&&S.players[i]?S.players[i].name:'';
 function fxEl(cls,html,par){const d=document.createElement('div');d.className=cls;d.innerHTML=html;(par||$('#fxl')).appendChild(d);return d}
 function fxWait(ms){return new Promise(r=>{let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(t);if(FXP.skip===fin)FXP.skip=null;r()};const t=setTimeout(fin,FXP.fast?ms*.5:ms);FXP.skip=fin})}
@@ -1240,6 +1283,14 @@ async function fxRoulette(e){const L=FIELDS,tgt=Math.max(0,L.indexOf(e.f));FXP.h
  FXP.holdF=undefined;setBg(e.f);renderFban(e.f);fxSay('필드: '+e.f);
  const res=$('#rlres');res.style.animation='';res.innerHTML=`${FICON[e.f]||''} ${esc(e.f)}<br><small>${esc(FTXT[e.f]||'')}</small>`;
  await fxWait(1900);o.hidden=true;o.innerHTML=''}
+async function fxOrder(e){const ns=S.players.map(p=>p.name),n=ns.length;if(!n)return;fxSay('차례 순서: '+ns.join(', '));
+ const o=$('#fxo');o.className='ordbg';o.innerHTML=`<div class="fx-box"><div class="fx-h">🎲 차례 순서 정하기</div><div class="fx-sub">이 순서로 캐릭터를 뽑고 차례가 돌아가요</div><ol class="ord${n>6?' two':''}">${ns.map((x,i)=>`<li><b>${i+1}</b><span>&nbsp;</span></li>`).join('')}</ol><div class="fx-res" id="ordres" style="animation:none">&nbsp;</div></div>`;o.hidden=false;
+ const sp=[...o.querySelectorAll('.ord span')];let skip=false;FXP.skip=()=>{skip=true};const t0=Date.now(),stop=i=>700+i*Math.min(380,2600/n);
+ while(!skip){const el=Date.now()-t0;let all=true;sp.forEach((s,i)=>{if(s.dataset.d)return;if(el<stop(i)){all=false;s.textContent=ns[R(n)]}else{s.dataset.d=1;s.textContent=ns[i];s.parentNode.classList.add('on')}});if(all)break;await sleep(75)}
+ FXP.skip=null;sp.forEach((s,i)=>{s.textContent=ns[i];s.parentNode.classList.add('on')});
+ const r=$('#ordres');r.style.animation='';r.textContent=`1번 ${ns[0]}님부터!`;await fxWait(1700);o.hidden=true;o.innerHTML=''}
+async function fxJob(e){const j=JOB[e.j]||{},[pn,pd]=psSplit(e.j),u=e.u?ultOf(e.j):null;fxSay(`${pname(e.p)}: ${e.j}(으)로 전직 · 패시브 ${pn||'없음'}`);
+ await fxOverlay(`<div class="fx-box"><div class="fx-h">${esc(e.h||'🔱 전직!')}</div><div class="fx-sub">${esc(pname(e.p))} · ${esc(e.o||'')} → <b>${esc(e.j)}</b></div><div class="pop"><div class="cd t-job big"><span class="ct">전직${j.f?' · '+esc(j.f)+' 계열':''}</span><span class="cn">${esc(e.j)}</span><span class="cx">공${esc(j.a)} 방${esc(j.d)} 체${esc(j.h)} 마${esc(j.m)}</span></div></div><div class="psx"><b>✨ 패시브${pn?' · '+esc(pn):''}</b><span>${esc(pd||'없음')}</span></div>${u?`<div class="psx u"><b>⚡ 전용기 · ${esc(u[0])}</b><span>${esc(u[1])}</span></div>`:''}<div class="fx-tip">캐릭터 칸의 ✨ 줄을 누르면 패시브를 다시 볼 수 있어요</div></div>`,4200,'jobbg')}
 async function fxWeather(e){const x=SEASON[e.s];if(!x)return;fxSay(`날씨: ${e.s}`);
  const drops=Array.from({length:26},()=>`<i style="left:${R(100)}%;animation-delay:${(Math.random()*1.4).toFixed(2)}s;animation-duration:${(1.8+Math.random()*1.6).toFixed(2)}s">${x.i}</i>`).join('');
  await fxOverlay(`<div class="wrain">${drops}</div><div class="fx-box"><div class="fx-h">${x.i} ${esc(e.s)}${x.n?' · '+esc(x.n):''}</div><div class="fx-sub">기상 캐스터의 예보 · 세기 ${esc(WPW[e.pw]||'')}</div><div class="fx-res">모두 ${KN[x.k]} -${5+5*(e.pw|0)}<br><small>${esc(x.t)} · ${esc(x.r)}로 막을 수 있어요</small></div></div>`,2900,'wxbg')}
@@ -1268,21 +1319,23 @@ function shownField(){return FXP.holdF!==undefined?FXP.holdF:('f' in FXP.ov?FXP.
 function weatherLine(){const w=S&&S.weather;if(!w)return'';const x=SEASON[w.s];if(!x)return'';return w.off?`${x.i} ${w.s} 날씨가 에테르로 무효화됐어요 (${w.next}턴에 새 예보)`:`${x.i} ${w.s}${x.n?' · '+x.n:''} (${WPW[w.pw]}) · 모두 ${KN[x.k]} -${5+5*w.pw} · ${x.t} · ${w.next}턴에 바뀜`}
 function renderFban(f){const el=$('#fban');if(!S)return;if(f===undefined)f=shownField();
  const fl=f?`<div><b>${FICON[f]||''} ${esc(f)}</b><span>${esc(FTXT[f]||'')}</span></div>`:`<div><b>필드 ?</b><span>모두 캐릭터와 가호를 뽑으면 룰렛으로 정해져요</span></div>`;
- el.innerHTML=fl+(S.weather&&f?`<div class="wb ${S.weather.off?'off':''}"><span>${esc(weatherLine())}</span></div>`:'')}
+ const early=!S.over&&S.round<=NOMON?`<div class="wb peace"><span>${S.round<=PEACE?`🕊️ ${PEACE}턴까지 공격 금지 · `:''}👹 몬스터는 ${NOMON+1}턴부터 나와요</span></div>`:'';
+ el.innerHTML=fl+early+(S.weather&&f?`<div class="wb ${S.weather.off?'off':''}"><span>${esc(weatherLine())}</span></div>`:'')}
 function renderUsed(){const el=$('#used');const u=(Array.isArray(S.used)?S.used:[]).slice(0,8);
  el.innerHTML=u.length?`<span class="ul">최근 쓴 카드</span>`+u.map((x,j)=>CD[x.k]?`<button class="uc t-${CD[x.k].t}" data-uj="${j}"><b>${esc(pname(x.p))}</b> ${esc(cname(x))}</button>`:'').join(''):''}
 function renderPpl(me,can){const el=$('#ppl');if(!Array.isArray(S.people)||!S.people.length||S.phase==='setup'){el.innerHTML='';return}
  el.innerHTML=`<span class="ul">인물</span>`+S.people.map((nm,i)=>{const I=PINFO[nm]||{i:'',d:''};const n=can&&me?personOpts(me,nm).filter(o=>!o.dis&&o.v.f!=='buy'&&o.v.f!=='dep').length:0;return`<button class="pp${n?' has':''}" data-pp="${i}">${I.i} ${esc(nm)}${n?`<b>${n}</b>`:''}</button>`}).join('')}
-function plHTML(p,i,settled){const meTag=MODE==='on'&&i===mySeat()?' · 나':'';
- if(!p.job)return`<div class="hd"><div><h3>${esc(p.name)}${meTag}</h3><div class="job">${S.phase==='setup'&&S.cur===i?'캐릭터 뽑는 중…':'캐릭터 ?'}</div></div><div class="hp">?</div></div>`;
- if(S.phase==='setup'){const j=JOB[p.base]||{};return`<div class="hd"><div><h3>${esc(p.name)}${meTag}</h3><div class="job">${esc(p.base)} · ${esc(p.gaho||(S.cur===i?'가호 뽑는 중…':'가호 ?'))}</div></div><div class="hp">${esc(j.h)}<small>체력</small></div></div><div class="sts">${K3.map(k=>`<div>${KN[k]}<b>${esc(j[k])}</b></div>`).join('')}</div>`}
+function plHTML(p,i,settled){const meTag=MODE==='on'&&i===mySeat()?' · 나':'',sn=`<span class="sn" title="차례 순서">${i+1}</span>`;
+ if(!p.job)return`<div class="hd"><div><h3>${sn}${esc(p.name)}${meTag}</h3><div class="job">${S.phase==='setup'&&S.cur===i?'캐릭터 뽑는 중…':'캐릭터 ?'}</div></div><div class="hp">?</div></div>`;
+ if(S.phase==='setup'){const j=JOB[p.base]||{};return`<div class="hd"><div><h3>${sn}${esc(p.name)}${meTag}</h3><div class="job">${esc(p.base)} · ${esc(p.gaho||(S.cur===i?'가호 뽑는 중…':'가호 ?'))}</div></div><div class="hp">${esc(j.h)}<small>체력</small></div></div><div class="sts">${K3.map(k=>`<div>${KN[k]}<b>${esc(j[k])}</b></div>`).join('')}</div>`}
  const dead=p.dead&&!FXP.ov.alive[i],hp=i in FXP.ov.hp?FXP.ov.hp[i]:p.hp;const tags=[];
  if(p.frozen)tags.push(`<span class="w">빙결 ${esc(p.frozen)}</span>`);if(p.mark)tags.push('<span class="w">표식</span>');if(p.absDef)tags.push('<span>절대 방어</span>');if(p.absorb)tags.push(`<span>흡수 ${esc(p.absorb)}</span>`);if(p.dodge)tags.push(`<span>회피 ${esc(p.dodge)}</span>`);if(p.zero)tags.push(`<span class="w">${esc(KN[p.zero]||'')} 0</span>`);
  if(p.job==='대천사'||p.job==='세라핌')tags.push(`<span>신성력 ${esc(p.holy)}</span>`);if(p.job==='웨어울프')tags.push(`<span>허기 ${esc(p.hunger)}</span>`);if(p.job==='구미호')tags.push(`<span>매혹 ${esc(p.charm)}</span>`);if(p.job==='타락천사')tags.push(`<span>타락 ${esc(p.taint)}</span>`);if(p.job==='소환술사'||p.job==='마검사')tags.push(`<span>기력 ${esc(p.ki||0)}</span>`);if((p.parts||[]).length)tags.push(`<span>봉인 조각 ${esc(p.parts.length)}/6</span>`);
  if(p.steel)tags.push('<span>강철화</span>');if(p.tang)tags.push('<span>탕! 준비</span>');if(p.madQ)tags.push('<span>? 카드</span>');if((S.bombs||[]).some(b=>b.h===i))tags.push('<span class="w">생화학 폭탄</span>');
  if((p.pawn||[]).length)tags.push(`<span>전당포 ${esc(p.pawn.length)}장</span>`);if(p.res)Object.keys(p.res).forEach(s=>{if(SEASON[s])tags.push(`<span>${SEASON[s].i} 저항</span>`)});
  const showRk=dead||(settled&&S.over&&!p.dead);const rk=showRk?rankTxt(p):'';const win=showRk&&!p.dead&&rankOf(p)===1;
- return`<div class="hd"><div><h3>${esc(p.name)}${meTag}${rk?` <span class="rkb">${win?'👑 ':dead?'💀 ':''}${esc(rk)}</span>`:''}</h3><div class="job">${esc(p.job)} · ${esc(p.base)} 출신 · ${esc(p.gaho)}</div></div><div class="hp${dead?' dd':''}">${dead?'탈락':esc(p.dead&&hp<0?0:hp)}${dead?'':'<small>체력</small>'}</div></div>
+ const [pn,pd]=psSplit(p.job);
+ return`<div class="hd"><div><h3>${sn}${esc(p.name)}${meTag}${rk?` <span class="rkb">${win?'👑 ':dead?'💀 ':''}${esc(rk)}</span>`:''}</h3><div class="job">${esc(p.job)} · ${esc(p.base)} 출신 · ${esc(p.gaho)}</div></div><div class="hp${dead?' dd':''}">${dead?'탈락':esc(p.dead&&hp<0?0:hp)}${dead?'':'<small>체력</small>'}</div></div>${pd&&!dead?`<button class="psv" data-ps="${i}" aria-label="${esc(p.job)} 패시브 자세히 보기"><span>✨ <b>${esc(pn||'패시브')}</b> ${esc(pd)}</span></button>`:''}
   <div class="sts">${K3.map(k=>{const ex=p.xa[k]+eqSum(p,k);return`<div>${KN[k]}<b>${esc(avail(p,k))}</b>${esc(p.cur[k])}/${esc(maxS(p,k))}${ex?` <i>${ex>0?'+':''}${esc(ex)}</i>`:''}</div>`}).join('')}</div>
   <div class="tags">${tags.join('')}<span>손패 ${p.hand.length}장</span></div>${p.eq.length?`<div class="eq">장착: ${p.eq.map(e=>esc(e.sm?`소환수 ${e.sm}(체력 ${e.hp})`:(D(e.c)?D(e.c).n:''))).join(', ')}</div>`:''}`}
 function renderPls(){if(!S)return;const box=$('#pls');const n=S.players.length;
@@ -1337,6 +1390,7 @@ $('#ppl').addEventListener('click',e=>{const b=e.target.closest('[data-pp]');if(
  const ops=me&&myTurn?personOpts(me,nm).filter(o=>!o.dis):[];const I=PINFO[nm]||{i:'',d:''};
  if(!ops.length){openM(`<h2>${I.i} ${esc(nm)}</h2><p>${esc(I.d)}</p>${nm==='기상 캐스터'&&S.weather?`<p>${esc(weatherLine())}</p>`:''}<p style="color:var(--sub)">${myTurn?'지금 교환할 수 있는 카드가 없어요.':'내 차례에 이용할 수 있어요.'} 인물 이용은 행동을 쓰지 않아요. 에테르는 모든 인물과 교환할 수 있어요.</p><div class="row"><button data-c>닫기</button></div>`);$('#mb [data-c]').onclick=()=>closeM();return}
  doAction({t:'person',i})});
+$('#pls').addEventListener('click',e=>{const b=e.target.closest('[data-ps]');if(!b||!S||!$('#mo').hidden)return;const p=P(+b.dataset.ps);if(p&&p.job)jobInfo(p)});
 $('#pass').addEventListener('click',e=>{const b=e.target.closest('[data-pi]');if(!b||!S)return;const ms=MODE==='on'?mySeat():S.cur;if(ms<0)return;const i=+b.dataset.pi;const x=passives(P(ms))[i];if(x&&!x.dis)doAction({t:'pass',i,l:x.l})});
 $('#bDraw').onclick=()=>doAction({t:'draw'});
 $('#bEnd').onclick=()=>doAction({t:'end'});
@@ -1374,7 +1428,7 @@ window.__auto=async steps=>{window.AUTO=true;for(let i=0;i<steps&&S&&!S.over;i++
   if(S.phase==='play'){const usable=p.hand.filter(c=>!why(p,c));const pa=passives(p).filter(x=>!x.dis);const r=Math.random();
    if(usable.length&&r<.55)await useCard(usable[R(usable.length)].u);else if(pa.length&&r<.6){await pa[R(pa.length)].f();checkEnd()}else if(r<.68&&S.people.some(nm=>personOpts(p,nm).some(o=>!o.dis))){const nm=S.people.find(nm=>personOpts(p,nm).some(o=>!o.dis));S.batch++;await personAct(p,nm);checkEnd()}else if(S.acts>0&&r<.9){S.acts--;await draw(p,1);checkEnd()}else{endSeat(p);if(!checkEnd())await nextTurn()}}
   else{endSeat(p);if(!checkEnd())await nextTurn()}}render();return S};
-window.__S=()=>S;window.__fx=()=>({FXP,fx:S&&S.fx});window.__render=()=>render();window.__person=(p,nm)=>personAct(p,nm);window.__opts=(p,nm)=>personOpts(p,nm);window.__use=u=>useCard(u);window.__pass=p=>passives(p);window.__dmg=(t,d,o)=>dmgTo(t,d,o);window.__max=(p,k)=>maxS(p,k);window.__setJob=(p,j)=>setJob(p,j);window.__summon=(p,n)=>summon(p,n);window.__net=()=>({NET,MODE,VIEW,seat:mySeat(),busy});
+window.__S=()=>S;window.__atk=k=>!!CD[k]&&isAtk(CD[k]);window.__fx=()=>({FXP,fx:S&&S.fx});window.__render=()=>render();window.__person=(p,nm)=>personAct(p,nm);window.__opts=(p,nm)=>personOpts(p,nm);window.__use=u=>useCard(u);window.__pass=p=>passives(p);window.__dmg=(t,d,o)=>dmgTo(t,d,o);window.__max=(p,k)=>maxS(p,k);window.__setJob=(p,j)=>setJob(p,j);window.__summon=(p,n)=>summon(p,n);window.__net=()=>({NET,MODE,VIEW,seat:mySeat(),busy});
 setup();
 setTimeout(netInit,0);
 
