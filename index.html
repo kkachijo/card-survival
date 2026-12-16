@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,7 +11,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f7f8fb,#0e1627);--card:light-dark(#fff,#18233a);--ink:light-dark(#152033,#e8edf7);--sub:light-dark(#5a6579,#9aa7bf);--line:light-dark(#d5dbe6,#2c3a56);--blue:light-dark(#2856a3,#7ea7ec);--band:light-dark(#2856a3,#1d3b72);--hp:light-dark(#c8322b,#ff7a6e);--add:light-dark(#a86a00,#f2b84b);--ok:light-dark(#22784a,#6fd59b);--soft:light-dark(#e8eef9,#22304d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:transparent;color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.dh{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;margin:0;line-height:1.1}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:9px 14px;min-height:44px}
@@ -23,6 +23,7 @@ input,select{border:1px solid var(--line);background:var(--card);border-radius:8
 </style>
 </head>
 <body>
+<div id="bg" aria-hidden="true"><div class="bgl" id="bg0"></div><div class="bgl" id="bg1"></div><div id="wx"></div></div>
 
 <style>
 #top{display:block;background:var(--band);color:#fff;padding:10px 16px;--claude-color:#fff;--claude-background:rgba(255,255,255,.14);--claude-radius:8px;--claude-height:38px;--claude-font-family:"Noto Sans KR",system-ui,sans-serif}
@@ -78,7 +79,7 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 40px}
 </style>
 <section id="setup" hidden>
   <h2>한 화면에서 하기</h2>
-  <p>폰이나 컴퓨터 하나를 돌려가며 하는 버전이에요. 캐릭터, 필드, 인물, 가호는 시작할 때 랜덤으로 정해져요.</p>
+  <p>폰이나 컴퓨터 하나를 돌려가며 하는 버전이에요. 시작하면 각자 캐릭터와 가호 카드를 뽑고, 필드는 룰렛으로 정해져요.</p>
   <label>인원 <select id="np"></select></label>
   <div id="names"></div>
   <button class="pri" id="bStart">게임 시작</button>
@@ -115,8 +116,164 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 40px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:20;max-width:90vw;font-size:14px}
 #toast[hidden]{display:none}
 </style>
+<style>
+/* 배경 (필드 그림) */
+html{background:#060a14}
+#bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#060a14}
+#bg .bgl{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.5s ease,filter 1.5s ease}
+#bg .bgl.on{opacity:1}
+#bg .bgl.dim{filter:brightness(.42) saturate(.8)}
+#bg::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(6,10,20,.12),rgba(6,10,20,.5))}
+#wx{position:absolute;inset:0;overflow:hidden;z-index:2}
+#wx i{position:absolute;top:-40px;font-style:normal;opacity:.75;animation:wfall linear infinite}
+#wx.w-summer{background:radial-gradient(circle at 85% -5%,rgba(255,170,60,.28),transparent 55%)}
+#wx.w-summer i{color:#ffb347;text-shadow:0 0 8px #ff8c00}
+#wx.w-winter{background:linear-gradient(rgba(190,220,255,.10),rgba(190,220,255,.04))}
+@keyframes wfall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(60px,112vh) rotate(420deg)}}
+:root{--glass:rgba(14,22,40,.8)}
+#board .pl,#me,#log,.box,#setup{background:var(--glass)}
+#board .pl.now{background:rgba(22,36,68,.93)}
+.pl{position:relative}
+.pl.dead{opacity:1}
+.pl.dead .job,.pl.dead .hp,.pl.dead .sts,.pl.dead .tags,.pl.dead .eq{opacity:.42;filter:grayscale(.8)}
+.pl.dead h3{color:var(--sub)}
+.pl .rkb{display:inline-block;vertical-align:middle;font-family:"Do Hyeon";font-size:17px;line-height:1;padding:4px 10px;margin-left:4px;border-radius:20px;background:#2a0f12;color:#ffb0a8;border:2px solid var(--hp)}
+.pl.win{border-color:#ffd76a;box-shadow:0 0 0 3px rgba(255,215,106,.35)}
+.pl.win .rkb{background:#3a2a00;color:#ffd76a;border-color:#ffd76a}
+.pl .hp.dd{font-size:24px;color:var(--sub)}
+#fban{display:grid;gap:6px;margin-bottom:10px}
+#fban>div{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+#fban b{font-family:"Do Hyeon";font-weight:400;font-size:22px}
+#fban span{font-size:13px;color:var(--sub)}
+#fban .wb{border-color:#5a7bbf}
+#fban .wb.off{opacity:.6}
+#ppl,#used{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+#used{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+#used::-webkit-scrollbar{display:none}
+#used>*{flex:none}
+#ppl:empty,#used:empty{display:none}
+.ul{font-size:13px;color:var(--sub);margin-right:2px}
+#ppl .pp{min-height:38px;padding:4px 12px;background:var(--glass);border-radius:20px;font-size:14px}
+#ppl .pp.has{border-color:#ffd76a;box-shadow:0 0 0 2px rgba(255,215,106,.25)}
+#ppl .pp b{display:inline-block;min-width:20px;border-radius:10px;background:#ffd76a;color:#111;font-size:12px;padding:0 6px;margin-left:4px}
+#used .uc{min-height:32px;padding:2px 10px;border-radius:16px;font-size:13px;background:var(--glass);border:1px solid var(--tc,var(--line));border-left:6px solid var(--tc,var(--line))}
+#used .uc b{font-weight:800;margin-right:2px}
+.t-gem{--tc:#0f8a9c}.t-ore{--tc:#7a7f8c}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* 뒤집힌 카드 고르기 */
+#mb .backs{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:10px;margin-top:12px;perspective:800px}
+#mb .back{aspect-ratio:5/7;min-height:0;padding:0;border:2px solid #ffd76a;border-radius:10px;background:repeating-linear-gradient(45deg,#24346b 0 8px,#1b2752 8px 16px);color:#ffd76a;font-family:"Do Hyeon";font-size:30px;display:flex;align-items:center;justify-content:center;transition:transform .18s}
+#mb .back:hover{transform:translateY(-4px)}
+#mb .back.b-g{background:repeating-linear-gradient(45deg,#6b4a00 0 8px,#523800 8px 16px)}
+#mb .back.b-j{background:repeating-linear-gradient(45deg,#5b1d6b 0 8px,#3f1250 8px 16px)}
+#mb .back.b-m{background:radial-gradient(circle at 50% 35%,#9a6a35,#4a2e12);font-size:40px}
+#mb .back.flip{transform:rotateY(90deg) scale(1.05)}
+/* 이펙트 */
+#fxl{position:fixed;inset:0;pointer-events:none;z-index:25;overflow:hidden}
+#fxo{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,5,12,.8);cursor:pointer;overflow:hidden;animation:fadeA .2s}
+#fxo[hidden]{display:none}
+#fxo.trapbg{background:radial-gradient(circle,rgba(110,0,22,.82),rgba(0,0,0,.94))}
+#fxo.killbg{background:radial-gradient(circle,rgba(120,0,0,.82),rgba(0,0,0,.95))}
+#fxo.monbg{background:radial-gradient(circle,rgba(90,25,8,.82),rgba(0,0,0,.93))}
+#fxo.overbg{background:radial-gradient(circle,rgba(60,46,0,.88),rgba(0,0,0,.95))}
+#fxo.wxbg{background:rgba(2,6,16,.55)}
+#fxo.rlbg{background:rgba(3,6,14,.9)}
+@keyframes fadeA{from{opacity:0}}
+.fx-box{position:relative;z-index:1;text-align:center;color:#fff;max-width:560px;width:100%;display:flex;flex-direction:column;align-items:center;gap:8px}
+.fx-h{font-family:"Do Hyeon";font-size:clamp(32px,9vw,52px);line-height:1.1;text-shadow:0 0 20px rgba(255,255,255,.35);animation:popA .4s cubic-bezier(.2,1.6,.4,1) both}
+.fx-sub{font-size:16px;opacity:.88}
+.fx-res{font-family:"Do Hyeon";font-size:28px;line-height:1.25;animation:popA .4s .55s cubic-bezier(.2,1.6,.4,1) both}
+.fx-res small{font-family:"Noto Sans KR",sans-serif;font-size:14px;opacity:.85}
+.fx-res.good{color:#7dffb0}.fx-res.bad{color:#ff7a6e}
+.fx-tip{font-size:13px;opacity:.6}
+.shk{animation:popA .4s cubic-bezier(.2,1.6,.4,1) both,shkA .45s .4s 2}
+@keyframes popA{from{transform:scale(.4);opacity:0}}
+@keyframes shkA{25%{transform:translateX(-8px) rotate(-2deg)}75%{transform:translateX(8px) rotate(2deg)}}
+.fx-box .cd,.fx-ban .cd{pointer-events:none;color:var(--ink);background:#16213a;min-height:0;text-align:left}
+.cd.big{width:min(76vw,240px)}
+.cd.big .cn{font-size:26px}
+.cd.big .cx,.fx-ban .cd .cx{font-size:13px;color:#c9d3e6}
+.flip{position:relative;width:min(76vw,240px);height:170px;perspective:900px}
+.flip .f0,.flip .f1{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;display:flex}
+.flip .f1>.cd{width:100%;height:100%}
+.flip .f0{background:repeating-linear-gradient(45deg,#24346b 0 10px,#1b2752 10px 20px);border:3px solid #ffd76a;align-items:center;justify-content:center;font-family:"Do Hyeon";font-size:64px;color:#ffd76a;animation:flipB .55s var(--d,.45s) both}
+.flip .f1{transform:rotateY(180deg);animation:flipF .55s var(--d,.45s) both}
+@keyframes flipB{to{transform:rotateY(-180deg)}}
+@keyframes flipF{to{transform:rotateY(0)}}
+.rvrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.flip.sm{width:86px;height:120px}
+.flip.sm .f0{font-size:34px}
+.flip.sm .f1{background:#16213a;border:2px solid #56657f;align-items:center;justify-content:center;padding:6px;font-family:"Do Hyeon";font-size:17px;line-height:1.15;word-break:keep-all}
+.flip.sm.sel .f1{border-color:#ffd76a;box-shadow:0 0 0 3px #ffd76a,0 0 26px #ffd76a;background:#3a2c00}
+.fx-ban{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:min(92vw,340px);background:rgba(10,16,30,.95);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.55);color:#fff;animation:banIn .3s cubic-bezier(.2,1.4,.4,1)}
+.fx-ban.out{animation:banOut .22s forwards}
+.fx-ban .who{font-family:"Do Hyeon";font-size:20px;margin-bottom:6px}
+.fx-ban .who span{color:#ffd76a}
+.fx-ban .cd{width:100%}
+.fx-ban .cd .cx{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.fx-ban.note .nt{font-size:16px}
+@keyframes banIn{from{transform:translate(-50%,-40px) scale(.9);opacity:0}}
+@keyframes banOut{to{transform:translate(-50%,-30px);opacity:0}}
+.fx-turn{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);font-family:"Do Hyeon";font-size:clamp(28px,8vw,40px);color:#fff;background:rgba(10,16,30,.88);padding:10px 28px;border-radius:40px;border:2px solid rgba(255,255,255,.25);white-space:nowrap;animation:popT .35s cubic-bezier(.2,1.6,.4,1)}
+.fx-turn.me{border-color:#ffd76a;color:#ffd76a;box-shadow:0 0 34px rgba(255,215,106,.55)}
+.fx-turn.out{animation:outT .2s forwards}
+@keyframes popT{from{transform:translate(-50%,-50%) scale(.4);opacity:0}}
+@keyframes outT{to{transform:translate(-50%,-50%) scale(1.2);opacity:0}}
+.fx-call{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);min-width:min(220px,80vw);max-width:92vw;padding:16px 26px;border-radius:18px;background:rgba(8,10,20,.82);color:#fff;text-align:center;overflow:hidden;animation:popT .22s ease-out}
+.fx-call .co{position:relative;z-index:1;font-family:"Do Hyeon";font-size:24px;line-height:1.3;white-space:nowrap}
+.fx-call .co span{color:#ff6b5e;font-size:34px;margin-left:8px}
+.fx-call .co.blk span{color:#9ad1ff;font-size:24px}
+.fx-call .fxart{position:absolute;inset:0;pointer-events:none}
+.hx{position:fixed;pointer-events:none;border-radius:12px}
+.fx-call.k-slash .fxart,.hx.k-slash{background:linear-gradient(150deg,transparent 44%,rgba(255,255,255,.95) 48%,rgba(255,70,50,.9) 50%,transparent 54%),linear-gradient(30deg,transparent 44%,rgba(255,255,255,.9) 48%,rgba(255,70,50,.85) 50%,transparent 54%);animation:slashA .45s ease-out both}
+.fx-call.k-burst .fxart,.hx.k-burst{background:radial-gradient(circle,rgba(210,150,255,.95),rgba(120,70,255,.45) 40%,transparent 70%);animation:burstA .6s ease-out both}
+.fx-call.k-burst2 .fxart,.hx.k-burst2{background:radial-gradient(circle,rgba(120,255,230,.9),rgba(20,170,170,.4) 40%,transparent 70%);animation:burstA .6s ease-out both}
+.fx-call.k-ult .fxart,.hx.k-ult{background:radial-gradient(circle,rgba(255,240,150,1),rgba(255,170,0,.55) 40%,transparent 72%),repeating-conic-gradient(rgba(255,220,120,.35) 0 8deg,transparent 8deg 20deg);animation:burstA .8s ease-out both}
+.fx-call.k-claw .fxart,.hx.k-claw{background:linear-gradient(105deg,transparent 30%,#ff3b3b 31%,transparent 33%,transparent 45%,#ff3b3b 46%,transparent 48%,transparent 60%,#ff3b3b 61%,transparent 63%);animation:slashA .45s ease-out both}
+.fx-call.k-poison .fxart,.hx.k-poison{background:radial-gradient(circle at 40% 60%,rgba(120,255,120,.7),transparent 45%),radial-gradient(circle at 65% 40%,rgba(80,200,80,.6),transparent 40%);animation:burstA .7s ease-out both}
+.fx-call.k-boom .fxart,.hx.k-boom{background:radial-gradient(circle,rgba(255,230,120,1),rgba(255,90,0,.6) 38%,transparent 70%);animation:burstA .65s ease-out both}
+.fx-call.k-dark .fxart,.hx.k-dark{background:radial-gradient(circle,rgba(150,0,60,.75),transparent 70%);animation:burstA .6s ease-out both}
+.hx.k-kill{background:linear-gradient(135deg,transparent 44%,rgba(255,30,30,.95) 49%,rgba(255,255,255,.9) 50%,transparent 56%);animation:slashA .55s ease-out both}
+@keyframes slashA{0%{opacity:0;clip-path:inset(0 100% 0 0)}35%{opacity:1;clip-path:inset(0 0 0 0)}100%{opacity:0}}
+@keyframes burstA{0%{transform:scale(.3);opacity:0}30%{opacity:1}100%{transform:scale(1.35);opacity:0}}
+.fnum{position:fixed;transform:translate(-50%,-50%);font-family:"Do Hyeon";font-size:40px;color:#ff5a4a;text-shadow:0 2px 0 #000,0 0 14px rgba(255,80,60,.85);pointer-events:none;white-space:nowrap;animation:floatA 1.05s ease-out forwards}
+.fnum.blk{color:#9ad1ff;font-size:24px;text-shadow:0 2px 0 #000}
+.fnum.mh{font-size:30px}
+@keyframes floatA{0%{transform:translate(-50%,-10%) scale(.5);opacity:0}15%{transform:translate(-50%,-50%) scale(1.25);opacity:1}100%{transform:translate(-50%,-170%) scale(1);opacity:0}}
+.flash{position:absolute;inset:0;animation:flashA .5s ease-out forwards}
+.flash.white{background:#fff}.flash.gold{background:#ffd76a}.flash.red{background:#d00}
+@keyframes flashA{0%{opacity:.6}100%{opacity:0}}
+.vig{position:absolute;inset:0;box-shadow:inset 0 0 110px 36px rgba(255,0,0,.7);animation:flashA .7s ease-out forwards}
+.skull{font-size:96px;line-height:1;animation:popA .5s cubic-bezier(.2,1.8,.4,1) both,shkA .4s .5s 2}
+.fx-box.kill .fx-h{color:#ff6b5e}
+.clash{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;align-items:center;font-family:"Do Hyeon";font-size:28px}
+.clash span{animation:popA .4s both}
+.clash b{color:#ffd76a;font-size:40px;font-weight:400;animation:spinA .7s ease-out both}
+@keyframes spinA{from{transform:rotate(-200deg) scale(.2);opacity:0}}
+.fx-box.multi .fx-h{color:#ffd76a;text-shadow:0 0 24px #ff3b3b}
+.rank{list-style:none;padding:0;margin:4px 0;width:min(92vw,380px);text-align:left}
+.rank li{display:flex;gap:10px;align-items:baseline;background:rgba(255,255,255,.08);border-radius:10px;padding:8px 12px;margin:6px 0;font-size:17px;animation:popA .35s both}
+.rank li b{font-family:"Do Hyeon";font-weight:400;font-size:20px;min-width:92px;color:#c9d3e6}
+.rank li.gold{background:rgba(255,215,106,.18);border:1px solid #ffd76a}
+.rank li.gold b{color:#ffd76a}
+.rank small{color:#9aa7bf;margin-left:auto}
+.wrain,.confetti{position:absolute;inset:0;pointer-events:none}
+.confetti i,.wrain i{position:absolute;top:-40px;font-style:normal;animation:wfall linear forwards}
+.confetti i{width:9px;height:14px;border-radius:2px}
+.wrain i{font-size:28px}
+.rl8{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(94vw,540px)}
+.rt{position:relative;aspect-ratio:16/10;background-size:cover;background-position:center;border-radius:10px;border:3px solid transparent;filter:brightness(.5) saturate(.6);transition:filter .08s,transform .08s}
+.rt span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);font-size:12px;padding:2px;border-radius:0 0 7px 7px}
+.rt.on{filter:none;border-color:#ffd76a;transform:scale(1.07);z-index:1}
+.rt.win{animation:winA .45s 3}
+@keyframes winA{50%{box-shadow:0 0 0 6px rgba(255,215,106,.6),0 0 30px #ffd76a}}
+.pop{animation:popA .45s cubic-bezier(.2,1.7,.4,1) both}
+@media (prefers-reduced-motion:reduce){#wx{display:none}.flip .f0{display:none}.flip .f1{transform:none}}
+</style>
 <section id="board">
   <div id="net" hidden></div>
+  <div id="fban"></div>
+  <div id="ppl"></div>
   <div id="mons"></div>
 <style>
 #me{margin-bottom:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
@@ -140,10 +297,10 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 40px}
     <div id="hand"></div>
     <div id="pass"></div>
   </div>
+  <div id="used"></div>
   <div id="pls"></div>
 
   <div id="log"><h3 style="font-size:22px">최근 기록</h3><ol id="logl"></ol></div>
-  <p id="people"></p>
 </section>
 </main>
 
@@ -165,18 +322,9 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 40px}
 </style>
 <div id="mo" hidden><div id="mb" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status" hidden></div>
+<div id="fxl" aria-hidden="true"></div><div id="fxo" hidden></div><div id="fxs" class="sr" role="status" aria-live="polite"></div>
 
-<script>/* PeerJS 1.5.5 (MIT) */
-(()=>{function e(e,t,n,r){Object.defineProperty(e,t,{get:n,set:r,enumerable:!0,configurable:!0})}function t(e){return e&&e.__esModule?e.default:e}class n{constructor(){this.chunkedMTU=16300,this._dataCount=1,this.chunk=e=>{let t=[],n=e.byteLength,r=Math.ceil(n/this.chunkedMTU),i=0,s=0;for(;s<n;){let o=Math.min(n,s+this.chunkedMTU),a=e.slice(s,o),c={__peerData:this._dataCount,n:i,data:a,total:r};t.push(c),s=o,i++}return this._dataCount++,t}}}class r{append_buffer(e){this.flush(),this._parts.push(e)}append(e){this._pieces.push(e)}flush(){if(this._pieces.length>0){let e=new Uint8Array(this._pieces);this._parts.push(e),this._pieces=[]}}toArrayBuffer(){let e=[];for(let t of this._parts)e.push(t);return function(e){let t=0;for(let n of e)t+=n.byteLength;let n=new Uint8Array(t),r=0;for(let t of e){let e=new Uint8Array(t.buffer,t.byteOffset,t.byteLength);n.set(e,r),r+=t.byteLength}return n}(e).buffer}constructor(){this.encoder=new TextEncoder,this._pieces=[],this._parts=[]}}function i(e){return new o(e).unpack()}function s(e){let t=new a,n=t.pack(e);return n instanceof Promise?n.then(()=>t.getBuffer()):t.getBuffer()}class o{unpack(){let e,t=this.unpack_uint8();if(t<128)return t;if((224^t)<32)return(224^t)-32;if((e=160^t)<=15)return this.unpack_raw(e);if((e=176^t)<=15)return this.unpack_string(e);if((e=144^t)<=15)return this.unpack_array(e);if((e=128^t)<=15)return this.unpack_map(e);switch(t){case 192:return null;case 193:case 212:case 213:case 214:case 215:return;case 194:return!1;case 195:return!0;case 202:return this.unpack_float();case 203:return this.unpack_double();case 204:return this.unpack_uint8();case 205:return this.unpack_uint16();case 206:return this.unpack_uint32();case 207:return this.unpack_uint64();case 208:return this.unpack_int8();case 209:return this.unpack_int16();case 210:return this.unpack_int32();case 211:return this.unpack_int64();case 216:return e=this.unpack_uint16(),this.unpack_string(e);case 217:return e=this.unpack_uint32(),this.unpack_string(e);case 218:return e=this.unpack_uint16(),this.unpack_raw(e);case 219:return e=this.unpack_uint32(),this.unpack_raw(e);case 220:return e=this.unpack_uint16(),this.unpack_array(e);case 221:return e=this.unpack_uint32(),this.unpack_array(e);case 222:return e=this.unpack_uint16(),this.unpack_map(e);case 223:return e=this.unpack_uint32(),this.unpack_map(e)}}unpack_uint8(){let e=255&this.dataView[this.index];return this.index++,e}unpack_uint16(){let e=this.read(2),t=(255&e[0])*256+(255&e[1]);return this.index+=2,t}unpack_uint32(){let e=this.read(4),t=((256*e[0]+e[1])*256+e[2])*256+e[3];return this.index+=4,t}unpack_uint64(){let e=this.read(8),t=((((((256*e[0]+e[1])*256+e[2])*256+e[3])*256+e[4])*256+e[5])*256+e[6])*256+e[7];return this.index+=8,t}unpack_int8(){let e=this.unpack_uint8();return e<128?e:e-256}unpack_int16(){let e=this.unpack_uint16();return e<32768?e:e-65536}unpack_int32(){let e=this.unpack_uint32();return e<0x80000000?e:e-0x100000000}unpack_int64(){let e=this.unpack_uint64();return e<0x8000000000000000?e:e-0xffffffffffffffff}unpack_raw(e){if(this.length<this.index+e)throw Error(`BinaryPackFailure: index is out of range ${this.index} ${e} ${this.length}`);let t=this.dataBuffer.slice(this.index,this.index+e);return this.index+=e,t}unpack_string(e){let t,n,r=this.read(e),i=0,s="";for(;i<e;)(t=r[i])<160?(n=t,i++):(192^t)<32?(n=(31&t)<<6|63&r[i+1],i+=2):(224^t)<16?(n=(15&t)<<12|(63&r[i+1])<<6|63&r[i+2],i+=3):(n=(7&t)<<18|(63&r[i+1])<<12|(63&r[i+2])<<6|63&r[i+3],i+=4),s+=String.fromCodePoint(n);return this.index+=e,s}unpack_array(e){let t=Array(e);for(let n=0;n<e;n++)t[n]=this.unpack();return t}unpack_map(e){let t={};for(let n=0;n<e;n++)t[this.unpack()]=this.unpack();return t}unpack_float(){let e=this.unpack_uint32();return(0==e>>31?1:-1)*(8388607&e|8388608)*2**((e>>23&255)-127-23)}unpack_double(){let e=this.unpack_uint32(),t=this.unpack_uint32(),n=(e>>20&2047)-1023;return(0==e>>31?1:-1)*((1048575&e|1048576)*2**(n-20)+t*2**(n-52))}read(e){let t=this.index;if(t+e<=this.length)return this.dataView.subarray(t,t+e);throw Error("BinaryPackFailure: read index out of range")}constructor(e){this.index=0,this.dataBuffer=e,this.dataView=new Uint8Array(this.dataBuffer),this.length=this.dataBuffer.byteLength}}class a{getBuffer(){return this._bufferBuilder.toArrayBuffer()}pack(e){if("string"==typeof e)this.pack_string(e);else if("number"==typeof e)Math.floor(e)===e?this.pack_integer(e):this.pack_double(e);else if("boolean"==typeof e)!0===e?this._bufferBuilder.append(195):!1===e&&this._bufferBuilder.append(194);else if(void 0===e)this._bufferBuilder.append(192);else if("object"==typeof e)if(null===e)this._bufferBuilder.append(192);else{let t=e.constructor;if(e instanceof Array){let t=this.pack_array(e);if(t instanceof Promise)return t.then(()=>this._bufferBuilder.flush())}else if(e instanceof ArrayBuffer)this.pack_bin(new Uint8Array(e));else if("BYTES_PER_ELEMENT"in e)this.pack_bin(new Uint8Array(e.buffer,e.byteOffset,e.byteLength));else if(e instanceof Date)this.pack_string(e.toString());else if(e instanceof Blob)return e.arrayBuffer().then(e=>{this.pack_bin(new Uint8Array(e)),this._bufferBuilder.flush()});else if(t==Object||t.toString().startsWith("class")){let t=this.pack_object(e);if(t instanceof Promise)return t.then(()=>this._bufferBuilder.flush())}else throw Error(`Type "${t.toString()}" not yet supported`)}else throw Error(`Type "${typeof e}" not yet supported`);this._bufferBuilder.flush()}pack_bin(e){let t=e.length;if(t<=15)this.pack_uint8(160+t);else if(t<=65535)this._bufferBuilder.append(218),this.pack_uint16(t);else if(t<=0xffffffff)this._bufferBuilder.append(219),this.pack_uint32(t);else throw Error("Invalid length");this._bufferBuilder.append_buffer(e)}pack_string(e){let t=this._textEncoder.encode(e),n=t.length;if(n<=15)this.pack_uint8(176+n);else if(n<=65535)this._bufferBuilder.append(216),this.pack_uint16(n);else if(n<=0xffffffff)this._bufferBuilder.append(217),this.pack_uint32(n);else throw Error("Invalid length");this._bufferBuilder.append_buffer(t)}pack_array(e){let t=e.length;if(t<=15)this.pack_uint8(144+t);else if(t<=65535)this._bufferBuilder.append(220),this.pack_uint16(t);else if(t<=0xffffffff)this._bufferBuilder.append(221),this.pack_uint32(t);else throw Error("Invalid length");let n=r=>{if(r<t){let t=this.pack(e[r]);return t instanceof Promise?t.then(()=>n(r+1)):n(r+1)}};return n(0)}pack_integer(e){if(e>=-32&&e<=127)this._bufferBuilder.append(255&e);else if(e>=0&&e<=255)this._bufferBuilder.append(204),this.pack_uint8(e);else if(e>=-128&&e<=127)this._bufferBuilder.append(208),this.pack_int8(e);else if(e>=0&&e<=65535)this._bufferBuilder.append(205),this.pack_uint16(e);else if(e>=-32768&&e<=32767)this._bufferBuilder.append(209),this.pack_int16(e);else if(e>=0&&e<=0xffffffff)this._bufferBuilder.append(206),this.pack_uint32(e);else if(e>=-0x80000000&&e<=0x7fffffff)this._bufferBuilder.append(210),this.pack_int32(e);else if(e>=-0x8000000000000000&&e<=0x8000000000000000)this._bufferBuilder.append(211),this.pack_int64(e);else if(e>=0&&e<=0xffffffffffffffff)this._bufferBuilder.append(207),this.pack_uint64(e);else throw Error("Invalid integer")}pack_double(e){let t=0;e<0&&(t=1,e=-e);let n=Math.floor(Math.log(e)/Math.LN2),r=Math.floor((e/2**n-1)*0x10000000000000),i=t<<31|n+1023<<20|r/0x100000000&1048575;this._bufferBuilder.append(203),this.pack_int32(i),this.pack_int32(r%0x100000000)}pack_object(e){let t=Object.keys(e),n=t.length;if(n<=15)this.pack_uint8(128+n);else if(n<=65535)this._bufferBuilder.append(222),this.pack_uint16(n);else if(n<=0xffffffff)this._bufferBuilder.append(223),this.pack_uint32(n);else throw Error("Invalid length");let r=n=>{if(n<t.length){let i=t[n];if(e.hasOwnProperty(i)){this.pack(i);let t=this.pack(e[i]);if(t instanceof Promise)return t.then(()=>r(n+1))}return r(n+1)}};return r(0)}pack_uint8(e){this._bufferBuilder.append(e)}pack_uint16(e){this._bufferBuilder.append(e>>8),this._bufferBuilder.append(255&e)}pack_uint32(e){let t=0|e;this._bufferBuilder.append((0xff000000&t)>>>24),this._bufferBuilder.append((0xff0000&t)>>>16),this._bufferBuilder.append((65280&t)>>>8),this._bufferBuilder.append(255&t)}pack_uint64(e){let t=e/0x100000000,n=e%0x100000000;this._bufferBuilder.append((0xff000000&t)>>>24),this._bufferBuilder.append((0xff0000&t)>>>16),this._bufferBuilder.append((65280&t)>>>8),this._bufferBuilder.append(255&t),this._bufferBuilder.append((0xff000000&n)>>>24),this._bufferBuilder.append((0xff0000&n)>>>16),this._bufferBuilder.append((65280&n)>>>8),this._bufferBuilder.append(255&n)}pack_int8(e){this._bufferBuilder.append(255&e)}pack_int16(e){this._bufferBuilder.append((65280&e)>>8),this._bufferBuilder.append(255&e)}pack_int32(e){this._bufferBuilder.append(e>>>24&255),this._bufferBuilder.append((0xff0000&e)>>>16),this._bufferBuilder.append((65280&e)>>>8),this._bufferBuilder.append(255&e)}pack_int64(e){let t=Math.floor(e/0x100000000),n=e%0x100000000;this._bufferBuilder.append((0xff000000&t)>>>24),this._bufferBuilder.append((0xff0000&t)>>>16),this._bufferBuilder.append((65280&t)>>>8),this._bufferBuilder.append(255&t),this._bufferBuilder.append((0xff000000&n)>>>24),this._bufferBuilder.append((0xff0000&n)>>>16),this._bufferBuilder.append((65280&n)>>>8),this._bufferBuilder.append(255&n)}constructor(){this._bufferBuilder=new r,this._textEncoder=new TextEncoder}}"use strict";let c=!0,p=!0;function d(e,t,n){let r=e.match(t);return r&&r.length>=n&&parseInt(r[n],10)}function l(e,t,n){if(!e.RTCPeerConnection)return;let r=e.RTCPeerConnection.prototype,i=r.addEventListener;r.addEventListener=function(e,r){if(e!==t)return i.apply(this,arguments);let s=e=>{let t=n(e);t&&(r.handleEvent?r.handleEvent(t):r(t))};return this._eventMap=this._eventMap||{},this._eventMap[t]||(this._eventMap[t]=new Map),this._eventMap[t].set(r,s),i.apply(this,[e,s])};let s=r.removeEventListener;r.removeEventListener=function(e,n){if(e!==t||!this._eventMap||!this._eventMap[t]||!this._eventMap[t].has(n))return s.apply(this,arguments);let r=this._eventMap[t].get(n);return this._eventMap[t].delete(n),0===this._eventMap[t].size&&delete this._eventMap[t],0===Object.keys(this._eventMap).length&&delete this._eventMap,s.apply(this,[e,r])},Object.defineProperty(r,"on"+t,{get(){return this["_on"+t]},set(e){this["_on"+t]&&(this.removeEventListener(t,this["_on"+t]),delete this["_on"+t]),e&&this.addEventListener(t,this["_on"+t]=e)},enumerable:!0,configurable:!0})}function h(e){return"boolean"!=typeof e?Error("Argument type: "+typeof e+". Please use a boolean."):(c=e,e?"adapter.js logging disabled":"adapter.js logging enabled")}function u(e){return"boolean"!=typeof e?Error("Argument type: "+typeof e+". Please use a boolean."):(p=!e,"adapter.js deprecation warnings "+(e?"disabled":"enabled"))}function f(){"object"==typeof window&&(c||"undefined"!=typeof console&&"function"==typeof console.log&&console.log.apply(console,arguments))}function m(e,t){p&&console.warn(e+" is deprecated, please use "+t+" instead.")}function _(e){return"[object Object]"===Object.prototype.toString.call(e)}function g(e,t,n){let r=n?"outbound-rtp":"inbound-rtp",i=new Map;if(null===t)return i;let s=[];return e.forEach(e=>{"track"===e.type&&e.trackIdentifier===t.id&&s.push(e)}),s.forEach(t=>{e.forEach(n=>{n.type===r&&n.trackId===t.id&&function e(t,n,r){!n||r.has(n.id)||(r.set(n.id,n),Object.keys(n).forEach(i=>{i.endsWith("Id")?e(t,t.get(n[i]),r):i.endsWith("Ids")&&n[i].forEach(n=>{e(t,t.get(n),r)})}))}(e,n,i)})}),i}"use strict";var y={};function C(e,t){let n=e&&e.navigator;if(!n.mediaDevices)return;let r=function(e){if("object"!=typeof e||e.mandatory||e.optional)return e;let t={};return Object.keys(e).forEach(n=>{if("require"===n||"advanced"===n||"mediaSource"===n)return;let r="object"==typeof e[n]?e[n]:{ideal:e[n]};void 0!==r.exact&&"number"==typeof r.exact&&(r.min=r.max=r.exact);let i=function(e,t){return e?e+t.charAt(0).toUpperCase()+t.slice(1):"deviceId"===t?"sourceId":t};if(void 0!==r.ideal){t.optional=t.optional||[];let e={};"number"==typeof r.ideal?(e[i("min",n)]=r.ideal,t.optional.push(e),(e={})[i("max",n)]=r.ideal):e[i("",n)]=r.ideal,t.optional.push(e)}void 0!==r.exact&&"number"!=typeof r.exact?(t.mandatory=t.mandatory||{},t.mandatory[i("",n)]=r.exact):["min","max"].forEach(e=>{void 0!==r[e]&&(t.mandatory=t.mandatory||{},t.mandatory[i(e,n)]=r[e])})}),e.advanced&&(t.optional=(t.optional||[]).concat(e.advanced)),t},i=function(e,i){if(t.version>=61)return i(e);if((e=JSON.parse(JSON.stringify(e)))&&"object"==typeof e.audio){let t=function(e,t,n){t in e&&!(n in e)&&(e[n]=e[t],delete e[t])};t((e=JSON.parse(JSON.stringify(e))).audio,"autoGainControl","googAutoGainControl"),t(e.audio,"noiseSuppression","googNoiseSuppression"),e.audio=r(e.audio)}if(e&&"object"==typeof e.video){let s=e.video.facingMode;s=s&&("object"==typeof s?s:{ideal:s});let o=t.version<66;if(s&&("user"===s.exact||"environment"===s.exact||"user"===s.ideal||"environment"===s.ideal)&&!(n.mediaDevices.getSupportedConstraints&&n.mediaDevices.getSupportedConstraints().facingMode&&!o)){let t;if(delete e.video.facingMode,"environment"===s.exact||"environment"===s.ideal?t=["back","rear"]:("user"===s.exact||"user"===s.ideal)&&(t=["front"]),t)return n.mediaDevices.enumerateDevices().then(n=>{let o=(n=n.filter(e=>"videoinput"===e.kind)).find(e=>t.some(t=>e.label.toLowerCase().includes(t)));return!o&&n.length&&t.includes("back")&&(o=n[n.length-1]),o&&(e.video.deviceId=s.exact?{exact:o.deviceId}:{ideal:o.deviceId}),e.video=r(e.video),f("chrome: "+JSON.stringify(e)),i(e)})}e.video=r(e.video)}return f("chrome: "+JSON.stringify(e)),i(e)},s=function(e){return t.version>=64?e:{name:({PermissionDeniedError:"NotAllowedError",PermissionDismissedError:"NotAllowedError",InvalidStateError:"NotAllowedError",DevicesNotFoundError:"NotFoundError",ConstraintNotSatisfiedError:"OverconstrainedError",TrackStartError:"NotReadableError",MediaDeviceFailedDueToShutdown:"NotAllowedError",MediaDeviceKillSwitchOn:"NotAllowedError",TabCaptureError:"AbortError",ScreenCaptureError:"AbortError",DeviceCaptureError:"AbortError"})[e.name]||e.name,message:e.message,constraint:e.constraint||e.constraintName,toString(){return this.name+(this.message&&": ")+this.message}}};if(n.getUserMedia=(function(e,t,r){i(e,e=>{n.webkitGetUserMedia(e,t,e=>{r&&r(s(e))})})}).bind(n),n.mediaDevices.getUserMedia){let e=n.mediaDevices.getUserMedia.bind(n.mediaDevices);n.mediaDevices.getUserMedia=function(t){return i(t,t=>e(t).then(e=>{if(t.audio&&!e.getAudioTracks().length||t.video&&!e.getVideoTracks().length)throw e.getTracks().forEach(e=>{e.stop()}),new DOMException("","NotFoundError");return e},e=>Promise.reject(s(e))))}}}"use strict";function v(e){e.MediaStream=e.MediaStream||e.webkitMediaStream}function b(e){if("object"!=typeof e||!e.RTCPeerConnection||"ontrack"in e.RTCPeerConnection.prototype)l(e,"track",e=>(e.transceiver||Object.defineProperty(e,"transceiver",{value:{receiver:e.receiver}}),e));else{Object.defineProperty(e.RTCPeerConnection.prototype,"ontrack",{get(){return this._ontrack},set(e){this._ontrack&&this.removeEventListener("track",this._ontrack),this.addEventListener("track",this._ontrack=e)},enumerable:!0,configurable:!0});let t=e.RTCPeerConnection.prototype.setRemoteDescription;e.RTCPeerConnection.prototype.setRemoteDescription=function(){return this._ontrackpoly||(this._ontrackpoly=t=>{t.stream.addEventListener("addtrack",n=>{let r;r=e.RTCPeerConnection.prototype.getReceivers?this.getReceivers().find(e=>e.track&&e.track.id===n.track.id):{track:n.track};let i=new Event("track");i.track=n.track,i.receiver=r,i.transceiver={receiver:r},i.streams=[t.stream],this.dispatchEvent(i)}),t.stream.getTracks().forEach(n=>{let r;r=e.RTCPeerConnection.prototype.getReceivers?this.getReceivers().find(e=>e.track&&e.track.id===n.id):{track:n};let i=new Event("track");i.track=n,i.receiver=r,i.transceiver={receiver:r},i.streams=[t.stream],this.dispatchEvent(i)})},this.addEventListener("addstream",this._ontrackpoly)),t.apply(this,arguments)}}}function T(e){if("object"==typeof e&&e.RTCPeerConnection&&!("getSenders"in e.RTCPeerConnection.prototype)&&"createDTMFSender"in e.RTCPeerConnection.prototype){let t=function(e,t){return{track:t,get dtmf(){return void 0===this._dtmf&&("audio"===t.kind?this._dtmf=e.createDTMFSender(t):this._dtmf=null),this._dtmf},_pc:e}};if(!e.RTCPeerConnection.prototype.getSenders){e.RTCPeerConnection.prototype.getSenders=function(){return this._senders=this._senders||[],this._senders.slice()};let n=e.RTCPeerConnection.prototype.addTrack;e.RTCPeerConnection.prototype.addTrack=function(e,r){let i=n.apply(this,arguments);return i||(i=t(this,e),this._senders.push(i)),i};let r=e.RTCPeerConnection.prototype.removeTrack;e.RTCPeerConnection.prototype.removeTrack=function(e){r.apply(this,arguments);let t=this._senders.indexOf(e);-1!==t&&this._senders.splice(t,1)}}let n=e.RTCPeerConnection.prototype.addStream;e.RTCPeerConnection.prototype.addStream=function(e){this._senders=this._senders||[],n.apply(this,[e]),e.getTracks().forEach(e=>{this._senders.push(t(this,e))})};let r=e.RTCPeerConnection.prototype.removeStream;e.RTCPeerConnection.prototype.removeStream=function(e){this._senders=this._senders||[],r.apply(this,[e]),e.getTracks().forEach(e=>{let t=this._senders.find(t=>t.track===e);t&&this._senders.splice(this._senders.indexOf(t),1)})}}else if("object"==typeof e&&e.RTCPeerConnection&&"getSenders"in e.RTCPeerConnection.prototype&&"createDTMFSender"in e.RTCPeerConnection.prototype&&e.RTCRtpSender&&!("dtmf"in e.RTCRtpSender.prototype)){let t=e.RTCPeerConnection.prototype.getSenders;e.RTCPeerConnection.prototype.getSenders=function(){let e=t.apply(this,[]);return e.forEach(e=>e._pc=this),e},Object.defineProperty(e.RTCRtpSender.prototype,"dtmf",{get(){return void 0===this._dtmf&&("audio"===this.track.kind?this._dtmf=this._pc.createDTMFSender(this.track):this._dtmf=null),this._dtmf}})}}function S(e){if(!("object"==typeof e&&e.RTCPeerConnection&&e.RTCRtpSender&&e.RTCRtpReceiver))return;if(!("getStats"in e.RTCRtpSender.prototype)){let t=e.RTCPeerConnection.prototype.getSenders;t&&(e.RTCPeerConnection.prototype.getSenders=function(){let e=t.apply(this,[]);return e.forEach(e=>e._pc=this),e});let n=e.RTCPeerConnection.prototype.addTrack;n&&(e.RTCPeerConnection.prototype.addTrack=function(){let e=n.apply(this,arguments);return e._pc=this,e}),e.RTCRtpSender.prototype.getStats=function(){let e=this;return this._pc.getStats().then(t=>g(t,e.track,!0))}}if(!("getStats"in e.RTCRtpReceiver.prototype)){let t=e.RTCPeerConnection.prototype.getReceivers;t&&(e.RTCPeerConnection.prototype.getReceivers=function(){let e=t.apply(this,[]);return e.forEach(e=>e._pc=this),e}),l(e,"track",e=>(e.receiver._pc=e.srcElement,e)),e.RTCRtpReceiver.prototype.getStats=function(){let e=this;return this._pc.getStats().then(t=>g(t,e.track,!1))}}if(!("getStats"in e.RTCRtpSender.prototype&&"getStats"in e.RTCRtpReceiver.prototype))return;let t=e.RTCPeerConnection.prototype.getStats;e.RTCPeerConnection.prototype.getStats=function(){if(arguments.length>0&&arguments[0]instanceof e.MediaStreamTrack){let e,t,n,r=arguments[0];return(this.getSenders().forEach(t=>{t.track===r&&(e?n=!0:e=t)}),this.getReceivers().forEach(e=>(e.track===r&&(t?n=!0:t=e),e.track===r)),n||e&&t)?Promise.reject(new DOMException("There are more than one sender or receiver for the track.","InvalidAccessError")):e?e.getStats():t?t.getStats():Promise.reject(new DOMException("There is no sender or receiver for the track.","InvalidAccessError"))}return t.apply(this,arguments)}}function k(e){e.RTCPeerConnection.prototype.getLocalStreams=function(){return this._shimmedLocalStreams=this._shimmedLocalStreams||{},Object.keys(this._shimmedLocalStreams).map(e=>this._shimmedLocalStreams[e][0])};let t=e.RTCPeerConnection.prototype.addTrack;e.RTCPeerConnection.prototype.addTrack=function(e,n){if(!n)return t.apply(this,arguments);this._shimmedLocalStreams=this._shimmedLocalStreams||{};let r=t.apply(this,arguments);return this._shimmedLocalStreams[n.id]?-1===this._shimmedLocalStreams[n.id].indexOf(r)&&this._shimmedLocalStreams[n.id].push(r):this._shimmedLocalStreams[n.id]=[n,r],r};let n=e.RTCPeerConnection.prototype.addStream;e.RTCPeerConnection.prototype.addStream=function(e){this._shimmedLocalStreams=this._shimmedLocalStreams||{},e.getTracks().forEach(e=>{if(this.getSenders().find(t=>t.track===e))throw new DOMException("Track already exists.","InvalidAccessError")});let t=this.getSenders();n.apply(this,arguments);let r=this.getSenders().filter(e=>-1===t.indexOf(e));this._shimmedLocalStreams[e.id]=[e].concat(r)};let r=e.RTCPeerConnection.prototype.removeStream;e.RTCPeerConnection.prototype.removeStream=function(e){return this._shimmedLocalStreams=this._shimmedLocalStreams||{},delete this._shimmedLocalStreams[e.id],r.apply(this,arguments)};let i=e.RTCPeerConnection.prototype.removeTrack;e.RTCPeerConnection.prototype.removeTrack=function(e){return this._shimmedLocalStreams=this._shimmedLocalStreams||{},e&&Object.keys(this._shimmedLocalStreams).forEach(t=>{let n=this._shimmedLocalStreams[t].indexOf(e);-1!==n&&this._shimmedLocalStreams[t].splice(n,1),1===this._shimmedLocalStreams[t].length&&delete this._shimmedLocalStreams[t]}),i.apply(this,arguments)}}function R(e,t){if(!e.RTCPeerConnection)return;if(e.RTCPeerConnection.prototype.addTrack&&t.version>=65)return k(e);let n=e.RTCPeerConnection.prototype.getLocalStreams;e.RTCPeerConnection.prototype.getLocalStreams=function(){let e=n.apply(this);return this._reverseStreams=this._reverseStreams||{},e.map(e=>this._reverseStreams[e.id])};let r=e.RTCPeerConnection.prototype.addStream;e.RTCPeerConnection.prototype.addStream=function(t){if(this._streams=this._streams||{},this._reverseStreams=this._reverseStreams||{},t.getTracks().forEach(e=>{if(this.getSenders().find(t=>t.track===e))throw new DOMException("Track already exists.","InvalidAccessError")}),!this._reverseStreams[t.id]){let n=new e.MediaStream(t.getTracks());this._streams[t.id]=n,this._reverseStreams[n.id]=t,t=n}r.apply(this,[t])};let i=e.RTCPeerConnection.prototype.removeStream;function s(e,t){let n=t.sdp;return Object.keys(e._reverseStreams||[]).forEach(t=>{let r=e._reverseStreams[t],i=e._streams[r.id];n=n.replace(RegExp(i.id,"g"),r.id)}),new RTCSessionDescription({type:t.type,sdp:n})}e.RTCPeerConnection.prototype.removeStream=function(e){this._streams=this._streams||{},this._reverseStreams=this._reverseStreams||{},i.apply(this,[this._streams[e.id]||e]),delete this._reverseStreams[this._streams[e.id]?this._streams[e.id].id:e.id],delete this._streams[e.id]},e.RTCPeerConnection.prototype.addTrack=function(t,n){if("closed"===this.signalingState)throw new DOMException("The RTCPeerConnection's signalingState is 'closed'.","InvalidStateError");let r=[].slice.call(arguments,1);if(1!==r.length||!r[0].getTracks().find(e=>e===t))throw new DOMException("The adapter.js addTrack polyfill only supports a single  stream which is associated with the specified track.","NotSupportedError");if(this.getSenders().find(e=>e.track===t))throw new DOMException("Track already exists.","InvalidAccessError");this._streams=this._streams||{},this._reverseStreams=this._reverseStreams||{};let i=this._streams[n.id];if(i)i.addTrack(t),Promise.resolve().then(()=>{this.dispatchEvent(new Event("negotiationneeded"))});else{let r=new e.MediaStream([t]);this._streams[n.id]=r,this._reverseStreams[r.id]=n,this.addStream(r)}return this.getSenders().find(e=>e.track===t)},["createOffer","createAnswer"].forEach(function(t){let n=e.RTCPeerConnection.prototype[t];e.RTCPeerConnection.prototype[t]=({[t](){let e=arguments,t=arguments.length&&"function"==typeof arguments[0];return t?n.apply(this,[t=>{let n=s(this,t);e[0].apply(null,[n])},t=>{e[1]&&e[1].apply(null,t)},arguments[2]]):n.apply(this,arguments).then(e=>s(this,e))}})[t]});let o=e.RTCPeerConnection.prototype.setLocalDescription;e.RTCPeerConnection.prototype.setLocalDescription=function(){var e,t;let n;return arguments.length&&arguments[0].type?(arguments[0]=(e=this,t=arguments[0],n=t.sdp,Object.keys(e._reverseStreams||[]).forEach(t=>{let r=e._reverseStreams[t],i=e._streams[r.id];n=n.replace(RegExp(r.id,"g"),i.id)}),new RTCSessionDescription({type:t.type,sdp:n})),o.apply(this,arguments)):o.apply(this,arguments)};let a=Object.getOwnPropertyDescriptor(e.RTCPeerConnection.prototype,"localDescription");Object.defineProperty(e.RTCPeerConnection.prototype,"localDescription",{get(){let e=a.get.apply(this);return""===e.type?e:s(this,e)}}),e.RTCPeerConnection.prototype.removeTrack=function(e){let t;if("closed"===this.signalingState)throw new DOMException("The RTCPeerConnection's signalingState is 'closed'.","InvalidStateError");if(!e._pc)throw new DOMException("Argument 1 of RTCPeerConnection.removeTrack does not implement interface RTCRtpSender.","TypeError");if(e._pc!==this)throw new DOMException("Sender was not created by this connection.","InvalidAccessError");this._streams=this._streams||{},Object.keys(this._streams).forEach(n=>{this._streams[n].getTracks().find(t=>e.track===t)&&(t=this._streams[n])}),t&&(1===t.getTracks().length?this.removeStream(this._reverseStreams[t.id]):t.removeTrack(e.track),this.dispatchEvent(new Event("negotiationneeded")))}}function P(e,t){!e.RTCPeerConnection&&e.webkitRTCPeerConnection&&(e.RTCPeerConnection=e.webkitRTCPeerConnection),e.RTCPeerConnection&&t.version<53&&["setLocalDescription","setRemoteDescription","addIceCandidate"].forEach(function(t){let n=e.RTCPeerConnection.prototype[t];e.RTCPeerConnection.prototype[t]=({[t](){return arguments[0]=new("addIceCandidate"===t?e.RTCIceCandidate:e.RTCSessionDescription)(arguments[0]),n.apply(this,arguments)}})[t]})}function w(e,t){l(e,"negotiationneeded",e=>{let n=e.target;if(!(t.version<72)&&(!n.getConfiguration||"plan-b"!==n.getConfiguration().sdpSemantics)||"stable"===n.signalingState)return e})}"use strict";e(y,"shimMediaStream",()=>v),e(y,"shimOnTrack",()=>b),e(y,"shimGetSendersWithDtmf",()=>T),e(y,"shimSenderReceiverGetStats",()=>S),e(y,"shimAddTrackRemoveTrackWithNative",()=>k),e(y,"shimAddTrackRemoveTrack",()=>R),e(y,"shimPeerConnection",()=>P),e(y,"fixNegotiationNeeded",()=>w),e(y,"shimGetUserMedia",()=>C);var E={};function x(e,t){let n=e&&e.navigator,r=e&&e.MediaStreamTrack;if(n.getUserMedia=function(e,t,r){m("navigator.getUserMedia","navigator.mediaDevices.getUserMedia"),n.mediaDevices.getUserMedia(e).then(t,r)},!(t.version>55&&"autoGainControl"in n.mediaDevices.getSupportedConstraints())){let e=function(e,t,n){t in e&&!(n in e)&&(e[n]=e[t],delete e[t])},t=n.mediaDevices.getUserMedia.bind(n.mediaDevices);if(n.mediaDevices.getUserMedia=function(n){return"object"==typeof n&&"object"==typeof n.audio&&(e((n=JSON.parse(JSON.stringify(n))).audio,"autoGainControl","mozAutoGainControl"),e(n.audio,"noiseSuppression","mozNoiseSuppression")),t(n)},r&&r.prototype.getSettings){let t=r.prototype.getSettings;r.prototype.getSettings=function(){let n=t.apply(this,arguments);return e(n,"mozAutoGainControl","autoGainControl"),e(n,"mozNoiseSuppression","noiseSuppression"),n}}if(r&&r.prototype.applyConstraints){let t=r.prototype.applyConstraints;r.prototype.applyConstraints=function(n){return"audio"===this.kind&&"object"==typeof n&&(e(n=JSON.parse(JSON.stringify(n)),"autoGainControl","mozAutoGainControl"),e(n,"noiseSuppression","mozNoiseSuppression")),t.apply(this,[n])}}}}"use strict";function D(e,t){e.navigator.mediaDevices&&"getDisplayMedia"in e.navigator.mediaDevices||e.navigator.mediaDevices&&(e.navigator.mediaDevices.getDisplayMedia=function(n){if(!(n&&n.video)){let e=new DOMException("getDisplayMedia without video constraints is undefined");return e.name="NotFoundError",e.code=8,Promise.reject(e)}return!0===n.video?n.video={mediaSource:t}:n.video.mediaSource=t,e.navigator.mediaDevices.getUserMedia(n)})}"use strict";function I(e){"object"==typeof e&&e.RTCTrackEvent&&"receiver"in e.RTCTrackEvent.prototype&&!("transceiver"in e.RTCTrackEvent.prototype)&&Object.defineProperty(e.RTCTrackEvent.prototype,"transceiver",{get(){return{receiver:this.receiver}}})}function M(e,t){if("object"!=typeof e||!(e.RTCPeerConnection||e.mozRTCPeerConnection))return;!e.RTCPeerConnection&&e.mozRTCPeerConnection&&(e.RTCPeerConnection=e.mozRTCPeerConnection),t.version<53&&["setLocalDescription","setRemoteDescription","addIceCandidate"].forEach(function(t){let n=e.RTCPeerConnection.prototype[t];e.RTCPeerConnection.prototype[t]=({[t](){return arguments[0]=new("addIceCandidate"===t?e.RTCIceCandidate:e.RTCSessionDescription)(arguments[0]),n.apply(this,arguments)}})[t]});let n={inboundrtp:"inbound-rtp",outboundrtp:"outbound-rtp",candidatepair:"candidate-pair",localcandidate:"local-candidate",remotecandidate:"remote-candidate"},r=e.RTCPeerConnection.prototype.getStats;e.RTCPeerConnection.prototype.getStats=function(){let[e,i,s]=arguments;return r.apply(this,[e||null]).then(e=>{if(t.version<53&&!i)try{e.forEach(e=>{e.type=n[e.type]||e.type})}catch(t){if("TypeError"!==t.name)throw t;e.forEach((t,r)=>{e.set(r,Object.assign({},t,{type:n[t.type]||t.type}))})}return e}).then(i,s)}}function O(e){if(!("object"==typeof e&&e.RTCPeerConnection&&e.RTCRtpSender)||e.RTCRtpSender&&"getStats"in e.RTCRtpSender.prototype)return;let t=e.RTCPeerConnection.prototype.getSenders;t&&(e.RTCPeerConnection.prototype.getSenders=function(){let e=t.apply(this,[]);return e.forEach(e=>e._pc=this),e});let n=e.RTCPeerConnection.prototype.addTrack;n&&(e.RTCPeerConnection.prototype.addTrack=function(){let e=n.apply(this,arguments);return e._pc=this,e}),e.RTCRtpSender.prototype.getStats=function(){return this.track?this._pc.getStats(this.track):Promise.resolve(new Map)}}function L(e){if(!("object"==typeof e&&e.RTCPeerConnection&&e.RTCRtpSender)||e.RTCRtpSender&&"getStats"in e.RTCRtpReceiver.prototype)return;let t=e.RTCPeerConnection.prototype.getReceivers;t&&(e.RTCPeerConnection.prototype.getReceivers=function(){let e=t.apply(this,[]);return e.forEach(e=>e._pc=this),e}),l(e,"track",e=>(e.receiver._pc=e.srcElement,e)),e.RTCRtpReceiver.prototype.getStats=function(){return this._pc.getStats(this.track)}}function A(e){!e.RTCPeerConnection||"removeStream"in e.RTCPeerConnection.prototype||(e.RTCPeerConnection.prototype.removeStream=function(e){m("removeStream","removeTrack"),this.getSenders().forEach(t=>{t.track&&e.getTracks().includes(t.track)&&this.removeTrack(t)})})}function j(e){e.DataChannel&&!e.RTCDataChannel&&(e.RTCDataChannel=e.DataChannel)}function B(e){if(!("object"==typeof e&&e.RTCPeerConnection))return;let t=e.RTCPeerConnection.prototype.addTransceiver;t&&(e.RTCPeerConnection.prototype.addTransceiver=function(){this.setParametersPromises=[];let e=arguments[1]&&arguments[1].sendEncodings;void 0===e&&(e=[]);let n=(e=[...e]).length>0;n&&e.forEach(e=>{if("rid"in e&&!/^[a-z0-9]{0,16}$/i.test(e.rid))throw TypeError("Invalid RID value provided.");if("scaleResolutionDownBy"in e&&!(parseFloat(e.scaleResolutionDownBy)>=1))throw RangeError("scale_resolution_down_by must be >= 1.0");if("maxFramerate"in e&&!(parseFloat(e.maxFramerate)>=0))throw RangeError("max_framerate must be >= 0.0")});let r=t.apply(this,arguments);if(n){let{sender:t}=r,n=t.getParameters();"encodings"in n&&(1!==n.encodings.length||0!==Object.keys(n.encodings[0]).length)||(n.encodings=e,t.sendEncodings=e,this.setParametersPromises.push(t.setParameters(n).then(()=>{delete t.sendEncodings}).catch(()=>{delete t.sendEncodings})))}return r})}function U(e){if(!("object"==typeof e&&e.RTCRtpSender))return;let t=e.RTCRtpSender.prototype.getParameters;t&&(e.RTCRtpSender.prototype.getParameters=function(){let e=t.apply(this,arguments);return"encodings"in e||(e.encodings=[].concat(this.sendEncodings||[{}])),e})}function F(e){if(!("object"==typeof e&&e.RTCPeerConnection))return;let t=e.RTCPeerConnection.prototype.createOffer;e.RTCPeerConnection.prototype.createOffer=function(){return this.setParametersPromises&&this.setParametersPromises.length?Promise.all(this.setParametersPromises).then(()=>t.apply(this,arguments)).finally(()=>{this.setParametersPromises=[]}):t.apply(this,arguments)}}function N(e){if(!("object"==typeof e&&e.RTCPeerConnection))return;let t=e.RTCPeerConnection.prototype.createAnswer;e.RTCPeerConnection.prototype.createAnswer=function(){return this.setParametersPromises&&this.setParametersPromises.length?Promise.all(this.setParametersPromises).then(()=>t.apply(this,arguments)).finally(()=>{this.setParametersPromises=[]}):t.apply(this,arguments)}}"use strict";e(E,"shimOnTrack",()=>I),e(E,"shimPeerConnection",()=>M),e(E,"shimSenderGetStats",()=>O),e(E,"shimReceiverGetStats",()=>L),e(E,"shimRemoveStream",()=>A),e(E,"shimRTCDataChannel",()=>j),e(E,"shimAddTransceiver",()=>B),e(E,"shimGetParameters",()=>U),e(E,"shimCreateOffer",()=>F),e(E,"shimCreateAnswer",()=>N),e(E,"shimGetUserMedia",()=>x),e(E,"shimGetDisplayMedia",()=>D);var z={};function $(e){if("object"==typeof e&&e.RTCPeerConnection){if("getLocalStreams"in e.RTCPeerConnection.prototype||(e.RTCPeerConnection.prototype.getLocalStreams=function(){return this._localStreams||(this._localStreams=[]),this._localStreams}),!("addStream"in e.RTCPeerConnection.prototype)){let t=e.RTCPeerConnection.prototype.addTrack;e.RTCPeerConnection.prototype.addStream=function(e){this._localStreams||(this._localStreams=[]),this._localStreams.includes(e)||this._localStreams.push(e),e.getAudioTracks().forEach(n=>t.call(this,n,e)),e.getVideoTracks().forEach(n=>t.call(this,n,e))},e.RTCPeerConnection.prototype.addTrack=function(e,...n){return n&&n.forEach(e=>{this._localStreams?this._localStreams.includes(e)||this._localStreams.push(e):this._localStreams=[e]}),t.apply(this,arguments)}}"removeStream"in e.RTCPeerConnection.prototype||(e.RTCPeerConnection.prototype.removeStream=function(e){this._localStreams||(this._localStreams=[]);let t=this._localStreams.indexOf(e);if(-1===t)return;this._localStreams.splice(t,1);let n=e.getTracks();this.getSenders().forEach(e=>{n.includes(e.track)&&this.removeTrack(e)})})}}function V(e){if("object"==typeof e&&e.RTCPeerConnection&&("getRemoteStreams"in e.RTCPeerConnection.prototype||(e.RTCPeerConnection.prototype.getRemoteStreams=function(){return this._remoteStreams?this._remoteStreams:[]}),!("onaddstream"in e.RTCPeerConnection.prototype))){Object.defineProperty(e.RTCPeerConnection.prototype,"onaddstream",{get(){return this._onaddstream},set(e){this._onaddstream&&(this.removeEventListener("addstream",this._onaddstream),this.removeEventListener("track",this._onaddstreampoly)),this.addEventListener("addstream",this._onaddstream=e),this.addEventListener("track",this._onaddstreampoly=e=>{e.streams.forEach(e=>{if(this._remoteStreams||(this._remoteStreams=[]),this._remoteStreams.includes(e))return;this._remoteStreams.push(e);let t=new Event("addstream");t.stream=e,this.dispatchEvent(t)})})}});let t=e.RTCPeerConnection.prototype.setRemoteDescription;e.RTCPeerConnection.prototype.setRemoteDescription=function(){let e=this;return this._onaddstreampoly||this.addEventListener("track",this._onaddstreampoly=function(t){t.streams.forEach(t=>{if(e._remoteStreams||(e._remoteStreams=[]),e._remoteStreams.indexOf(t)>=0)return;e._remoteStreams.push(t);let n=new Event("addstream");n.stream=t,e.dispatchEvent(n)})}),t.apply(e,arguments)}}}function G(e){if("object"!=typeof e||!e.RTCPeerConnection)return;let t=e.RTCPeerConnection.prototype,n=t.createOffer,r=t.createAnswer,i=t.setLocalDescription,s=t.setRemoteDescription,o=t.addIceCandidate;t.createOffer=function(e,t){let r=arguments.length>=2?arguments[2]:arguments[0],i=n.apply(this,[r]);return t?(i.then(e,t),Promise.resolve()):i},t.createAnswer=function(e,t){let n=arguments.length>=2?arguments[2]:arguments[0],i=r.apply(this,[n]);return t?(i.then(e,t),Promise.resolve()):i};let a=function(e,t,n){let r=i.apply(this,[e]);return n?(r.then(t,n),Promise.resolve()):r};t.setLocalDescription=a,t.setRemoteDescription=a=function(e,t,n){let r=s.apply(this,[e]);return n?(r.then(t,n),Promise.resolve()):r},t.addIceCandidate=function(e,t,n){let r=o.apply(this,[e]);return n?(r.then(t,n),Promise.resolve()):r}}function J(e){let t=e&&e.navigator;if(t.mediaDevices&&t.mediaDevices.getUserMedia){let e=t.mediaDevices,n=e.getUserMedia.bind(e);t.mediaDevices.getUserMedia=e=>n(W(e))}!t.getUserMedia&&t.mediaDevices&&t.mediaDevices.getUserMedia&&(t.getUserMedia=(function(e,n,r){t.mediaDevices.getUserMedia(e).then(n,r)}).bind(t))}function W(e){return e&&void 0!==e.video?Object.assign({},e,{video:function e(t){return _(t)?Object.keys(t).reduce(function(n,r){let i=_(t[r]),s=i?e(t[r]):t[r],o=i&&!Object.keys(s).length;return void 0===s||o?n:Object.assign(n,{[r]:s})},{}):t}(e.video)}):e}function Y(e){if(!e.RTCPeerConnection)return;let t=e.RTCPeerConnection;e.RTCPeerConnection=function(e,n){if(e&&e.iceServers){let t=[];for(let n=0;n<e.iceServers.length;n++){let r=e.iceServers[n];void 0===r.urls&&r.url?(m("RTCIceServer.url","RTCIceServer.urls"),(r=JSON.parse(JSON.stringify(r))).urls=r.url,delete r.url,t.push(r)):t.push(e.iceServers[n])}e.iceServers=t}return new t(e,n)},e.RTCPeerConnection.prototype=t.prototype,"generateCertificate"in t&&Object.defineProperty(e.RTCPeerConnection,"generateCertificate",{get:()=>t.generateCertificate})}function H(e){"object"==typeof e&&e.RTCTrackEvent&&"receiver"in e.RTCTrackEvent.prototype&&!("transceiver"in e.RTCTrackEvent.prototype)&&Object.defineProperty(e.RTCTrackEvent.prototype,"transceiver",{get(){return{receiver:this.receiver}}})}function K(e){let t=e.RTCPeerConnection.prototype.createOffer;e.RTCPeerConnection.prototype.createOffer=function(e){if(e){void 0!==e.offerToReceiveAudio&&(e.offerToReceiveAudio=!!e.offerToReceiveAudio);let t=this.getTransceivers().find(e=>"audio"===e.receiver.track.kind);!1===e.offerToReceiveAudio&&t?"sendrecv"===t.direction?t.setDirection?t.setDirection("sendonly"):t.direction="sendonly":"recvonly"===t.direction&&(t.setDirection?t.setDirection("inactive"):t.direction="inactive"):!0!==e.offerToReceiveAudio||t||this.addTransceiver("audio",{direction:"recvonly"}),void 0!==e.offerToReceiveVideo&&(e.offerToReceiveVideo=!!e.offerToReceiveVideo);let n=this.getTransceivers().find(e=>"video"===e.receiver.track.kind);!1===e.offerToReceiveVideo&&n?"sendrecv"===n.direction?n.setDirection?n.setDirection("sendonly"):n.direction="sendonly":"recvonly"===n.direction&&(n.setDirection?n.setDirection("inactive"):n.direction="inactive"):!0!==e.offerToReceiveVideo||n||this.addTransceiver("video",{direction:"recvonly"})}return t.apply(this,arguments)}}function X(e){"object"!=typeof e||e.AudioContext||(e.AudioContext=e.webkitAudioContext)}e(z,"shimLocalStreamsAPI",()=>$),e(z,"shimRemoteStreamsAPI",()=>V),e(z,"shimCallbacksAPI",()=>G),e(z,"shimGetUserMedia",()=>J),e(z,"shimConstraints",()=>W),e(z,"shimRTCIceServerUrls",()=>Y),e(z,"shimTrackEventTransceiver",()=>H),e(z,"shimCreateOfferLegacy",()=>K),e(z,"shimAudioContext",()=>X);var Q={};"use strict";e(Q,"shimRTCIceCandidate",()=>ee),e(Q,"shimRTCIceCandidateRelayProtocol",()=>et),e(Q,"shimMaxMessageSize",()=>en),e(Q,"shimSendThrowTypeError",()=>er),e(Q,"shimConnectionState",()=>ei),e(Q,"removeExtmapAllowMixed",()=>es),e(Q,"shimAddIceCandidateNullOrEmpty",()=>eo),e(Q,"shimParameterlessSetLocalDescription",()=>ea);var q={};"use strict";let Z={};function ee(e){if(!e.RTCIceCandidate||e.RTCIceCandidate&&"foundation"in e.RTCIceCandidate.prototype)return;let n=e.RTCIceCandidate;e.RTCIceCandidate=function(e){if("object"==typeof e&&e.candidate&&0===e.candidate.indexOf("a=")&&((e=JSON.parse(JSON.stringify(e))).candidate=e.candidate.substring(2)),e.candidate&&e.candidate.length){let r=new n(e),i=t(q).parseCandidate(e.candidate);for(let e in i)e in r||Object.defineProperty(r,e,{value:i[e]});return r.toJSON=function(){return{candidate:r.candidate,sdpMid:r.sdpMid,sdpMLineIndex:r.sdpMLineIndex,usernameFragment:r.usernameFragment}},r}return new n(e)},e.RTCIceCandidate.prototype=n.prototype,l(e,"icecandidate",t=>(t.candidate&&Object.defineProperty(t,"candidate",{value:new e.RTCIceCandidate(t.candidate),writable:"false"}),t))}function et(e){!e.RTCIceCandidate||e.RTCIceCandidate&&"relayProtocol"in e.RTCIceCandidate.prototype||l(e,"icecandidate",e=>{if(e.candidate){let n=t(q).parseCandidate(e.candidate.candidate);"relay"===n.type&&(e.candidate.relayProtocol=({0:"tls",1:"tcp",2:"udp"})[n.priority>>24])}return e})}function en(e,n){if(!e.RTCPeerConnection)return;"sctp"in e.RTCPeerConnection.prototype||Object.defineProperty(e.RTCPeerConnection.prototype,"sctp",{get(){return void 0===this._sctp?null:this._sctp}});let r=function(e){if(!e||!e.sdp)return!1;let n=t(q).splitSections(e.sdp);return n.shift(),n.some(e=>{let n=t(q).parseMLine(e);return n&&"application"===n.kind&&-1!==n.protocol.indexOf("SCTP")})},i=function(e){let t=e.sdp.match(/mozilla...THIS_IS_SDPARTA-(\d+)/);if(null===t||t.length<2)return -1;let n=parseInt(t[1],10);return n!=n?-1:n},s=function(e){let t=65536;return"firefox"===n.browser&&(t=n.version<57?-1===e?16384:0x7ffffff5:n.version<60?57===n.version?65535:65536:0x7ffffff5),t},o=function(e,r){let i=65536;"firefox"===n.browser&&57===n.version&&(i=65535);let s=t(q).matchPrefix(e.sdp,"a=max-message-size:");return s.length>0?i=parseInt(s[0].substring(19),10):"firefox"===n.browser&&-1!==r&&(i=0x7ffffff5),i},a=e.RTCPeerConnection.prototype.setRemoteDescription;e.RTCPeerConnection.prototype.setRemoteDescription=function(){if(this._sctp=null,"chrome"===n.browser&&n.version>=76){let{sdpSemantics:e}=this.getConfiguration();"plan-b"===e&&Object.defineProperty(this,"sctp",{get(){return void 0===this._sctp?null:this._sctp},enumerable:!0,configurable:!0})}if(r(arguments[0])){let e,t=i(arguments[0]),n=s(t),r=o(arguments[0],t);e=0===n&&0===r?Number.POSITIVE_INFINITY:0===n||0===r?Math.max(n,r):Math.min(n,r);let a={};Object.defineProperty(a,"maxMessageSize",{get:()=>e}),this._sctp=a}return a.apply(this,arguments)}}function er(e){if(!(e.RTCPeerConnection&&"createDataChannel"in e.RTCPeerConnection.prototype))return;function t(e,t){let n=e.send;e.send=function(){let r=arguments[0],i=r.length||r.size||r.byteLength;if("open"===e.readyState&&t.sctp&&i>t.sctp.maxMessageSize)throw TypeError("Message too large (can send a maximum of "+t.sctp.maxMessageSize+" bytes)");return n.apply(e,arguments)}}let n=e.RTCPeerConnection.prototype.createDataChannel;e.RTCPeerConnection.prototype.createDataChannel=function(){let e=n.apply(this,arguments);return t(e,this),e},l(e,"datachannel",e=>(t(e.channel,e.target),e))}function ei(e){if(!e.RTCPeerConnection||"connectionState"in e.RTCPeerConnection.prototype)return;let t=e.RTCPeerConnection.prototype;Object.defineProperty(t,"connectionState",{get(){return({completed:"connected",checking:"connecting"})[this.iceConnectionState]||this.iceConnectionState},enumerable:!0,configurable:!0}),Object.defineProperty(t,"onconnectionstatechange",{get(){return this._onconnectionstatechange||null},set(e){this._onconnectionstatechange&&(this.removeEventListener("connectionstatechange",this._onconnectionstatechange),delete this._onconnectionstatechange),e&&this.addEventListener("connectionstatechange",this._onconnectionstatechange=e)},enumerable:!0,configurable:!0}),["setLocalDescription","setRemoteDescription"].forEach(e=>{let n=t[e];t[e]=function(){return this._connectionstatechangepoly||(this._connectionstatechangepoly=e=>{let t=e.target;if(t._lastConnectionState!==t.connectionState){t._lastConnectionState=t.connectionState;let n=new Event("connectionstatechange",e);t.dispatchEvent(n)}return e},this.addEventListener("iceconnectionstatechange",this._connectionstatechangepoly)),n.apply(this,arguments)}})}function es(e,t){if(!e.RTCPeerConnection||"chrome"===t.browser&&t.version>=71||"safari"===t.browser&&t.version>=605)return;let n=e.RTCPeerConnection.prototype.setRemoteDescription;e.RTCPeerConnection.prototype.setRemoteDescription=function(t){if(t&&t.sdp&&-1!==t.sdp.indexOf("\na=extmap-allow-mixed")){let n=t.sdp.split("\n").filter(e=>"a=extmap-allow-mixed"!==e.trim()).join("\n");e.RTCSessionDescription&&t instanceof e.RTCSessionDescription?arguments[0]=new e.RTCSessionDescription({type:t.type,sdp:n}):t.sdp=n}return n.apply(this,arguments)}}function eo(e,t){if(!(e.RTCPeerConnection&&e.RTCPeerConnection.prototype))return;let n=e.RTCPeerConnection.prototype.addIceCandidate;n&&0!==n.length&&(e.RTCPeerConnection.prototype.addIceCandidate=function(){return arguments[0]?("chrome"===t.browser&&t.version<78||"firefox"===t.browser&&t.version<68||"safari"===t.browser)&&arguments[0]&&""===arguments[0].candidate?Promise.resolve():n.apply(this,arguments):(arguments[1]&&arguments[1].apply(null),Promise.resolve())})}function ea(e,t){if(!(e.RTCPeerConnection&&e.RTCPeerConnection.prototype))return;let n=e.RTCPeerConnection.prototype.setLocalDescription;n&&0!==n.length&&(e.RTCPeerConnection.prototype.setLocalDescription=function(){let e=arguments[0]||{};if("object"!=typeof e||e.type&&e.sdp)return n.apply(this,arguments);if(!(e={type:e.type,sdp:e.sdp}).type)switch(this.signalingState){case"stable":case"have-local-offer":case"have-remote-pranswer":e.type="offer";break;default:e.type="answer"}return e.sdp||"offer"!==e.type&&"answer"!==e.type?n.apply(this,[e]):("offer"===e.type?this.createOffer:this.createAnswer).apply(this).then(e=>n.apply(this,[e]))})}"use strict";Z.generateIdentifier=function(){return Math.random().toString(36).substring(2,12)},Z.localCName=Z.generateIdentifier(),Z.splitLines=function(e){return e.trim().split("\n").map(e=>e.trim())},Z.splitSections=function(e){return e.split("\nm=").map((e,t)=>(t>0?"m="+e:e).trim()+"\r\n")},Z.getDescription=function(e){let t=Z.splitSections(e);return t&&t[0]},Z.getMediaSections=function(e){let t=Z.splitSections(e);return t.shift(),t},Z.matchPrefix=function(e,t){return Z.splitLines(e).filter(e=>0===e.indexOf(t))},Z.parseCandidate=function(e){let t,n={foundation:(t=0===e.indexOf("a=candidate:")?e.substring(12).split(" "):e.substring(10).split(" "))[0],component:{1:"rtp",2:"rtcp"}[t[1]]||t[1],protocol:t[2].toLowerCase(),priority:parseInt(t[3],10),ip:t[4],address:t[4],port:parseInt(t[5],10),type:t[7]};for(let e=8;e<t.length;e+=2)switch(t[e]){case"raddr":n.relatedAddress=t[e+1];break;case"rport":n.relatedPort=parseInt(t[e+1],10);break;case"tcptype":n.tcpType=t[e+1];break;case"ufrag":n.ufrag=t[e+1],n.usernameFragment=t[e+1];break;default:void 0===n[t[e]]&&(n[t[e]]=t[e+1])}return n},Z.writeCandidate=function(e){let t=[];t.push(e.foundation);let n=e.component;"rtp"===n?t.push(1):"rtcp"===n?t.push(2):t.push(n),t.push(e.protocol.toUpperCase()),t.push(e.priority),t.push(e.address||e.ip),t.push(e.port);let r=e.type;return t.push("typ"),t.push(r),"host"!==r&&e.relatedAddress&&e.relatedPort&&(t.push("raddr"),t.push(e.relatedAddress),t.push("rport"),t.push(e.relatedPort)),e.tcpType&&"tcp"===e.protocol.toLowerCase()&&(t.push("tcptype"),t.push(e.tcpType)),(e.usernameFragment||e.ufrag)&&(t.push("ufrag"),t.push(e.usernameFragment||e.ufrag)),"candidate:"+t.join(" ")},Z.parseIceOptions=function(e){return e.substring(14).split(" ")},Z.parseRtpMap=function(e){let t=e.substring(9).split(" "),n={payloadType:parseInt(t.shift(),10)};return n.name=(t=t[0].split("/"))[0],n.clockRate=parseInt(t[1],10),n.channels=3===t.length?parseInt(t[2],10):1,n.numChannels=n.channels,n},Z.writeRtpMap=function(e){let t=e.payloadType;void 0!==e.preferredPayloadType&&(t=e.preferredPayloadType);let n=e.channels||e.numChannels||1;return"a=rtpmap:"+t+" "+e.name+"/"+e.clockRate+(1!==n?"/"+n:"")+"\r\n"},Z.parseExtmap=function(e){let t=e.substring(9).split(" ");return{id:parseInt(t[0],10),direction:t[0].indexOf("/")>0?t[0].split("/")[1]:"sendrecv",uri:t[1],attributes:t.slice(2).join(" ")}},Z.writeExtmap=function(e){return"a=extmap:"+(e.id||e.preferredId)+(e.direction&&"sendrecv"!==e.direction?"/"+e.direction:"")+" "+e.uri+(e.attributes?" "+e.attributes:"")+"\r\n"},Z.parseFmtp=function(e){let t,n={},r=e.substring(e.indexOf(" ")+1).split(";");for(let e=0;e<r.length;e++)n[(t=r[e].trim().split("="))[0].trim()]=t[1];return n},Z.writeFmtp=function(e){let t="",n=e.payloadType;if(void 0!==e.preferredPayloadType&&(n=e.preferredPayloadType),e.parameters&&Object.keys(e.parameters).length){let r=[];Object.keys(e.parameters).forEach(t=>{void 0!==e.parameters[t]?r.push(t+"="+e.parameters[t]):r.push(t)}),t+="a=fmtp:"+n+" "+r.join(";")+"\r\n"}return t},Z.parseRtcpFb=function(e){let t=e.substring(e.indexOf(" ")+1).split(" ");return{type:t.shift(),parameter:t.join(" ")}},Z.writeRtcpFb=function(e){let t="",n=e.payloadType;return void 0!==e.preferredPayloadType&&(n=e.preferredPayloadType),e.rtcpFeedback&&e.rtcpFeedback.length&&e.rtcpFeedback.forEach(e=>{t+="a=rtcp-fb:"+n+" "+e.type+(e.parameter&&e.parameter.length?" "+e.parameter:"")+"\r\n"}),t},Z.parseSsrcMedia=function(e){let t=e.indexOf(" "),n={ssrc:parseInt(e.substring(7,t),10)},r=e.indexOf(":",t);return r>-1?(n.attribute=e.substring(t+1,r),n.value=e.substring(r+1)):n.attribute=e.substring(t+1),n},Z.parseSsrcGroup=function(e){let t=e.substring(13).split(" ");return{semantics:t.shift(),ssrcs:t.map(e=>parseInt(e,10))}},Z.getMid=function(e){let t=Z.matchPrefix(e,"a=mid:")[0];if(t)return t.substring(6)},Z.parseFingerprint=function(e){let t=e.substring(14).split(" ");return{algorithm:t[0].toLowerCase(),value:t[1].toUpperCase()}},Z.getDtlsParameters=function(e,t){return{role:"auto",fingerprints:Z.matchPrefix(e+t,"a=fingerprint:").map(Z.parseFingerprint)}},Z.writeDtlsParameters=function(e,t){let n="a=setup:"+t+"\r\n";return e.fingerprints.forEach(e=>{n+="a=fingerprint:"+e.algorithm+" "+e.value+"\r\n"}),n},Z.parseCryptoLine=function(e){let t=e.substring(9).split(" ");return{tag:parseInt(t[0],10),cryptoSuite:t[1],keyParams:t[2],sessionParams:t.slice(3)}},Z.writeCryptoLine=function(e){return"a=crypto:"+e.tag+" "+e.cryptoSuite+" "+("object"==typeof e.keyParams?Z.writeCryptoKeyParams(e.keyParams):e.keyParams)+(e.sessionParams?" "+e.sessionParams.join(" "):"")+"\r\n"},Z.parseCryptoKeyParams=function(e){if(0!==e.indexOf("inline:"))return null;let t=e.substring(7).split("|");return{keyMethod:"inline",keySalt:t[0],lifeTime:t[1],mkiValue:t[2]?t[2].split(":")[0]:void 0,mkiLength:t[2]?t[2].split(":")[1]:void 0}},Z.writeCryptoKeyParams=function(e){return e.keyMethod+":"+e.keySalt+(e.lifeTime?"|"+e.lifeTime:"")+(e.mkiValue&&e.mkiLength?"|"+e.mkiValue+":"+e.mkiLength:"")},Z.getCryptoParameters=function(e,t){return Z.matchPrefix(e+t,"a=crypto:").map(Z.parseCryptoLine)},Z.getIceParameters=function(e,t){let n=Z.matchPrefix(e+t,"a=ice-ufrag:")[0],r=Z.matchPrefix(e+t,"a=ice-pwd:")[0];return n&&r?{usernameFragment:n.substring(12),password:r.substring(10)}:null},Z.writeIceParameters=function(e){let t="a=ice-ufrag:"+e.usernameFragment+"\r\na=ice-pwd:"+e.password+"\r\n";return e.iceLite&&(t+="a=ice-lite\r\n"),t},Z.parseRtpParameters=function(e){let t={codecs:[],headerExtensions:[],fecMechanisms:[],rtcp:[]},n=Z.splitLines(e)[0].split(" ");t.profile=n[2];for(let r=3;r<n.length;r++){let i=n[r],s=Z.matchPrefix(e,"a=rtpmap:"+i+" ")[0];if(s){let n=Z.parseRtpMap(s),r=Z.matchPrefix(e,"a=fmtp:"+i+" ");switch(n.parameters=r.length?Z.parseFmtp(r[0]):{},n.rtcpFeedback=Z.matchPrefix(e,"a=rtcp-fb:"+i+" ").map(Z.parseRtcpFb),t.codecs.push(n),n.name.toUpperCase()){case"RED":case"ULPFEC":t.fecMechanisms.push(n.name.toUpperCase())}}}Z.matchPrefix(e,"a=extmap:").forEach(e=>{t.headerExtensions.push(Z.parseExtmap(e))});let r=Z.matchPrefix(e,"a=rtcp-fb:* ").map(Z.parseRtcpFb);return t.codecs.forEach(e=>{r.forEach(t=>{e.rtcpFeedback.find(e=>e.type===t.type&&e.parameter===t.parameter)||e.rtcpFeedback.push(t)})}),t},Z.writeRtpDescription=function(e,t){let n="";n+="m="+e+" ",n+=t.codecs.length>0?"9":"0",n+=" "+(t.profile||"UDP/TLS/RTP/SAVPF")+" ",n+=t.codecs.map(e=>void 0!==e.preferredPayloadType?e.preferredPayloadType:e.payloadType).join(" ")+"\r\n",n+="c=IN IP4 0.0.0.0\r\n",n+="a=rtcp:9 IN IP4 0.0.0.0\r\n",t.codecs.forEach(e=>{n+=Z.writeRtpMap(e),n+=Z.writeFmtp(e),n+=Z.writeRtcpFb(e)});let r=0;return t.codecs.forEach(e=>{e.maxptime>r&&(r=e.maxptime)}),r>0&&(n+="a=maxptime:"+r+"\r\n"),t.headerExtensions&&t.headerExtensions.forEach(e=>{n+=Z.writeExtmap(e)}),n},Z.parseRtpEncodingParameters=function(e){let t,n=[],r=Z.parseRtpParameters(e),i=-1!==r.fecMechanisms.indexOf("RED"),s=-1!==r.fecMechanisms.indexOf("ULPFEC"),o=Z.matchPrefix(e,"a=ssrc:").map(e=>Z.parseSsrcMedia(e)).filter(e=>"cname"===e.attribute),a=o.length>0&&o[0].ssrc,c=Z.matchPrefix(e,"a=ssrc-group:FID").map(e=>e.substring(17).split(" ").map(e=>parseInt(e,10)));c.length>0&&c[0].length>1&&c[0][0]===a&&(t=c[0][1]),r.codecs.forEach(e=>{if("RTX"===e.name.toUpperCase()&&e.parameters.apt){let r={ssrc:a,codecPayloadType:parseInt(e.parameters.apt,10)};a&&t&&(r.rtx={ssrc:t}),n.push(r),i&&((r=JSON.parse(JSON.stringify(r))).fec={ssrc:a,mechanism:s?"red+ulpfec":"red"},n.push(r))}}),0===n.length&&a&&n.push({ssrc:a});let p=Z.matchPrefix(e,"b=");return p.length&&(p=0===p[0].indexOf("b=TIAS:")?parseInt(p[0].substring(7),10):0===p[0].indexOf("b=AS:")?950*parseInt(p[0].substring(5),10)-16e3:void 0,n.forEach(e=>{e.maxBitrate=p})),n},Z.parseRtcpParameters=function(e){let t={},n=Z.matchPrefix(e,"a=ssrc:").map(e=>Z.parseSsrcMedia(e)).filter(e=>"cname"===e.attribute)[0];n&&(t.cname=n.value,t.ssrc=n.ssrc);let r=Z.matchPrefix(e,"a=rtcp-rsize");return t.reducedSize=r.length>0,t.compound=0===r.length,t.mux=Z.matchPrefix(e,"a=rtcp-mux").length>0,t},Z.writeRtcpParameters=function(e){let t="";return e.reducedSize&&(t+="a=rtcp-rsize\r\n"),e.mux&&(t+="a=rtcp-mux\r\n"),void 0!==e.ssrc&&e.cname&&(t+="a=ssrc:"+e.ssrc+" cname:"+e.cname+"\r\n"),t},Z.parseMsid=function(e){let t,n=Z.matchPrefix(e,"a=msid:");if(1===n.length)return{stream:(t=n[0].substring(7).split(" "))[0],track:t[1]};let r=Z.matchPrefix(e,"a=ssrc:").map(e=>Z.parseSsrcMedia(e)).filter(e=>"msid"===e.attribute);if(r.length>0)return{stream:(t=r[0].value.split(" "))[0],track:t[1]}},Z.parseSctpDescription=function(e){let t,n=Z.parseMLine(e),r=Z.matchPrefix(e,"a=max-message-size:");r.length>0&&(t=parseInt(r[0].substring(19),10)),isNaN(t)&&(t=65536);let i=Z.matchPrefix(e,"a=sctp-port:");if(i.length>0)return{port:parseInt(i[0].substring(12),10),protocol:n.fmt,maxMessageSize:t};let s=Z.matchPrefix(e,"a=sctpmap:");if(s.length>0){let e=s[0].substring(10).split(" ");return{port:parseInt(e[0],10),protocol:e[1],maxMessageSize:t}}},Z.writeSctpDescription=function(e,t){let n=[];return n="DTLS/SCTP"!==e.protocol?["m="+e.kind+" 9 "+e.protocol+" "+t.protocol+"\r\n","c=IN IP4 0.0.0.0\r\n","a=sctp-port:"+t.port+"\r\n"]:["m="+e.kind+" 9 "+e.protocol+" "+t.port+"\r\n","c=IN IP4 0.0.0.0\r\n","a=sctpmap:"+t.port+" "+t.protocol+" 65535\r\n"],void 0!==t.maxMessageSize&&n.push("a=max-message-size:"+t.maxMessageSize+"\r\n"),n.join("")},Z.generateSessionId=function(){return Math.random().toString().substr(2,22)},Z.writeSessionBoilerplate=function(e,t,n){return"v=0\r\no="+(n||"thisisadapterortc")+" "+(e||Z.generateSessionId())+" "+(void 0!==t?t:2)+" IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\n"},Z.getDirection=function(e,t){let n=Z.splitLines(e);for(let e=0;e<n.length;e++)switch(n[e]){case"a=sendrecv":case"a=sendonly":case"a=recvonly":case"a=inactive":return n[e].substring(2)}return t?Z.getDirection(t):"sendrecv"},Z.getKind=function(e){return Z.splitLines(e)[0].split(" ")[0].substring(2)},Z.isRejected=function(e){return"0"===e.split(" ",2)[1]},Z.parseMLine=function(e){let t=Z.splitLines(e)[0].substring(2).split(" ");return{kind:t[0],port:parseInt(t[1],10),protocol:t[2],fmt:t.slice(3).join(" ")}},Z.parseOLine=function(e){let t=Z.matchPrefix(e,"o=")[0].substring(2).split(" ");return{username:t[0],sessionId:t[1],sessionVersion:parseInt(t[2],10),netType:t[3],addressType:t[4],address:t[5]}},Z.isValidSDP=function(e){if("string"!=typeof e||0===e.length)return!1;let t=Z.splitLines(e);for(let e=0;e<t.length;e++)if(t[e].length<2||"="!==t[e].charAt(1))return!1;return!0},q=Z;let ec=function({window:e}={},t={shimChrome:!0,shimFirefox:!0,shimSafari:!0}){let n=function(e){let t={browser:null,version:null};if(void 0===e||!e.navigator||!e.navigator.userAgent)return t.browser="Not a browser.",t;let{navigator:n}=e;if(n.userAgentData&&n.userAgentData.brands){let e=n.userAgentData.brands.find(e=>"Chromium"===e.brand);if(e)return{browser:"chrome",version:parseInt(e.version,10)}}return n.mozGetUserMedia?(t.browser="firefox",t.version=d(n.userAgent,/Firefox\/(\d+)\./,1)):n.webkitGetUserMedia||!1===e.isSecureContext&&e.webkitRTCPeerConnection?(t.browser="chrome",t.version=d(n.userAgent,/Chrom(e|ium)\/(\d+)\./,2)):e.RTCPeerConnection&&n.userAgent.match(/AppleWebKit\/(\d+)\./)?(t.browser="safari",t.version=d(n.userAgent,/AppleWebKit\/(\d+)\./,1),t.supportsUnifiedPlan=e.RTCRtpTransceiver&&"currentDirection"in e.RTCRtpTransceiver.prototype):t.browser="Not a supported browser.",t}(e),r={browserDetails:n,commonShim:Q,extractVersion:d,disableLog:h,disableWarnings:u,sdp:q};switch(n.browser){case"chrome":if(!y||!y.shimPeerConnection||!t.shimChrome){f("Chrome shim is not included in this adapter release.");break}if(null===n.version){f("Chrome shim can not determine version, not shimming.");break}f("adapter.js shimming chrome."),r.browserShim=y,eo(e,n),ea(e,n),y.shimGetUserMedia(e,n),y.shimMediaStream(e,n),y.shimPeerConnection(e,n),y.shimOnTrack(e,n),y.shimAddTrackRemoveTrack(e,n),y.shimGetSendersWithDtmf(e,n),y.shimSenderReceiverGetStats(e,n),y.fixNegotiationNeeded(e,n),ee(e,n),et(e,n),ei(e,n),en(e,n),er(e,n),es(e,n);break;case"firefox":if(!E||!E.shimPeerConnection||!t.shimFirefox){f("Firefox shim is not included in this adapter release.");break}f("adapter.js shimming firefox."),r.browserShim=E,eo(e,n),ea(e,n),E.shimGetUserMedia(e,n),E.shimPeerConnection(e,n),E.shimOnTrack(e,n),E.shimRemoveStream(e,n),E.shimSenderGetStats(e,n),E.shimReceiverGetStats(e,n),E.shimRTCDataChannel(e,n),E.shimAddTransceiver(e,n),E.shimGetParameters(e,n),E.shimCreateOffer(e,n),E.shimCreateAnswer(e,n),ee(e,n),ei(e,n),en(e,n),er(e,n);break;case"safari":if(!z||!t.shimSafari){f("Safari shim is not included in this adapter release.");break}f("adapter.js shimming safari."),r.browserShim=z,eo(e,n),ea(e,n),z.shimRTCIceServerUrls(e,n),z.shimCreateOfferLegacy(e,n),z.shimCallbacksAPI(e,n),z.shimLocalStreamsAPI(e,n),z.shimRemoteStreamsAPI(e,n),z.shimTrackEventTransceiver(e,n),z.shimGetUserMedia(e,n),z.shimAudioContext(e,n),ee(e,n),et(e,n),en(e,n),er(e,n),es(e,n);break;default:f("Unsupported browser!")}return r}({window:"undefined"==typeof window?void 0:window}),ep=ec.default||ec,ed=new class{isWebRTCSupported(){return"undefined"!=typeof RTCPeerConnection}isBrowserSupported(){let e=this.getBrowser(),t=this.getVersion();return!!this.supportedBrowsers.includes(e)&&("chrome"===e?t>=this.minChromeVersion:"firefox"===e?t>=this.minFirefoxVersion:"safari"===e&&!this.isIOS&&t>=this.minSafariVersion)}getBrowser(){return ep.browserDetails.browser}getVersion(){return ep.browserDetails.version||0}isUnifiedPlanSupported(){let e,t=this.getBrowser(),n=ep.browserDetails.version||0;if("chrome"===t&&n<this.minChromeVersion)return!1;if("firefox"===t&&n>=this.minFirefoxVersion)return!0;if(!window.RTCRtpTransceiver||!("currentDirection"in RTCRtpTransceiver.prototype))return!1;let r=!1;try{(e=new RTCPeerConnection).addTransceiver("audio"),r=!0}catch(e){}finally{e&&e.close()}return r}toString(){return`Supports:
-    browser:${this.getBrowser()}
-    version:${this.getVersion()}
-    isIOS:${this.isIOS}
-    isWebRTCSupported:${this.isWebRTCSupported()}
-    isBrowserSupported:${this.isBrowserSupported()}
-    isUnifiedPlanSupported:${this.isUnifiedPlanSupported()}`}constructor(){this.isIOS="undefined"!=typeof navigator&&["iPad","iPhone","iPod"].includes(navigator.platform),this.supportedBrowsers=["firefox","chrome","safari"],this.minFirefoxVersion=59,this.minChromeVersion=72,this.minSafariVersion=605}},el=e=>!e||/^[A-Za-z0-9]+(?:[ _-][A-Za-z0-9]+)*$/.test(e),eh=()=>Math.random().toString(36).slice(2),eu={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478"],username:"peerjs",credential:"peerjsp"}],sdpSemantics:"unified-plan"},ef=new class extends n{noop(){}blobToArrayBuffer(e,t){let n=new FileReader;return n.onload=function(e){e.target&&t(e.target.result)},n.readAsArrayBuffer(e),n}binaryStringToArrayBuffer(e){let t=new Uint8Array(e.length);for(let n=0;n<e.length;n++)t[n]=255&e.charCodeAt(n);return t.buffer}isSecure(){return"https:"===location.protocol}constructor(...e){super(...e),this.CLOUD_HOST="0.peerjs.com",this.CLOUD_PORT=443,this.chunkedBrowsers={Chrome:1,chrome:1},this.defaultConfig=eu,this.browser=ed.getBrowser(),this.browserVersion=ed.getVersion(),this.pack=s,this.unpack=i,this.supports=function(){let e,t={browser:ed.isBrowserSupported(),webRTC:ed.isWebRTCSupported(),audioVideo:!1,data:!1,binaryBlob:!1,reliable:!1};if(!t.webRTC)return t;try{let n;e=new RTCPeerConnection(eu),t.audioVideo=!0;try{n=e.createDataChannel("_PEERJSTEST",{ordered:!0}),t.data=!0,t.reliable=!!n.ordered;try{n.binaryType="blob",t.binaryBlob=!ed.isIOS}catch(e){}}catch(e){}finally{n&&n.close()}}catch(e){}finally{e&&e.close()}return t}(),this.validateId=el,this.randomToken=eh}};"use strict";var em=new class{get logLevel(){return this._logLevel}set logLevel(e){this._logLevel=e}log(...e){this._logLevel>=3&&this._print(3,...e)}warn(...e){this._logLevel>=2&&this._print(2,...e)}error(...e){this._logLevel>=1&&this._print(1,...e)}setLogFunction(e){this._print=e}_print(e,...t){let n=["PeerJS: ",...t];for(let e in n)n[e]instanceof Error&&(n[e]="("+n[e].name+") "+n[e].message);e>=3?console.log(...n):e>=2?console.warn("WARNING",...n):e>=1&&console.error("ERROR",...n)}constructor(){this._logLevel=0}},e_={},eg=Object.prototype.hasOwnProperty,ey="~";function eC(){}function ev(e,t,n){this.fn=e,this.context=t,this.once=n||!1}function eb(e,t,n,r,i){if("function"!=typeof n)throw TypeError("The listener must be a function");var s=new ev(n,r||e,i),o=ey?ey+t:t;return e._events[o]?e._events[o].fn?e._events[o]=[e._events[o],s]:e._events[o].push(s):(e._events[o]=s,e._eventsCount++),e}function eT(e,t){0==--e._eventsCount?e._events=new eC:delete e._events[t]}function eS(){this._events=new eC,this._eventsCount=0}Object.create&&(eC.prototype=Object.create(null),new eC().__proto__||(ey=!1)),eS.prototype.eventNames=function(){var e,t,n=[];if(0===this._eventsCount)return n;for(t in e=this._events)eg.call(e,t)&&n.push(ey?t.slice(1):t);return Object.getOwnPropertySymbols?n.concat(Object.getOwnPropertySymbols(e)):n},eS.prototype.listeners=function(e){var t=ey?ey+e:e,n=this._events[t];if(!n)return[];if(n.fn)return[n.fn];for(var r=0,i=n.length,s=Array(i);r<i;r++)s[r]=n[r].fn;return s},eS.prototype.listenerCount=function(e){var t=ey?ey+e:e,n=this._events[t];return n?n.fn?1:n.length:0},eS.prototype.emit=function(e,t,n,r,i,s){var o=ey?ey+e:e;if(!this._events[o])return!1;var a,c,p=this._events[o],d=arguments.length;if(p.fn){switch(p.once&&this.removeListener(e,p.fn,void 0,!0),d){case 1:return p.fn.call(p.context),!0;case 2:return p.fn.call(p.context,t),!0;case 3:return p.fn.call(p.context,t,n),!0;case 4:return p.fn.call(p.context,t,n,r),!0;case 5:return p.fn.call(p.context,t,n,r,i),!0;case 6:return p.fn.call(p.context,t,n,r,i,s),!0}for(c=1,a=Array(d-1);c<d;c++)a[c-1]=arguments[c];p.fn.apply(p.context,a)}else{var l,h=p.length;for(c=0;c<h;c++)switch(p[c].once&&this.removeListener(e,p[c].fn,void 0,!0),d){case 1:p[c].fn.call(p[c].context);break;case 2:p[c].fn.call(p[c].context,t);break;case 3:p[c].fn.call(p[c].context,t,n);break;case 4:p[c].fn.call(p[c].context,t,n,r);break;default:if(!a)for(l=1,a=Array(d-1);l<d;l++)a[l-1]=arguments[l];p[c].fn.apply(p[c].context,a)}}return!0},eS.prototype.on=function(e,t,n){return eb(this,e,t,n,!1)},eS.prototype.once=function(e,t,n){return eb(this,e,t,n,!0)},eS.prototype.removeListener=function(e,t,n,r){var i=ey?ey+e:e;if(!this._events[i])return this;if(!t)return eT(this,i),this;var s=this._events[i];if(s.fn)s.fn!==t||r&&!s.once||n&&s.context!==n||eT(this,i);else{for(var o=0,a=[],c=s.length;o<c;o++)(s[o].fn!==t||r&&!s[o].once||n&&s[o].context!==n)&&a.push(s[o]);a.length?this._events[i]=1===a.length?a[0]:a:eT(this,i)}return this},eS.prototype.removeAllListeners=function(e){var t;return e?(t=ey?ey+e:e,this._events[t]&&eT(this,t)):(this._events=new eC,this._eventsCount=0),this},eS.prototype.off=eS.prototype.removeListener,eS.prototype.addListener=eS.prototype.on,eS.prefixed=ey,eS.EventEmitter=eS,e_=eS;var ek=function(e){return e.Data="data",e.Media="media",e}({}),eR=function(e){return e.BrowserIncompatible="browser-incompatible",e.Disconnected="disconnected",e.InvalidID="invalid-id",e.InvalidKey="invalid-key",e.Network="network",e.PeerUnavailable="peer-unavailable",e.SslUnavailable="ssl-unavailable",e.ServerError="server-error",e.SocketError="socket-error",e.SocketClosed="socket-closed",e.UnavailableID="unavailable-id",e.WebRTC="webrtc",e}({}),eP=function(e){return e.NegotiationFailed="negotiation-failed",e.ConnectionClosed="connection-closed",e}({}),ew=function(e){return e.NotOpenYet="not-open-yet",e.MessageToBig="message-too-big",e}({}),eE=function(e){return e.Binary="binary",e.BinaryUTF8="binary-utf8",e.JSON="json",e.None="raw",e}({}),ex=function(e){return e.Message="message",e.Disconnected="disconnected",e.Error="error",e.Close="close",e}({}),eD=function(e){return e.Heartbeat="HEARTBEAT",e.Candidate="CANDIDATE",e.Offer="OFFER",e.Answer="ANSWER",e.Open="OPEN",e.Error="ERROR",e.IdTaken="ID-TAKEN",e.InvalidKey="INVALID-KEY",e.Leave="LEAVE",e.Expire="EXPIRE",e}({});let eI="1.5.5";class eM extends e_.EventEmitter{start(e,t){this._id=e;let n=`${this._baseUrl}&id=${e}&token=${t}`;!this._socket&&this._disconnected&&(this._socket=new WebSocket(n+"&version="+eI),this._disconnected=!1,this._socket.onmessage=e=>{let t;try{t=JSON.parse(e.data),em.log("Server message received:",t)}catch(t){em.log("Invalid server message",e.data);return}this.emit(ex.Message,t)},this._socket.onclose=e=>{this._disconnected||(em.log("Socket closed.",e),this._cleanup(),this._disconnected=!0,this.emit(ex.Disconnected))},this._socket.onopen=()=>{this._disconnected||(this._sendQueuedMessages(),em.log("Socket open"),this._scheduleHeartbeat())})}_scheduleHeartbeat(){this._wsPingTimer=setTimeout(()=>{this._sendHeartbeat()},this.pingInterval)}_sendHeartbeat(){if(!this._wsOpen())return void em.log("Cannot send heartbeat, because socket closed");let e=JSON.stringify({type:eD.Heartbeat});this._socket.send(e),this._scheduleHeartbeat()}_wsOpen(){return!!this._socket&&1===this._socket.readyState}_sendQueuedMessages(){let e=[...this._messagesQueue];for(let t of(this._messagesQueue=[],e))this.send(t)}send(e){if(this._disconnected)return;if(!this._id)return void this._messagesQueue.push(e);if(!e.type)return void this.emit(ex.Error,"Invalid message");if(!this._wsOpen())return;let t=JSON.stringify(e);this._socket.send(t)}close(){this._disconnected||(this._cleanup(),this._disconnected=!0)}_cleanup(){this._socket&&(this._socket.onopen=this._socket.onmessage=this._socket.onclose=null,this._socket.close(),this._socket=void 0),clearTimeout(this._wsPingTimer)}constructor(e,t,n,r,i,s=5e3){super(),this.pingInterval=s,this._disconnected=!0,this._messagesQueue=[],this._baseUrl=(e?"wss://":"ws://")+t+":"+n+r+"peerjs?key="+i}}class eO{startConnection(e){let t=this._startPeerConnection();if(this.connection.peerConnection=t,this.connection.type===ek.Media&&e._stream&&this._addTracksToConnection(e._stream,t),e.originator){let n=this.connection,r={ordered:!!e.reliable},i=t.createDataChannel(n.label,r);n._initializeDataChannel(i),this._makeOffer()}else this.handleSDP("OFFER",e.sdp)}_startPeerConnection(){em.log("Creating RTCPeerConnection.");let e=new RTCPeerConnection(this.connection.provider.options.config);return this._setupListeners(e),e}_setupListeners(e){let t=this.connection.peer,n=this.connection.connectionId,r=this.connection.type,i=this.connection.provider;em.log("Listening for ICE candidates."),e.onicecandidate=e=>{e.candidate&&e.candidate.candidate&&(em.log(`Received ICE candidates for ${t}:`,e.candidate),i.socket.send({type:eD.Candidate,payload:{candidate:e.candidate,type:r,connectionId:n},dst:t}))},e.oniceconnectionstatechange=()=>{switch(e.iceConnectionState){case"failed":em.log("iceConnectionState is failed, closing connections to "+t),this.connection.emitError(eP.NegotiationFailed,"Negotiation of connection to "+t+" failed."),this.connection.close();break;case"closed":em.log("iceConnectionState is closed, closing connections to "+t),this.connection.emitError(eP.ConnectionClosed,"Connection to "+t+" closed."),this.connection.close();break;case"disconnected":em.log("iceConnectionState changed to disconnected on the connection with "+t);break;case"completed":e.onicecandidate=()=>{}}this.connection.emit("iceStateChanged",e.iceConnectionState)},em.log("Listening for data channel"),e.ondatachannel=e=>{em.log("Received data channel");let r=e.channel;i.getConnection(t,n)._initializeDataChannel(r)},em.log("Listening for remote stream"),e.ontrack=e=>{em.log("Received remote stream");let r=e.streams[0],s=i.getConnection(t,n);s.type===ek.Media&&this._addStreamToMediaConnection(r,s)}}cleanup(){em.log("Cleaning up PeerConnection to "+this.connection.peer);let e=this.connection.peerConnection;if(!e)return;this.connection.peerConnection=null,e.onicecandidate=e.oniceconnectionstatechange=e.ondatachannel=e.ontrack=()=>{};let t="closed"!==e.signalingState,n=!1,r=this.connection.dataChannel;r&&(n=!!r.readyState&&"closed"!==r.readyState),(t||n)&&e.close()}async _makeOffer(){let e=this.connection.peerConnection,t=this.connection.provider;try{let n=await e.createOffer(this.connection.options.constraints);em.log("Created offer."),this.connection.options.sdpTransform&&"function"==typeof this.connection.options.sdpTransform&&(n.sdp=this.connection.options.sdpTransform(n.sdp)||n.sdp);try{await e.setLocalDescription(n),em.log("Set localDescription:",n,`for:${this.connection.peer}`);let r={sdp:n,type:this.connection.type,connectionId:this.connection.connectionId,metadata:this.connection.metadata};if(this.connection.type===ek.Data){let e=this.connection;r={...r,label:e.label,reliable:e.reliable,serialization:e.serialization}}t.socket.send({type:eD.Offer,payload:r,dst:this.connection.peer})}catch(e){"OperationError: Failed to set local offer sdp: Called in wrong state: kHaveRemoteOffer"!=e&&(t.emitError(eR.WebRTC,e),em.log("Failed to setLocalDescription, ",e))}}catch(e){t.emitError(eR.WebRTC,e),em.log("Failed to createOffer, ",e)}}async _makeAnswer(){let e=this.connection.peerConnection,t=this.connection.provider;try{let n=await e.createAnswer();em.log("Created answer."),this.connection.options.sdpTransform&&"function"==typeof this.connection.options.sdpTransform&&(n.sdp=this.connection.options.sdpTransform(n.sdp)||n.sdp);try{await e.setLocalDescription(n),em.log("Set localDescription:",n,`for:${this.connection.peer}`),t.socket.send({type:eD.Answer,payload:{sdp:n,type:this.connection.type,connectionId:this.connection.connectionId},dst:this.connection.peer})}catch(e){t.emitError(eR.WebRTC,e),em.log("Failed to setLocalDescription, ",e)}}catch(e){t.emitError(eR.WebRTC,e),em.log("Failed to create answer, ",e)}}async handleSDP(e,t){t=new RTCSessionDescription(t);let n=this.connection.peerConnection,r=this.connection.provider;em.log("Setting remote description",t);try{await n.setRemoteDescription(t),em.log(`Set remoteDescription:${e} for:${this.connection.peer}`),"OFFER"===e&&await this._makeAnswer()}catch(e){r.emitError(eR.WebRTC,e),em.log("Failed to setRemoteDescription, ",e)}}async handleCandidate(e){em.log("handleCandidate:",e);try{await this.connection.peerConnection.addIceCandidate(e),em.log(`Added ICE candidate for:${this.connection.peer}`)}catch(e){this.connection.provider.emitError(eR.WebRTC,e),em.log("Failed to handleCandidate, ",e)}}_addTracksToConnection(e,t){if(em.log(`add tracks from stream ${e.id} to peer connection`),!t.addTrack)return em.error("Your browser does't support RTCPeerConnection#addTrack. Ignored.");e.getTracks().forEach(n=>{t.addTrack(n,e)})}_addStreamToMediaConnection(e,t){em.log(`add stream ${e.id} to media connection ${t.connectionId}`),t.addStream(e)}constructor(e){this.connection=e}}class eL extends e_.EventEmitter{emitError(e,t){em.error("Error:",t),this.emit("error",new eA(`${e}`,t))}}class eA extends Error{constructor(e,t){"string"==typeof t?super(t):(super(),Object.assign(this,t)),this.type=e}}class ej extends eL{get open(){return this._open}constructor(e,t,n){super(),this.peer=e,this.provider=t,this.options=n,this._open=!1,this.metadata=n.metadata}}class eB extends ej{get type(){return ek.Media}get localStream(){return this._localStream}get remoteStream(){return this._remoteStream}_initializeDataChannel(e){this.dataChannel=e,this.dataChannel.onopen=()=>{em.log(`DC#${this.connectionId} dc connection success`),this.emit("willCloseOnRemote")},this.dataChannel.onclose=()=>{em.log(`DC#${this.connectionId} dc closed for:`,this.peer),this.close()}}addStream(e){em.log("Receiving stream",e),this._remoteStream=e,super.emit("stream",e)}handleMessage(e){let t=e.type,n=e.payload;switch(e.type){case eD.Answer:this._negotiator.handleSDP(t,n.sdp),this._open=!0;break;case eD.Candidate:this._negotiator.handleCandidate(n.candidate);break;default:em.warn(`Unrecognized message type:${t} from peer:${this.peer}`)}}answer(e,t={}){if(this._localStream)return void em.warn("Local stream already exists on this MediaConnection. Are you answering a call twice?");for(let n of(this._localStream=e,t&&t.sdpTransform&&(this.options.sdpTransform=t.sdpTransform),this._negotiator.startConnection({...this.options._payload,_stream:e}),this.provider._getMessages(this.connectionId)))this.handleMessage(n);this._open=!0}close(){this._negotiator&&(this._negotiator.cleanup(),this._negotiator=null),this._localStream=null,this._remoteStream=null,this.provider&&(this.provider._removeConnection(this),this.provider=null),this.options&&this.options._stream&&(this.options._stream=null),this.open&&(this._open=!1,super.emit("close"))}constructor(e,t,n){super(e,t,n),this._localStream=this.options._stream,this.connectionId=this.options.connectionId||eB.ID_PREFIX+ef.randomToken(),this._negotiator=new eO(this),this._localStream&&this._negotiator.startConnection({_stream:this._localStream,originator:!0})}}eB.ID_PREFIX="mc_";class eU{_buildRequest(e){let t=this._options.secure?"https":"http",{host:n,port:r,path:i,key:s}=this._options,o=new URL(`${t}://${n}:${r}${i}${s}/${e}`);return o.searchParams.set("ts",`${Date.now()}${Math.random()}`),o.searchParams.set("version",eI),fetch(o.href,{referrerPolicy:this._options.referrerPolicy})}async retrieveId(){try{let e=await this._buildRequest("id");if(200!==e.status)throw Error(`Error. Status:${e.status}`);return e.text()}catch(t){em.error("Error retrieving ID",t);let e="";throw"/"===this._options.path&&this._options.host!==ef.CLOUD_HOST&&(e=" If you passed in a `path` to your self-hosted PeerServer, you'll also need to pass in that same path when creating a new Peer."),Error("Could not get an ID from the server."+e)}}async listAllPeers(){try{let e=await this._buildRequest("peers");if(200!==e.status){if(401===e.status){let e="";throw e=this._options.host===ef.CLOUD_HOST?"It looks like you're using the cloud server. You can email team@peerjs.com to enable peer listing for your API key.":"You need to enable `allow_discovery` on your self-hosted PeerServer to use this feature.",Error("It doesn't look like you have permission to list peers IDs. "+e)}throw Error(`Error. Status:${e.status}`)}return e.json()}catch(e){throw em.error("Error retrieving list peers",e),Error("Could not get list peers from the server."+e)}}constructor(e){this._options=e}}class eF extends ej{get type(){return ek.Data}_initializeDataChannel(e){this.dataChannel=e,this.dataChannel.onopen=()=>{em.log(`DC#${this.connectionId} dc connection success`),this._open=!0,this.emit("open")},this.dataChannel.onmessage=e=>{em.log(`DC#${this.connectionId} dc onmessage:`,e.data)},this.dataChannel.onclose=()=>{em.log(`DC#${this.connectionId} dc closed for:`,this.peer),this.close()}}close(e){if(e?.flush)return void this.send({__peerData:{type:"close"}});this._negotiator&&(this._negotiator.cleanup(),this._negotiator=null),this.provider&&(this.provider._removeConnection(this),this.provider=null),this.dataChannel&&(this.dataChannel.onopen=null,this.dataChannel.onmessage=null,this.dataChannel.onclose=null,this.dataChannel=null),this.open&&(this._open=!1,super.emit("close"))}send(e,t=!1){return this.open?this._send(e,t):void this.emitError(ew.NotOpenYet,"Connection is not open. You should listen for the `open` event before sending messages.")}async handleMessage(e){let t=e.payload;switch(e.type){case eD.Answer:await this._negotiator.handleSDP(e.type,t.sdp);break;case eD.Candidate:await this._negotiator.handleCandidate(t.candidate);break;default:em.warn("Unrecognized message type:",e.type,"from peer:",this.peer)}}constructor(e,t,n){super(e,t,n),this.connectionId=this.options.connectionId||eF.ID_PREFIX+eh(),this.label=this.options.label||this.connectionId,this.reliable=!!this.options.reliable,this._negotiator=new eO(this),this._negotiator.startConnection(this.options._payload||{originator:!0,reliable:this.reliable})}}eF.ID_PREFIX="dc_",eF.MAX_BUFFERED_AMOUNT=8388608;class eN extends eF{get bufferSize(){return this._bufferSize}_initializeDataChannel(e){super._initializeDataChannel(e),this.dataChannel.binaryType="arraybuffer",this.dataChannel.addEventListener("message",e=>this._handleDataMessage(e))}_bufferedSend(e){(this._buffering||!this._trySend(e))&&(this._buffer.push(e),this._bufferSize=this._buffer.length)}_trySend(e){if(!this.open)return!1;if(this.dataChannel.bufferedAmount>eF.MAX_BUFFERED_AMOUNT)return this._buffering=!0,setTimeout(()=>{this._buffering=!1,this._tryBuffer()},50),!1;try{this.dataChannel.send(e)}catch(e){return em.error(`DC#:${this.connectionId} Error when sending:`,e),this._buffering=!0,this.close(),!1}return!0}_tryBuffer(){if(!this.open||0===this._buffer.length)return;let e=this._buffer[0];this._trySend(e)&&(this._buffer.shift(),this._bufferSize=this._buffer.length,this._tryBuffer())}close(e){if(e?.flush)return void this.send({__peerData:{type:"close"}});this._buffer=[],this._bufferSize=0,super.close()}constructor(...e){super(...e),this._buffer=[],this._bufferSize=0,this._buffering=!1}}class ez extends eN{close(e){super.close(e),this._chunkedData={}}_handleDataMessage({data:e}){let t=i(e),n=t.__peerData;if(n)return"close"===n.type?void this.close():void this._handleChunk(t);this.emit("data",t)}_handleChunk(e){let t=e.__peerData,n=this._chunkedData[t]||{data:[],count:0,total:e.total};if(n.data[e.n]=new Uint8Array(e.data),n.count++,this._chunkedData[t]=n,n.total===n.count){delete this._chunkedData[t];let e=function(e){let t=0;for(let n of e)t+=n.byteLength;let n=new Uint8Array(t),r=0;for(let t of e)n.set(t,r),r+=t.byteLength;return n}(n.data);this._handleDataMessage({data:e})}}_send(e,t){let n=s(e);return n instanceof Promise?this._send_blob(n):!t&&n.byteLength>this.chunker.chunkedMTU?void this._sendChunks(n):void this._bufferedSend(n)}async _send_blob(e){let t=await e;if(t.byteLength>this.chunker.chunkedMTU)return void this._sendChunks(t);this._bufferedSend(t)}_sendChunks(e){let t=this.chunker.chunk(e);for(let e of(em.log(`DC#${this.connectionId} Try to send ${t.length} chunks...`),t))this.send(e,!0)}constructor(e,t,r){super(e,t,r),this.chunker=new n,this.serialization=eE.Binary,this._chunkedData={}}}class e$ extends eN{_handleDataMessage({data:e}){super.emit("data",e)}_send(e,t){this._bufferedSend(e)}constructor(...e){super(...e),this.serialization=eE.None}}class eV extends eN{_handleDataMessage({data:e}){let t=this.parse(this.decoder.decode(e)),n=t.__peerData;if(n&&"close"===n.type)return void this.close();this.emit("data",t)}_send(e,t){let n=this.encoder.encode(this.stringify(e));if(n.byteLength>=ef.chunkedMTU)return void this.emitError(ew.MessageToBig,"Message too big for JSON channel");this._bufferedSend(n)}constructor(...e){super(...e),this.serialization=eE.JSON,this.encoder=new TextEncoder,this.decoder=new TextDecoder,this.stringify=JSON.stringify,this.parse=JSON.parse}}class eG extends eL{get id(){return this._id}get options(){return this._options}get open(){return this._open}get socket(){return this._socket}get connections(){let e=Object.create(null);for(let[t,n]of this._connections)e[t]=n;return e}get destroyed(){return this._destroyed}get disconnected(){return this._disconnected}_createServerConnection(){let e=new eM(this._options.secure,this._options.host,this._options.port,this._options.path,this._options.key,this._options.pingInterval);return e.on(ex.Message,e=>{this._handleMessage(e)}),e.on(ex.Error,e=>{this._abort(eR.SocketError,e)}),e.on(ex.Disconnected,()=>{this.disconnected||(this.emitError(eR.Network,"Lost connection to server."),this.disconnect())}),e.on(ex.Close,()=>{this.disconnected||this._abort(eR.SocketClosed,"Underlying socket is already closed.")}),e}_initialize(e){this._id=e,this.socket.start(e,this._options.token)}_handleMessage(e){let t=e.type,n=e.payload,r=e.src;switch(t){case eD.Open:this._lastServerId=this.id,this._open=!0,this.emit("open",this.id);break;case eD.Error:this._abort(eR.ServerError,n.msg);break;case eD.IdTaken:this._abort(eR.UnavailableID,`ID "${this.id}" is taken`);break;case eD.InvalidKey:this._abort(eR.InvalidKey,`API KEY "${this._options.key}" is invalid`);break;case eD.Leave:em.log(`Received leave message from ${r}`),this._cleanupPeer(r),this._connections.delete(r);break;case eD.Expire:this.emitError(eR.PeerUnavailable,`Could not connect to peer ${r}`);break;case eD.Offer:{let e=n.connectionId,t=this.getConnection(r,e);if(t&&(t.close(),em.warn(`Offer received for existing Connection ID:${e}`)),n.type===ek.Media){let i=new eB(r,this,{connectionId:e,_payload:n,metadata:n.metadata});t=i,this._addConnection(r,t),this.emit("call",i)}else{if(n.type!==ek.Data)return void em.warn(`Received malformed connection type:${n.type}`);let i=new this._serializers[n.serialization](r,this,{connectionId:e,_payload:n,metadata:n.metadata,label:n.label,serialization:n.serialization,reliable:n.reliable});t=i,this._addConnection(r,t),this.emit("connection",i)}for(let n of this._getMessages(e))t.handleMessage(n);break}default:{if(!n)return void em.warn(`You received a malformed message from ${r} of type ${t}`);let i=n.connectionId,s=this.getConnection(r,i);s&&s.peerConnection?s.handleMessage(e):i?this._storeMessage(i,e):em.warn("You received an unrecognized message:",e)}}}_storeMessage(e,t){this._lostMessages.has(e)||this._lostMessages.set(e,[]),this._lostMessages.get(e).push(t)}_getMessages(e){let t=this._lostMessages.get(e);return t?(this._lostMessages.delete(e),t):[]}connect(e,t={}){if(t={serialization:"default",...t},this.disconnected){em.warn("You cannot connect to a new Peer because you called .disconnect() on this Peer and ended your connection with the server. You can create a new Peer to reconnect, or call reconnect on this peer if you believe its ID to still be available."),this.emitError(eR.Disconnected,"Cannot connect to new Peer after disconnecting from server.");return}let n=new this._serializers[t.serialization](e,this,t);return this._addConnection(e,n),n}call(e,t,n={}){if(this.disconnected){em.warn("You cannot connect to a new Peer because you called .disconnect() on this Peer and ended your connection with the server. You can create a new Peer to reconnect."),this.emitError(eR.Disconnected,"Cannot connect to new Peer after disconnecting from server.");return}if(!t)return void em.error("To call a peer, you must provide a stream from your browser's `getUserMedia`.");let r=new eB(e,this,{...n,_stream:t});return this._addConnection(e,r),r}_addConnection(e,t){em.log(`add connection ${t.type}:${t.connectionId} to peerId:${e}`),this._connections.has(e)||this._connections.set(e,[]),this._connections.get(e).push(t)}_removeConnection(e){let t=this._connections.get(e.peer);if(t){let n=t.indexOf(e);-1!==n&&t.splice(n,1)}this._lostMessages.delete(e.connectionId)}getConnection(e,t){let n=this._connections.get(e);if(!n)return null;for(let e of n)if(e.connectionId===t)return e;return null}_delayedAbort(e,t){setTimeout(()=>{this._abort(e,t)},0)}_abort(e,t){em.error("Aborting!"),this.emitError(e,t),this._lastServerId?this.disconnect():this.destroy()}destroy(){this.destroyed||(em.log(`Destroy peer with ID:${this.id}`),this.disconnect(),this._cleanup(),this._destroyed=!0,this.emit("close"))}_cleanup(){for(let e of this._connections.keys())this._cleanupPeer(e),this._connections.delete(e);this.socket.removeAllListeners()}_cleanupPeer(e){let t=this._connections.get(e);if(t)for(let e of t)e.close()}disconnect(){if(this.disconnected)return;let e=this.id;em.log(`Disconnect peer with ID:${e}`),this._disconnected=!0,this._open=!1,this.socket.close(),this._lastServerId=e,this._id=null,this.emit("disconnected",e)}reconnect(){if(this.disconnected&&!this.destroyed)em.log(`Attempting reconnection to server with ID ${this._lastServerId}`),this._disconnected=!1,this._initialize(this._lastServerId);else if(this.destroyed)throw Error("This peer cannot reconnect to the server. It has already been destroyed.");else if(this.disconnected||this.open)throw Error(`Peer ${this.id} cannot reconnect because it is not disconnected from the server!`);else em.error("In a hurry? We're still trying to make the initial connection!")}listAllPeers(e=e=>{}){this._api.listAllPeers().then(t=>e(t)).catch(e=>this._abort(eR.ServerError,e))}constructor(e,t){let n;if(super(),this._serializers={raw:e$,json:eV,binary:ez,"binary-utf8":ez,default:ez},this._id=null,this._lastServerId=null,this._destroyed=!1,this._disconnected=!1,this._open=!1,this._connections=new Map,this._lostMessages=new Map,e&&e.constructor==Object?t=e:e&&(n=e.toString()),t={debug:0,host:ef.CLOUD_HOST,port:ef.CLOUD_PORT,path:"/",key:eG.DEFAULT_KEY,token:ef.randomToken(),config:ef.defaultConfig,referrerPolicy:"strict-origin-when-cross-origin",serializers:{},...t},this._options=t,this._serializers={...this._serializers,...this.options.serializers},"/"===this._options.host&&(this._options.host=window.location.hostname),this._options.path&&("/"!==this._options.path[0]&&(this._options.path="/"+this._options.path),"/"!==this._options.path[this._options.path.length-1]&&(this._options.path+="/")),void 0===this._options.secure&&this._options.host!==ef.CLOUD_HOST?this._options.secure=ef.isSecure():this._options.host==ef.CLOUD_HOST&&(this._options.secure=!0),this._options.logFunction&&em.setLogFunction(this._options.logFunction),em.logLevel=this._options.debug||0,this._api=new eU(t),this._socket=this._createServerConnection(),!ef.supports.audioVideo&&!ef.supports.data)return void this._delayedAbort(eR.BrowserIncompatible,"The current browser does not support WebRTC");if(n&&!ef.validateId(n))return void this._delayedAbort(eR.InvalidID,`ID "${n}" is invalid`);n?this._initialize(n):this._api.retrieveId().then(e=>this._initialize(e)).catch(e=>this._abort(eR.ServerError,e))}}eG.DEFAULT_KEY="peerjs",window.peerjs={Peer:eG,util:ef},window.Peer=eG})();
-//# sourceMappingURL=peerjs.min.js.map
-
-</script>
+<script src="peerjs.min.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -243,7 +391,7 @@ const SP=(n,fx,txt,o={})=>def(n,'sp',Object.assign({fx,txt},o));
 SP('턴+2','turn2','행동 +2 (행동 소모 없음)',{free:1});SP('절대 방어','absdef','2턴간 공격 무시');SP('전직 초기화','unjob','상대 1명의 전직을 없앰');SP('순간 이동','tele','나에게 쓰인 카드 효과 무시 (상대 차례에도 사용)',{react:'tele'});
 SP('함정 방어','trapguard','함정 효과 1번 무시 (함정이 나올 때 사용)',{react:'trap'});SP('다중 마법진','multi','이번 차례 비용 60 이하 마법 카드를 행동·마력 없이 5장까지');SP('수호천사','guard','죽을 데미지를 받으면 그 직전 상태로 되살아남 (자동)',{react:'auto'});
 SP('부활','revive','죽으면 전직과 추가 능력치를 없애고 기본 능력치로 부활 (자동)',{react:'auto'});SP('절대 면역','immune','모든 디버프와 빙결 해제');SP('소멸','wipe','상대 1명의 손패를 모두 없앰');
-SP('슈퍼 전직 카드','super','원하는 일반 전직으로 전직');SP('자폭','boom','나와 상대 1명이 함께 죽음 (동시 사망이면 쓴 사람이 짐)');SP('발검','draw_sword','상대 카드 절반, 스킬 카드 전부, 특수 카드 3장 중 하나를 골라 없앰');
+SP('슈퍼 전직 카드','super','원하는 일반 전직으로 전직');SP('자폭','boom','나와 상대 1명이 함께 죽음 (마지막 둘이 함께 죽으면 무승부)');SP('발검','draw_sword','상대 카드 절반, 스킬 카드 전부, 특수 카드 3장 중 하나를 골라 없앰');
 SP('죽은 자의 원한','grudge','죽은 사람이 가지고 있던 손패를 가져옴');SP('뉴클리어','nuke','상대 1명 지정, 8턴 뒤 즉사 (절대 방어 무시)');SP('최후의 저항','laststand','죽을 데미지를 받으면 체력 1로 버팀 (자동)',{react:'auto'});SP('필드 체인지','fieldc','필드를 랜덤으로 바꿈');
 /* 함정 */
 const TR=(n,txt)=>def(n,'trap',{txt});
@@ -255,10 +403,24 @@ def('악마','mon',{hp:30,every:3,txt:'체력 30. 등장 시 모두, 3턴마다 
 /* 전직 카드 */
 CARDJOBS.forEach(j=>def('전직:'+j,'job',{n:j,job:j}));
 def('ult','ult',{n:'전용기'});def('빅뱅','skill',{fx:'bigbang',txt:'공격과 마력을 원하는 만큼 써서 그 합만큼 데미지 (최대 120)',x:1});def('?','sp',{n:'? 카드',txt:'필드에 따라 효과',x:1});def('소환수','sp',{n:'소환수',x:1});
-const TYPE={atk:'공격',mag:'마법',skill:'스킬',item:'아이템',wpn:'무기',job:'전직',ult:'전용기',sp:'특수',trap:'함정',mon:'몬스터'};
+const TYPE={atk:'공격',mag:'마법',skill:'스킬',item:'아이템',wpn:'무기',job:'전직',ult:'전용기',sp:'특수',trap:'함정',mon:'몬스터',gem:'보석',ore:'광물'};
 const GAHO=[['검의 가호','검사','a'],['악의 가호','광인','a'],['무술의 가호','무술인','a'],['평범한 가호','일반인','d'],['철의 가호','헬창','d'],['금의 가호','깡패','h'],['찬란한 가호','천사','h'],['별의 가호','미지의 별','h'],['마법의 가호','견습 마법사','m'],['활의 가호','아처','m']];
 const FIELDS=['제국','마계','지하도시','중립지대','천계','별들의 세계','낙원','밤의 무덤'];
 const PEOPLE=['감정사','대장장이','상인','망나니','전당포 사장','기상 캐스터'];
+const FSLUG={'지하도시':'underground','마계':'demon','별들의 세계':'stars','중립지대':'neutral','천계':'heaven','낙원':'paradise','밤의 무덤':'grave','제국':'empire'};
+const FICON={'지하도시':'🏚️','마계':'🔥','별들의 세계':'🌌','중립지대':'⚖️','천계':'👼','낙원':'🌴','밤의 무덤':'🪦','제국':'🏰'};
+const FTXT={'제국':'제국 계열 공·마 +5 · 마계 계열 공·마 -5','마계':'마계 계열 공·마 +5 · 나머지 공·마 -5','지하도시':'지하도시 계열 공·마 +5 · 제국 계열 공·마 -5','중립지대':'능력치 변화 없음','천계':'천계 계열 공·마 +5 · 마계 계열 공·마 -5','별들의 세계':'별들의 세계 계열 공·마 +5 · 나머지 공·마 -5','낙원':'모두 모든 능력치 +5','밤의 무덤':'모두 모든 능력치 -5'};
+/* 날씨: 기상 캐스터가 있을 때만. 5턴마다 바뀜 */
+const SEASON={'봄':{i:'🌸',n:'꽃가루',k:'a',t:'2턴마다 33%로 카드 2장이 사라짐',r:'알레르기 약'},'여름':{i:'☀️',n:'더위',k:'a',t:'2턴마다 33%로 체력 -5',r:'아이스크림'},'가을':{i:'🍂',n:'',k:'m',t:'2턴마다 공·방·마 중 2개가 다음 내 차례까지 뒤바뀜',r:'벼'},'겨울':{i:'❄️',n:'',k:'m',t:'2턴마다 33%로 1턴 빙결',r:'핫팩'}};
+const WPW=['미약','강함','재앙'];
+const PINFO={'감정사':{i:'💎',d:'보석 감정: 레드 다이아몬드 카드 5장, 다이아몬드 3장, 에메랄드 2장, 사파이어·루비 1장'},'대장장이':{i:'⚒️',d:'광물 제련: 구리 +5, 철 +10, 티타늄 +15 (원하는 능력치 하나), 문스톤은 특수 장비'},'상인':{i:'🛒',d:'물건 매입: 엿·귤 카드 1장, 검은띠·식빵 2장, 돈 3장'},'망나니':{i:'🪓',d:'내가 못 쓰는 전직 카드를 처형하면 카드 2장 (그 전직 카드는 게임에서 사라짐)'},'전당포 사장':{i:'🏦',d:'카드 맡기기는 공짜, 1장 찾을 때마다 손패 2장을 바침'},'기상 캐스터':{i:'🌦️',d:'5턴마다 날씨가 바뀌어요. 에테르를 주면 지금 날씨를 없애 줘요'}};
+/* 인물과 교환하는 카드 (그 인물이 게임에 있을 때만 덱에 들어감) */
+[['레드 다이아몬드',5],['다이아몬드',3],['에메랄드',2],['사파이어',1],['루비',1]].forEach(([n,v])=>def(n,'gem',{val:v,need:'감정사',txt:`감정사에게 가져가면 카드 ${v}장`}));
+[['구리',5],['철',10],['티타늄',15]].forEach(([n,v])=>def(n,'ore',{val:v,need:'대장장이',txt:`대장장이에게 가져가면 원하는 능력치 +${v}`}));
+def('문스톤','ore',{moon:1,need:'대장장이',txt:'대장장이에게 가져가면 문 소드·문 로브·문 플레이트 중 하나를 만들어 줌'});
+[['엿',1],['귤',1],['검은띠',2],['식빵',2],['돈',3]].forEach(([n,v])=>def(n,'item',{s:{},sell:v,trade:1,need:'상인',txt:`상인에게 팔면 카드 ${v}장`}));
+def('에테르','item',{s:{},trade:1,eth:1,txt:'모든 인물과 교환: 상인·감정사·망나니 카드 2장, 대장장이 능력치 +10, 전당포 카드 3장, 기상 캐스터 날씨 무효화'});
+Object.entries(SEASON).forEach(([s,x])=>def(x.r,'item',{s:{},fx:'resist',ws:s,need:'기상 캐스터',txt:`${s} 날씨 효과를 받지 않음 (상인에게 살 수도 있음)`}));
 
 /* ---------- 상태 도우미 ---------- */
 let S=null,busy=false;
@@ -282,7 +444,7 @@ function fd(p,k,F=S.field){const e=dlt(F,J(p).f,p.job);if(!e)return 0;if(F==='�
 const NOG=['웨어울프','구미호','마검사','카오스','크로노스','세라핌'],NOBOOM=['카오스','마검사','크로노스','세라핌'];
 const gB=(p,k)=>p.gk===k&&!NOG.includes(p.job)?5:0;
 const jv=(p,k)=>J(p)[p.swp&&p.swp[k]?p.swp[k]:k];
-function maxS(p,k){let v=jv(p,k)+fd(p,k)+p.perm[k]+gB(p,k);
+function maxS(p,k){let v=jv(p,k)+fd(p,k)+p.perm[k]+gB(p,k)-wPen(p,k);
  if(p.job==='드래곤 슬레이어'&&p.hp<=10&&!p.ov)v+=k==='a'?15:10;
  if(p.madQ&&S.field==='중립지대')v+=10;
  return k==='d'?Math.max(0,v):v}
@@ -298,7 +460,7 @@ function spend(p,k,n){if(n<=0)return;for(const e of p.eq){if(n<=0)break;const t=
 function debuff(p,k,n){if(n<=0)return;if(k==='h'){p.hp-=n;return}
  if(p.job==='마왕'&&p.itemDebuff){} for(const e of p.eq){if(n<=0)break;const t=Math.min(e.s[k]||0,n);if(t>0){e.s[k]-=t;n-=t}}cleanEq(p);p.xa[k]-=n}
 function buff(p,k,n){if(!n)return;if(k==='h'){p.hp+=n;if(n>0)p.heals++;return}if(n<0)return debuff(p,k,-n);p.xa[k]+=n}
-function toGrave(c){if(c&&!c.x&&c.k!=='ult')S.grave.push(c)}
+function toGrave(c){if(c&&!c.x&&!c.b&&c.k!=='ult')S.grave.push(c)}
 function rmHand(p,c){const i=p.hand.indexOf(c);if(i>=0)p.hand.splice(i,1)}
 function hasN(p,n){return p.hand.find(c=>cname(c)===n)}
 function regen(p){K3.forEach(k=>p.cur[k]=maxS(p,k))}
@@ -315,6 +477,9 @@ function formBad(sp,r){let sum=0;for(const f of sp.fields){const v=r[f.k];if(typ
  if(sp.total!=null&&sum>sp.total)return'합계가 '+sp.total+'을 넘으면 안 돼요.';if(sp.exact!=null&&sum!==sp.exact)return'합계를 '+sp.exact+'로 맞춰주세요.';return''}
 /* sp: {k:'c'|'p'|'f'|'i', ...} 직렬화할 수 있는 선택 요청. 답: c=선택지 번호, p=카드 번호 배열, f=값 객체, i=true */
 function showLocal(sp){
+ if(sp.k==='h'){const lab=/^[a-z]$/.test(sp.lab||'')?sp.lab:'c';const ic={c:'?',g:'✦',j:'🃏',m:'🎁'}[lab]||'?';let done=false;
+  const pr=openM(`<h2>${esc(sp.title)}</h2>${sp.text?`<p>${esc(sp.text)}</p>`:''}<div class="backs">${Array.from({length:Math.max(1,sp.n|0)},(_,i)=>`<button class="back b-${lab}" data-i="${i}" aria-label="${i+1}번 카드">${ic}</button>`).join('')}</div>`);
+  $('#mb').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(done)return;done=true;b.classList.add('flip');setTimeout(()=>closeM(+b.dataset.i),200)});return pr}
  if(sp.k==='c'){const pr=openM(`<h2>${esc(sp.title)}</h2>${sp.text?`<p>${esc(sp.text)}</p>`:''}<div class="opts">${sp.opts.map((x,i)=>`<button data-i="${i}" ${x.dis?'disabled':''}>${esc(x.l)}${x.s?`<small>${esc(x.s)}</small>`:''}</button>`).join('')}</div>${sp.noCancel?'':'<div class="row"><button data-c>취소</button></div>'}`);
   $('#mb').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>closeM(+b.dataset.i));const c=$('#mb [data-c]');if(c)c.onclick=()=>closeM(null);return pr}
  if(sp.k==='p'){const sel=new Set(),n=sp.n;const pr=openM(`<h2>${esc(sp.title)}</h2><p>${esc(n)}장 고르세요.</p><div class="grid">${sp.cards.map(c=>cardHTML(c)).join('')}</div><div class="row">${sp.noCancel?'':'<button data-c>취소</button>'}<button class="pri" data-ok ${n?'disabled':''}>확인</button></div>`);
@@ -324,19 +489,21 @@ function showLocal(sp){
   $('#mb [data-c]').onclick=()=>closeM(null);
   $('#mb [data-ok]').onclick=()=>{const r={};$('#mb').querySelectorAll('[data-k]').forEach(i=>r[i.dataset.k]=Math.max(0,Math.floor(+i.value||0)));const bad=formBad(sp,r);if(bad){$('#fmsg').textContent=bad;return}closeM(r)};return pr}
  const pr=openM(`<h2>${esc(sp.title)}</h2><p>${esc(sp.text||'')}</p><div class="row"><button class="pri" data-ok>확인</button></div>`);$('#mb [data-ok]').onclick=()=>closeM(true);return pr}
-function defAns(sp){if(sp.k==='c'){if(sp.def!=null)return sp.def;if(!sp.noCancel)return null;const i=sp.opts.findIndex(x=>!x.dis);return i<0?null:i}
+function defAns(sp){if(sp.k==='h')return R(Math.max(1,sp.n|0));if(sp.k==='c'){if(sp.def!=null)return sp.def;if(!sp.noCancel)return null;const i=sp.opts.findIndex(x=>!x.dis);return i<0?null:i}
  if(sp.k==='p')return sp.noCancel?sp.cards.slice(0,sp.n).map(c=>c.u):null;if(sp.k==='f')return null;return true}
 function validAns(sp,v){
+ if(sp.k==='h')return Number.isInteger(v)&&v>=0&&v<sp.n?v:defAns(sp);
  if(sp.k==='c'){if(v===null&&!sp.noCancel)return null;return Number.isInteger(v)&&v>=0&&v<sp.opts.length&&!sp.opts[v].dis?v:defAns(sp)}
  if(sp.k==='p'){if(v===null&&!sp.noCancel)return null;const ok=new Set(sp.cards.map(c=>c.u));return Array.isArray(v)&&v.length===sp.n&&new Set(v).size===v.length&&v.every(u=>ok.has(u))?v:defAns(sp)}
  if(sp.k==='f'){if(!v||typeof v!=='object')return null;const r={};sp.fields.forEach(f=>r[f.k]=Math.floor(+v[f.k]||0));return formBad(sp,r)?null:r}
  return true}
-function autoAns(sp){if(sp.k==='c'){const ok=sp.opts.map((x,i)=>x.dis?-1:i).filter(i=>i>=0);return ok.length?ok[R(ok.length)]:null}
+function autoAns(sp){if(sp.k==='h')return R(Math.max(1,sp.n|0));if(sp.k==='c'){const ok=sp.opts.map((x,i)=>x.dis?-1:i).filter(i=>i>=0);return ok.length?ok[R(ok.length)]:null}
  if(sp.k==='p')return shuffle(sp.cards.map(c=>c.u)).slice(0,sp.n);
  if(sp.k==='f'){const r={};let left=sp.total??999;sp.fields.forEach(f=>{const v=Math.min(left,f.max??0,R((f.max??0)+1));r[f.k]=v;left-=v});return r}return true}
 /* who: 고를 사람의 자리 번호. 'L'이면 항상 이 화면. */
 async function ask(sp,who){if(window.AUTO)return autoAns(sp);
- if(who==='L'||MODE!=='on'||!NET.isAuth||who==null||who===mySeat()||!S||!P(who))return showLocal(sp);
+ if(who!=='L'&&MODE==='on'&&NET.isAuth&&S)await pushState(true);
+ if(who==='L'||MODE!=='on'||!NET.isAuth||who==null||who===mySeat()||!S||!P(who)){if(who!=='L')await fxIdle();return showLocal(sp)}
  if(sp.k==='i'){log(`${P(who).name}: ${sp.title} (${sp.text})`);return true}
  return validAns(sp,await remoteAsk(who,sp))}
 async function choose(title,opts,o={}){const sp={k:'c',title:String(title),text:o.text?String(o.text):'',opts:opts.map(x=>({l:String(x.l),s:x.s?String(x.s):'',dis:!!x.dis})),noCancel:!!o.noCancel,def:o.def??null};
@@ -358,18 +525,18 @@ function costMod(p,d,k){let c=(d.cost||{})[k]||0;if(!c)return 0;if(p.job==='마�
 function capAvail(p,k){let v=avail(p,k);if(p.job==='태권도 부원'){const a=avail(p,'a'),m=avail(p,'m');if(k==='a'&&a>m)v+=10;if(k==='m'&&m>a)v+=10}
  if(p.job==='용사'||p.job==='마왕'){if(S.players.some(q=>!q.dead&&q.job===(p.job==='용사'?'마왕':'용사')))v+=p.job==='용사'?10:5}return v}
 function payStat(p,k,n){if(n<=0)return;const a=avail(p,k);if(n>a){const extra=n-a;spend(p,k,a);/* 조건부 여유분 */ void extra}else spend(p,k,n)}
-function hitMon(m,dmg,src){m.hp-=dmg;log(`${m.n}에게 ${dmg} 데미지 (남은 체력 ${Math.max(0,m.hp)})`);
- if(m.hp<=0){S.mons.splice(S.mons.indexOf(m),1);toGrave(m.c);log(`${m.n} 처치`+(src?` (${src.name})`:''));
-  if(m.n==='악마'&&src){debuff(src,'d',10);src.hp-=15;log(`악마의 저주: ${src.name} 방어 -10, 체력 -15`)}}}
+function hitMon(m,dmg,src){m.hp-=dmg;log(`${m.n}에게 ${dmg} 데미지 (남은 체력 ${Math.max(0,m.hp)})`);fx('mhit',{m:m.id,n:dmg,src:src?ix(src):null});
+ if(m.hp<=0){S.mons.splice(S.mons.indexOf(m),1);toGrave(m.c);log(`${m.n} 처치`+(src?` (${src.name})`:''));fx('note',{p:src?ix(src):-1,l:`⚔️ 몬스터 ${m.n} 처치!`});
+  if(m.n==='악마'&&src){debuff(src,'d',10);log(`악마의 저주: ${src.name} 방어 -10, 체력 -15`);hurt(src,15,'악마의 저주','mon')}}}
 function dmgTo(t,dmg,o={}){if(t.dead)return 0;const atk=o.kind!=='true';
- if(atk&&t.absDef&&!o.pierce){log(`${t.name}: 절대 방어로 무시`);return 0}
- if(atk&&o.kind!=='reflect'&&t.dodge>0&&o.src){t.dodge--;log(`${t.name}: 회피 (남은 회피 ${t.dodge})`);return 0}
- if(atk&&t.job==='엘프'&&t.elfReady&&o.kind!=='reflect'){t.elfReady=false;t.elfAt=S.round;log(`${t.name}: 숲의 친구로 공격을 막음`);return 0}
+ if(atk&&t.absDef&&!o.pierce){log(`${t.name}: 절대 방어로 무시`);fxB(t,'절대 방어',o);return 0}
+ if(atk&&o.kind!=='reflect'&&t.dodge>0&&o.src){t.dodge--;log(`${t.name}: 회피 (남은 회피 ${t.dodge})`);fxB(t,'회피',o);return 0}
+ if(atk&&t.job==='엘프'&&t.elfReady&&o.kind!=='reflect'){t.elfReady=false;t.elfAt=S.round;log(`${t.name}: 숲의 친구로 공격을 막음`);fxB(t,'숲의 친구',o);return 0}
  t.hpPre=t.hp;
  if(!o.fixed){dmg=Math.max(0,dmg-rv(t));if(t.absorb>0){const a=Math.min(t.absorb,dmg);t.absorb-=a;dmg-=a;if(a)log(`${t.name}: 피해흡수 ${a}`)}
   const dv=avail(t,'d'),b=Math.min(dv,dmg);spend(t,'d',b);dmg-=b}
- const sm=t.eq.find(e=>e.sm);if(sm&&dmg>0){sm.hp-=dmg;log(`${t.name}의 소환수 ${sm.sm}가 ${dmg} 데미지를 받음 (남은 체력 ${Math.max(0,sm.hp)})`);if(sm.hp<=0){t.eq.splice(t.eq.indexOf(sm),1);log(`소환수 ${sm.sm} 소멸`)}return 0}
- const before=t.hp;t.hp-=dmg;t.lastBy=o.src?ix(o.src):-1;
+ const sm=t.eq.find(e=>e.sm);if(sm&&dmg>0){sm.hp-=dmg;log(`${t.name}의 소환수 ${sm.sm}가 ${dmg} 데미지를 받음 (남은 체력 ${Math.max(0,sm.hp)})`);fxB(t,`소환수가 대신 맞음 -${dmg}`,o);if(sm.hp<=0){t.eq.splice(t.eq.indexOf(sm),1);log(`소환수 ${sm.sm} 소멸`)}return 0}
+ const before=t.hp;t.hp-=dmg;t.lastBy=o.src?ix(o.src):-1;fx('hit',{p:ix(t),n:dmg,pre:before,hp:t.hp,k:o.kind||'atk',src:o.src?ix(o.src):null,why:o.why||''});
  if(t.job==='베텔게우스'&&dmg>0){const steps=Math.floor(dmg/5);if(steps){K3.forEach(k=>buff(t,k,5*steps))}}
  if(t.steel&&dmg>0&&o.kind!=='reflect'){foes(t).forEach(q=>dmgTo(q,dmg,{src:t,kind:'reflect'}));log(`${t.name}: 강철화로 ${dmg} 데미지를 모두에게 되돌림`)}
  log(`${t.name} 체력 ${before} → ${t.hp}`+(o.why?` (${o.why})`:''));return dmg}
@@ -380,8 +547,8 @@ async function reactTo(src,t,d,label){if(t.dead||t.frozen>0||src===t)return'ok';
  const ctr=hasN(t,'반격');if(ctr&&d.dmgCard&&avail(t,'a')>=30)opts.push({l:'반격 (공격 30)',s:'데미지를 되돌리고 나는 안 받음',v:'counter'});
  if(!opts.length)return'ok';opts.push({l:'그냥 받기',v:'ok'});
  const r=await choose(`${t.name}님, 대응할까요?`,opts,{noCancel:1,who:ix(t),def:opts.length-1,text:`${src.name}님이 「${label}」(으)로 ${t.name}님을 노려요.`+(MODE==='on'?'':' 다른 분은 잠깐 화면을 보지 마세요.')});
- if(r==='tele'){rmHand(t,tele);toGrave(tele);log(`${t.name}: 순간 이동으로 ${label} 무시`);return'tele'}
- if(r==='counter'){rmHand(t,ctr);toGrave(ctr);spend(t,'a',30);return'counter'}return'ok'}
+ if(r==='tele'){rmHand(t,tele);toGrave(tele);log(`${t.name}: 순간 이동으로 ${label} 무시`);useFx(t,tele.k,null,src.name,'');return'tele'}
+ if(r==='counter'){rmHand(t,ctr);toGrave(ctr);spend(t,'a',30);useFx(t,ctr.k,null,src.name,'');return'counter'}return'ok'}
 async function strike(p,ref,base,d,o={}){/* ref: {p:idx}|{m:id} */
  if(ref.m!=null){const m=S.mons.find(x=>x.id===ref.m);if(!m)return;const dmg=o.fixed?base:base+gv(p,null,d);hitMon(m,dmg,p);return}
  const t=P(ref.p);if(t.dead)return;
@@ -396,23 +563,31 @@ function onAttack(p,tIdx){if(p.job==='구미호')p.charm++;if(p.job==='타락천
 /* ---------- 죽음과 승리 ---------- */
 function deaths(){let any=false;
  for(const p of S.players){if(p.dead||p.hp>0)continue;
-  if(p.assUntil&&S.round<p.assUntil){p.hp=1;log(`${p.name}: 음영극살 전이라 체력 1로 버팀`);continue}
-  let c=hasN(p,'수호천사');if(c){rmHand(p,c);toGrave(c);p.hp=p.hpPre>0?p.hpPre:1;log(`${p.name}: 수호천사로 되살아남 (체력 ${p.hp})`);continue}
-  c=hasN(p,'최후의 저항');if(c){rmHand(p,c);toGrave(c);p.hp=1;log(`${p.name}: 최후의 저항으로 체력 1`);continue}
-  if(p.job==='메딕'&&!p.medRev){p.medRev=true;p.hp=15;p.frozen+=1;log(`${p.name}: 자가재생으로 체력 15 부활, 1턴 빙결`);continue}
-  c=hasN(p,'부활');if(c){rmHand(p,c);toGrave(c);p.eq.forEach(e=>toGrave(e.c));p.eq=[];p.xa={a:0,d:0,m:0};p.ov=null;p.job=p.base;p.hand=p.hand.filter(x=>{if(x.k==='ult'){return false}return true});p.swp=null;regen(p);p.hp=JOB[p.base].h+fd(p,'h')+gB(p,'h');p.noArrest=true;log(`${p.name}: 부활 (기본 캐릭터 ${p.base})`);continue}
+  if(p.assUntil&&S.round<p.assUntil){p.hp=1;log(`${p.name}: 음영극살 전이라 체력 1로 버팀`);fx('note',{p:ix(p),l:'🗡️ 음영극살로 체력 1로 버팀'});continue}
+  let c=hasN(p,'수호천사');if(c){rmHand(p,c);toGrave(c);p.hp=p.hpPre>0?p.hpPre:1;log(`${p.name}: 수호천사로 되살아남 (체력 ${p.hp})`);useFx(p,c.k,null,'','');continue}
+  c=hasN(p,'최후의 저항');if(c){rmHand(p,c);toGrave(c);p.hp=1;log(`${p.name}: 최후의 저항으로 체력 1`);useFx(p,c.k,null,'','');continue}
+  if(p.job==='메딕'&&!p.medRev){p.medRev=true;p.hp=15;p.frozen+=1;log(`${p.name}: 자가재생으로 체력 15 부활, 1턴 빙결`);fx('note',{p:ix(p),l:'💉 자가재생! 체력 15로 부활'});continue}
+  c=hasN(p,'부활');if(c){rmHand(p,c);toGrave(c);p.eq.forEach(e=>toGrave(e.c));p.eq=[];p.xa={a:0,d:0,m:0};p.ov=null;p.job=p.base;p.hand=p.hand.filter(x=>{if(x.k==='ult'){return false}return true});p.swp=null;regen(p);p.hp=JOB[p.base].h+fd(p,'h')+gB(p,'h');p.noArrest=true;log(`${p.name}: 부활 (기본 캐릭터 ${p.base})`);useFx(p,c.k,null,'','');continue}
   die(p);any=true}
  return any}
-function die(p){p.dead=true;p.batch=S.batch;p.dOrder=++S.dc;
+function die(p){p.dead=true;p.batch=S.batch;p.dOrder=++S.dc;fx('death',{p:ix(p),by:p.lastBy!=null&&p.lastBy>=0?p.lastBy:-1});
  if(p.job==='리겔'&&p.lastBy>=0&&!P(p.lastBy).dead){const k=P(p.lastBy);const n=Math.min(80,p.hand.length*10);log(`${p.name}: 초신성! ${k.name}에게 ${n}`);dmgTo(k,n,{src:p,kind:'atk'})}
- p.lastHand=p.hand.filter(c=>!c.x&&c.k!=='ult').map(c=>c.u);p.hand.forEach(toGrave);p.hand=[];p.eq.forEach(e=>toGrave(e.c));p.eq=[];
+ p.lastHand=p.hand.filter(c=>!c.x&&c.k!=='ult').map(c=>c.u);p.hand.forEach(toGrave);p.hand=[];p.eq.forEach(e=>toGrave(e.c));p.eq=[];(p.pawn||[]).forEach(toGrave);p.pawn=[];
  S.mons=S.mons;log(`💀 ${p.name} 탈락`);
  S.players.forEach(q=>{if(!q.dead&&q.job==='라스알하게'){K3.forEach(k=>buff(q,k,5));q.hp+=5}})}
-function checkEnd(){deaths();deaths();const al=alive();
- if(al.length===1){S.over={win:ix(al[0])};log(`🏆 ${al[0].name} 승리!`);return true}
- if(al.length===0){let c=S.players.filter(p=>p.batch===S.batch);if(c.length>1&&S.actor!=null)c=c.filter(p=>ix(p)!==S.actor).length?c.filter(p=>ix(p)!==S.actor):c;
-  c.sort((x,y)=>y.hp-x.hp||JOB[y.job].h-JOB[x.job].h||x.heals-y.heals);S.over={win:ix(c[0])};log(`동시 사망 판정: 🏆 ${c[0].name} 승리`);return true}
+function checkEnd(){if(!S||S.over)return true;if(S.phase==='setup')return false;deaths();deaths();const al=alive();
+ if(al.length===1){S.over={win:ix(al[0])};log(`🏆 ${al[0].name} 승리!`);fx('over');return true}
+ if(al.length===0){S.over={win:-1,draw:1};log(`🤝 동시 탈락으로 무승부! 공동 1등: ${S.players.filter(p=>rankOf(p)===1).map(p=>p.name).join(', ')}`);fx('over');return true}
  return false}
+/* 등수: 늦게 죽을수록 높음. 같은 행동에서 함께 죽으면 공동 등수 */
+function rankOf(p){if(!S||!p)return 0;const i=ix(p);
+ if(!p.dead){if(!S.over)return 0;return S.over.win===i?1:2}
+ return 1+S.players.filter(q=>q!==p&&(!q.dead||(q.batch||0)>(p.batch||0))).length}
+function rankTxt(p){const r=rankOf(p);if(!r)return'';const co=S.players.some(q=>q!==p&&rankOf(q)===r);return(co?'공동 ':'')+r+'등'}
+function overText(){if(!S||!S.over)return'';if(S.over.win>=0&&P(S.over.win))return`${P(S.over.win).name} 승리!`;return`무승부! 공동 1등: ${S.players.filter(p=>rankOf(p)===1).map(p=>p.name).join(', ')}`}
+/* 데미지 말고 체력이 바로 깎이는 효과 (이펙트 포함) */
+function hurt(t,n,why,k,src){if(!t||t.dead)return;n=Math.max(0,Math.floor(n)||0);if(!n)return;t.hpPre=t.hp;const pre=t.hp;t.hp-=n;if(src)t.lastBy=ix(src);fx('hit',{p:ix(t),n,pre,hp:t.hp,k:k||'true',src:src?ix(src):null,why:why||''})}
+function fxB(t,l,o){fx('block',{p:ix(t),l,src:o&&o.src?ix(o.src):null,why:(o&&o.why)||''})}
 
 /* ---------- 직업 ---------- */
 function setJob(p,nj,o={}){const om={},oh=J(p).h+fd(p,'h')+gB(p,'h');K3.forEach(k=>om[k]=maxS(p,k));
@@ -428,34 +603,37 @@ function rawDraw(){if(!S.deck.length){if(!S.grave.length)return null;S.deck=shuf
 async function draw(p,n=1){for(let i=0;i<n;i++){const c=rawDraw();if(!c){log('덱과 묘지가 모두 비었어요');return}await receive(p,c);if(S.over||p.dead)return}}
 async function receive(p,c){const d=D(c);if(d.t==='trap'){log(`${p.name}: 함정 「${d.n}」!`);await trap(p,c);return}if(d.t==='mon'){spawn(p,c);return}p.hand.push(c)}
 async function pickRand(p,cards,n,title){if(n<=0||!cards.length)return[];n=Math.min(n,cards.length);if(p.job==='거너'){const u=await pickCards(title+' (거너: 직접 고름)',cards,n,{noCancel:1,who:ix(p)});return cards.filter(c=>u.includes(c.u))}return shuffle(cards.slice()).slice(0,n)}
-async function trap(p,c){const d=D(c);toGrave(c);
+async function trap(p,c){const d=D(c);toGrave(c);fx('trap',{p:ix(p),k:c.k});
  const tg=hasN(p,'함정 방어'),tl=hasN(p,'순간 이동');
  if(tg||tl){const r=await choose(`${p.name}님, 「${d.n}」을 막을까요?`,[tg&&{l:'함정 방어 사용',v:tg},tl&&{l:'순간 이동 사용',v:tl},{l:'그냥 받기',v:0}].filter(Boolean),{noCancel:1,who:ix(p),text:d.txt});
-  if(r){rmHand(p,r);toGrave(r);log(`${p.name}: ${cname(r)}로 함정 무시`);return}}
+  if(r){rmHand(p,r);toGrave(r);log(`${p.name}: ${cname(r)}로 함정 무시`);useFx(p,r.k,null,'함정 무시','');return}}
  switch(d.n){
  case'지진':for(const q of alive()){const g=await pickRand(q,q.hand,2,`${q.name}: 지진으로 삭제할 카드`);g.forEach(x=>{rmHand(q,x);toGrave(x)});}log('지진: 모두 카드 2장 삭제');break;
  case'푸른 달의 밤':setJob(p,'구미호',{noUlt:1});break;
  case'붉은 달의 밤':setJob(p,'웨어울프',{noUlt:1});break;
- case'악마의 성배':{const r=await choose('악마의 성배',[{l:'체력 -10',v:'h'},{l:'마력 -10',v:'m'}],{noCancel:1,who:ix(p)});if(r==='h')p.hp-=10;else debuff(p,'m',10);log(`${p.name}: 악마의 성배 ${r==='h'?'체력':'마력'} -10`);break}
+ case'악마의 성배':{const r=await choose('악마의 성배',[{l:'체력 -10',v:'h'},{l:'마력 -10',v:'m'}],{noCancel:1,who:ix(p)});if(r==='h')hurt(p,10,'악마의 성배','trap');else debuff(p,'m',10);log(`${p.name}: 악마의 성배 ${r==='h'?'체력':'마력'} -10`);break}
  case'능지처참':{const r=await choose('능지처참: 1턴간 0이 될 능력치',K3.map(k=>({l:KN[k],v:k})),{noCancel:1,who:ix(p)});p.zero=r;addPend({seat:ix(p),at:S.round+1,ty:'unzero',p:ix(p)});log(`${p.name}: ${KN[r]} 1턴간 0`);break}
  case'화이트 아웃':{p.frozen+=1;const g=await pickRand(p,p.hand,1,'버릴 카드');g.forEach(x=>{rmHand(p,x);toGrave(x)});log(`${p.name}: 1턴 빙결, 카드 1장 버림`);break}
- case'미믹':{const good=p.job==='거너'||Math.random()<.5;if(good){log(`${p.name}: 미믹 성공, 카드 2장`);await draw(p,2)}else{p.hand.filter(x=>!x.x).forEach(toGrave);p.hand=p.hand.filter(x=>x.x);log(`${p.name}: 미믹 실패, 모든 카드 삭제`)}break}
+ case'미믹':{const sl=shuffle(['보물','미믹']),gun=p.job==='거너';let mi=gun?sl.indexOf('보물'):await ask({k:'h',title:`${p.name}님, 미믹! 상자 1개를 여세요`,text:'하나는 보물 (카드 2장), 하나는 미믹 (모든 카드 삭제)이에요.',n:2,lab:'m'},ix(p));if(!(mi>=0&&mi<2))mi=R(2);
+  const good=sl[mi]==='보물';fx('reveal',{p:ix(p),h:'🎁 미믹 상자',sl:sl.map(x=>x==='보물'?'💰 보물':'👹 미믹'),sel:mi,ok:good,txt:(gun?'거너 백발백중! ':'')+(good?'보물! 카드 2장':'미믹! 모든 카드 삭제')});
+  if(good){log(`${p.name}: 미믹 성공, 카드 2장`);await draw(p,2)}else{p.hand.filter(x=>!x.x).forEach(toGrave);p.hand=p.hand.filter(x=>x.x);log(`${p.name}: 미믹 실패, 모든 카드 삭제`)}break}
  case'카드 리셋':{const back=p.hand.filter(x=>!x.x);p.hand=p.hand.filter(x=>x.x);S.deck.push(...back);shuffle(S.deck);log(`${p.name}: 손패를 덱에 넣고 2장 새로 뽑음`);await draw(p,2);break}
  case'카드가 없어지는 매직':{const show=shuffle(p.hand.filter(x=>!x.x)).slice(0,3);if(show.length){const n=Math.min(2,show.length);const u=await pickCards(`${p.name}: 공개된 카드 중 뺏길 ${n}장`,show,n,{noCancel:1,who:ix(p)});const os=foes(p);const to=os.length?os[R(os.length)]:null;
   show.filter(x=>u.includes(x.u)).forEach(x=>{rmHand(p,x);if(to)to.hand.push(x);else toGrave(x)});log(`${p.name}: 카드 ${n}장을 ${to?to.name:'묘지'}에게 뺏김`)}break}
- case'모기':p.hp-=5;log(`${p.name}: 모기에 물려 체력 -5`);break;
- case'싱크홀':{const tc=hasN(p,'함정카드');if(tc){const r=await choose('싱크홀을 넘길까요?',[{l:'함정카드로 넘기기',v:1},{l:'그냥 받기',v:0}],{noCancel:1,who:ix(p)});if(r){rmHand(p,tc);toGrave(tc);const n=S.players.length,i=ix(p);const nb=[nearest(i,i)].filter(x=>x>=0);const side=[(i+1)%n,(i-1+n)%n].filter(j=>!P(j).dead&&j!==i);const t=P(side.length?side[R(side.length)]:nb[0]);log(`${p.name}: 싱크홀을 ${t.name}에게 넘김`);sink(t);break}}sink(p);break}
+ case'모기':hurt(p,5,'모기','trap');log(`${p.name}: 모기에 물려 체력 -5`);break;
+ case'싱크홀':{const tc=hasN(p,'함정카드');if(tc){const r=await choose('싱크홀을 넘길까요?',[{l:'함정카드로 넘기기',v:1},{l:'그냥 받기',v:0}],{noCancel:1,who:ix(p)});if(r){rmHand(p,tc);toGrave(tc);const n=S.players.length,i=ix(p);const nb=[nearest(i,i)].filter(x=>x>=0);const side=[(i+1)%n,(i-1+n)%n].filter(j=>!P(j).dead&&j!==i);const t=P(side.length?side[R(side.length)]:nb[0]);log(`${p.name}: 싱크홀을 ${t.name}에게 넘김`);useFx(p,tc.k,null,t.name,'');sink(t);break}}sink(p);break}
  case'조커':await joker(p);break}
  checkEnd()}
 function sink(p){p.eq.forEach(e=>toGrave(e.c));p.eq=[];K3.forEach(k=>{if(p.xa[k]>0)p.xa[k]=0});p.gen=0;log(`${p.name}: 싱크홀, 추가 능력치 리셋`)}
 async function joker(p){const real=[rawDraw(),rawDraw()].filter(Boolean);const slots=shuffle([...real.map(c=>({c})),{s:'O'},{s:'X'},{s:'J'}]);
- let pick;if(p.job==='거너')pick=slots.findIndex(x=>x.s==='O');else pick=await choose(`${p.name}: 조커, 뒤집힌 카드 1장 고르기`,slots.map((x,i)=>({l:`${i+1}번 카드`,v:i})),{noCancel:1,who:ix(p)});
- const g=slots[pick];
+ let pick;if(p.job==='거너')pick=slots.findIndex(x=>x.s==='O');else pick=await ask({k:'h',title:`${p.name}님, 조커! 뒤집힌 카드 1장을 고르세요`,text:'O = 카드 모두 획득 · X = 꽝 · 조커 = 손패 리셋 후 3장 · 나머지는 그 카드 1장',n:slots.length,lab:'j'},ix(p));
+ if(!(pick>=0&&pick<slots.length))pick=R(slots.length);const g=slots[pick];
+ fx('reveal',{p:ix(p),h:'🃏 조커',sl:slots.map(x=>x.c?cname(x.c):x.s==='O'?'⭕ O':x.s==='X'?'❌ X':'🃏 조커'),sel:pick,ok:g.s!=='X',txt:(p.job==='거너'?'거너 백발백중! ':'')+(g.c?`「${cname(g.c)}」 획득`:g.s==='O'?`카드 ${real.length}장 모두 획득`:g.s==='X'?'꽝!':'조커! 손패 리셋 후 3장')});
  if(g.c){log(`${p.name}: 조커에서 「${cname(g.c)}」 획득`);real.filter(x=>x!==g.c).forEach(toGrave);await receive(p,g.c)}
  else if(g.s==='O'){log(`${p.name}: 조커 O, 카드 ${real.length}장 모두 획득`);for(const c of real)await receive(p,c)}
  else if(g.s==='X'){log(`${p.name}: 조커 X, 꽝`);real.forEach(toGrave)}
  else{log(`${p.name}: 조커! 손패 리셋 후 3장 뽑기`);real.forEach(toGrave);p.hand.filter(x=>!x.x).forEach(toGrave);p.hand=p.hand.filter(x=>x.x);await draw(p,3)}}
-function spawn(p,c){const d=D(c);const m={id:nu(),n:d.n,hp:d.hp,max:d.max||d.hp,every:d.every,seat:ix(p),born:S.round,c,t:-1};S.mons.push(m);log(`${p.name}: 몬스터 「${d.n}」 등장!`);monAct(m,true)}
+function spawn(p,c){const d=D(c);const m={id:nu(),n:d.n,hp:d.hp,max:d.max||d.hp,every:d.every,seat:ix(p),born:S.round,c,t:-1};S.mons.push(m);log(`${p.name}: 몬스터 「${d.n}」 등장!`);fx('mon',{p:ix(p),k:c.k});monAct(m,true)}
 function monAct(m,first){const al=alive();if(!al.length)return;
  if(m.n==='오크')al.forEach(q=>dmgTo(q,30,{kind:'mon',why:'오크'}));
  else if(m.n==='좀비'){const t=al[R(al.length)];dmgTo(t,20,{kind:'mon',why:'좀비'})}
@@ -469,12 +647,12 @@ function baseActs(p){let a=(PV[p.job]||[])[2]||3;if(p.job==='마신')a=5;if(p.ma
 async function runPend(s){const due=S.pend.filter(e=>e.seat===s&&S.round>=e.at);S.pend=S.pend.filter(e=>!due.includes(e));
  for(const e of due){const p=e.p!=null?P(e.p):null;
   switch(e.ty){
-  case'hit':{const u=P(e.src);if(u.dead&&!e.anyway)break;let ref=e.ref;if(ref.p!=null&&P(ref.p).dead){const n=nearest(ref.p,e.src);if(n<0)break;ref={p:n}}if(ref.m!=null&&!S.mons.find(m=>m.id===ref.m))break;log(`${u.name}의 「${e.label}」 발동`);await strike(u,ref,e.dmg,CD[e.k]||{t:'atk',n:e.label},{label:e.label});break}
+  case'hit':{const u=P(e.src);if(u.dead&&!e.anyway)break;let ref=e.ref;if(ref.p!=null&&P(ref.p).dead){const n=nearest(ref.p,e.src);if(n<0)break;ref={p:n}}if(ref.m!=null&&!S.mons.find(m=>m.id===ref.m))break;log(`${u.name}의 「${e.label}」 발동`);fx('note',{p:e.src,l:`⏳ 「${e.label}」 발동!`});await strike(u,ref,e.dmg,CD[e.k]||{t:'atk',n:e.label},{label:e.label});break}
   case'unzero':p.zero=null;break;
-  case'dsDeath':if(!p.dead){p.hp=0;log(`${p.name}: 멸망의 검의 대가`)}break;
-  case'aura':foes(p).forEach(q=>{q.hp-=30});log(`치유의 오라 반전: ${p.name} 빼고 모두 체력 -30`);break;
+  case'dsDeath':if(!p.dead){hurt(p,Math.max(0,p.hp),'멸망의 검의 대가','boom');p.hp=Math.min(p.hp,0);log(`${p.name}: 멸망의 검의 대가`)}break;
+  case'aura':foes(p).forEach(q=>hurt(q,30,'치유의 오라 반전','ult',p));log(`치유의 오라 반전: ${p.name} 빼고 모두 체력 -30`);break;
   case'ass':if(!P(e.t).dead){P(e.t).perm.d-=15;log(`음영극살: ${P(e.t).name} 방어 영구 -15`)}p.assUntil=0;break;
-  case'nuke':if(!P(e.t).dead){P(e.t).hp=0;log(`☢ 뉴클리어: ${P(e.t).name}`)}break;
+  case'nuke':if(!P(e.t).dead){const q=P(e.t);hurt(q,Math.max(0,q.hp),'☢ 뉴클리어','boom',p);q.hp=Math.min(q.hp,0);log(`☢ 뉴클리어: ${q.name}`)}break;
   case'mashinEnd':if(!p.dead){setJob(p,'마왕',{noUlt:1,keepUlt:1});p.frozen+=1;debuff(p,'d',Math.floor(avail(p,'d')/2));log(`${p.name}: 마신 해제, 1턴 빙결, 방어 절반`)}break;
   case'heroEnd':K3.forEach(k=>debuff(p,k,e.n));p.hp-=e.n;p.gvB-=5;log(`${p.name}: 찬란한 광휘 종료`);break;
   case'vikEnd':debuff(p,'a',e.a);debuff(p,'d',e.d);p.hp-=e.h;log(`${p.name}: 바이킹의 혼 종료`);break;
@@ -487,7 +665,7 @@ async function runPend(s){const due=S.pend.filter(e=>e.seat===s&&S.round>=e.at);
   case'bomb':{const b=S.bombs.find(x=>x.id===e.id);if(b){S.bombs.splice(S.bombs.indexOf(b),1);const h=P(b.h);if(!h.dead){dmgTo(h,10,{fixed:1,kind:'true',why:'생화학 폭탄'})}}break}}
   if(checkEnd())return}}
 async function startSeat(s){S.batch++;S.actor=null;await runPend(s);if(S.over)return;
- for(const m of S.mons.slice()){if(m.seat!==s)continue;const age=S.round-m.born;if(age>0&&age%m.every===0){log(`몬스터 「${m.n}」 행동`);monAct(m,false);if(checkEnd())return}}
+ for(const m of S.mons.slice()){if(m.seat!==s)continue;const age=S.round-m.born;if(age>0&&age%m.every===0){log(`몬스터 「${m.n}」 행동`);fx('note',{p:-1,l:`👹 ${m.n}의 공격!`});monAct(m,false);if(checkEnd())return}}
  const p=P(s);if(p.dead)return'skip';
  regen(p);p.attacked=false;p.multi=0;
  if(p.regenLeft>0){p.hp+=5;p.heals++;p.regenLeft--;log(`${p.name}: 재생물약 체력 +5`)}
@@ -496,19 +674,20 @@ async function startSeat(s){S.batch++;S.actor=null;await runPend(s);if(S.over)re
  if(p.job==='매드 사이언티스트'&&S.round>p.jobR&&(S.round-p.jobR)%3===0)await chem(p);
  if(p.job==='솔져'&&alive().length===2&&(p.soldier||0)<5){p.soldier=(p.soldier||0)+1;K3.forEach(k=>p.xa[k]+=5);p.hp+=5;log(`${p.name}: 난전의 대가 1대1 능력치 +5`)}
  if(p.job==='엘프'&&!p.elfReady&&S.round-p.elfAt>=2)p.elfReady=true;
+ if(S.weather){await wTick(p);if(checkEnd())return;if(p.dead)return'skip'}
  if(p.frozen>0){p.frozen--;S.acts=0;log(`${p.name}: 빙결로 차례를 넘김`);return'frozen'}
  S.acts=baseActs(p);return'play'}
 function endSeat(p){if(p.dead)return;
  if(p.job==='검도 부원'&&S.acts>0){p.xa.a+=S.acts*5;log(`${p.name}: 소도세, 남은 행동 ${S.acts} → 공격 +${S.acts*5}`)}
- if(p.job==='웨어울프'&&p.hunger<5){p.hp-=5;log(`${p.name}: 굶주림 체력 -5`)}
+ if(p.job==='웨어울프'&&p.hunger<5){hurt(p,5,'굶주림','true');log(`${p.name}: 굶주림 체력 -5`)}
  if(p.job==='소드 마스터'&&p.sw<4){p.sw++;p.xa.a+=5}
  if(p.job==='세라핌')p.holy+=5;
  if(p.job==='대천사'&&!p.attacked)p.holy+=3;
  if(p.job==='알데바란')foes(p).forEach(q=>{const c=shuffle(q.hand.filter(x=>!x.x))[0];if(c){rmHand(q,c);toGrave(c)}});
  if(p.job==='절도범'){const os=foes(p).filter(q=>q.hand.some(x=>!x.x));if(os.length){const q=os[R(os.length)];const c=shuffle(q.hand.filter(x=>!x.x))[0];rmHand(q,c);p.hand.push(c);log(`${p.name}: ${q.name}의 카드 1장을 가져옴`)}}}
 async function nextTurn(){const n=S.players.length;
- for(let guard=0;guard<n*3;guard++){S.cur=(S.cur+1)%n;if(S.cur===S.start){S.round++}
-  const r=await startSeat(S.cur);if(S.over)return;if(r==='play'||r==='frozen'){S.phase=r;S.reveal=false;return}}}
+ for(let guard=0;guard<n*3;guard++){S.cur=(S.cur+1)%n;if(S.cur===S.start){S.round++;if(S.weather&&S.round>=S.weather.next)setWeather()}
+  const r=await startSeat(S.cur);if(S.over)return;if(r==='play'||r==='frozen'){S.phase=r;S.reveal=false;fx('turn',{p:S.cur,fr:r==='frozen'?1:0});return}}}
 
 /* ---------- 카드 쓰기 ---------- */
 function short(c){const d=D(c);if(c.k==='ult'){const r=c.ready-S.round;return(ULT[c.job]||['',''])[1].slice(0,46)+(r>0?` · ${r}턴 뒤 사용 가능`:'')}
@@ -520,6 +699,7 @@ function longTxt(c){const d=D(c);if(c.k==='ult')return`<b>${esc(c.job)} 전용�
  if(d.t==='job'){const j=JOB[d.job];return`${esc(short(c))}<br><br><b>패시브</b> ${esc(PASS[d.job]||'없음')}<br><b>전용기</b> ${esc(ULT[d.job]?ULT[d.job].join(': '):'없음')}`}
  return esc(short(c))}
 function why(p,c){const d=D(c);if(S.phase!=='play')return'지금은 쓸 수 없어요';
+ if(d.trade||d.t==='gem'||d.t==='ore')return`${d.need||'인물'}에게 가져가는 카드예요 (위쪽 인물 버튼)`;
  if(d.react&&d.react!=='trap'&&d.react!=='tele')return d.react==='auto'?'조건이 되면 자동으로 쓰여요':'상대 차례에 조건이 되면 쓸 수 있어요';
  if(d.react==='trap')return'함정이 나올 때 쓸 수 있어요';
  if(d.t==='job')return canJob(p,d.job)?'':`${JOB[d.job].r} 계열만 쓸 수 있어요`;
@@ -544,7 +724,7 @@ async function useCard(u){const p=cur();const c=p.hand.find(x=>x.u===u);if(!c)re
  S.actor=ix(p);S.batch++;
  const multiMag=isT(d,'mag')&&p.multi>0&&maxCost(d)<=60;const free=d.free||d.t==='job'||multiMag;
  let ok=false;
- if(d.t==='job'){rmHand(p,c);toGrave(c);setJob(p,d.job);ok=true}
+ if(d.t==='job'){rmHand(p,c);toGrave(c);useFx(p,c.k,null,'','');setJob(p,d.job);ok=true}
  else if(c.k==='ult')ok=await ult(p,c);
  else if(d.t==='atk'||d.t==='mag'||(d.t==='skill'&&(d.dmg||d.fx)))ok=await attackCard(p,c,d,multiMag);
  else if(d.t==='item'||d.t==='wpn')ok=await itemCard(p,c,d);
@@ -566,7 +746,7 @@ async function attackCard(p,c,d,multiMag){let dmg=d.dmg,cost=d.cost||{},label=d.
  if(!(await payDiscards(p,c,d)))return false;
  rmHand(p,c);toGrave(c);
  for(const k of K3){if(multiMag&&k==='m')continue;const n=d.fx==='bigbang'?(cost[k]||0):costMod(p,{cost,t:d.t,dual:d.dual},k);if(n)payStat(p,k,n)}if(cost.h)p.hp-=cost.h;
- log(`${p.name}: 「${label}」 사용`);
+ log(`${p.name}: 「${label}」 사용`);useFx(p,c.k,null,d.all?'모두 (나 포함)':aoe?'모든 적':ref?(ref.p!=null?P(ref.p).name:'몬스터 '+((S.mons.find(m=>m.id===ref.m)||{}).n||'')):'',label!==d.n?label:'');
  if(d.selfFreeze){p.frozen+=d.selfFreeze}
  const dmgCard=dmg>0;
  if(dmgCard)onAttack(p,ref&&ref.p!=null?ref.p:null);
@@ -576,7 +756,7 @@ async function attackCard(p,c,d,multiMag){let dmg=d.dmg,cost=d.cost||{},label=d.
  switch(d.fx){
   case'weak':foes(p).forEach(q=>debuff(q,'d',20));log('나를 뺀 모두 방어 -20');return true;
   case'grave2':{const g=shuffle(S.grave.slice()).slice(0,2);g.forEach(x=>{S.grave.splice(S.grave.indexOf(x),1);p.hand.push(x)});log(`묘지에서 ${g.length}장 가져옴`);return true}
-  case'halve':{const t=P(ref.p);if((await reactTo(p,t,{},label))==='tele')return true;t.hp=Math.ceil(t.hp/2);log(`${t.name} 체력 절반 → ${t.hp}`);return true}
+  case'halve':{const t=P(ref.p);if((await reactTo(p,t,{},label))==='tele')return true;hurt(t,t.hp-Math.ceil(t.hp/2),label,'skill',p);log(`${t.name} 체력 절반 → ${t.hp}`);return true}
   case'steal':{const t=P(ref.p);if((await reactTo(p,t,{},label))==='tele')return true;const g=await pickRand(p,t.hand.filter(x=>!x.x),2,`${t.name}의 카드 고르기`);g.forEach(x=>{rmHand(t,x);p.hand.push(x)});log(`${t.name}의 카드 ${g.length}장을 가져옴`);return true}
   case'freeze2':{const t=P(ref.p);if((await reactTo(p,t,{},label))==='tele')return true;t.frozen+=2;log(`${t.name} 2턴 빙결`);return true}
   case'oreo':{if(ref.m!=null){hitMon(S.mons.find(m=>m.id===ref.m),20,p)}else{const t=P(ref.p);if((await reactTo(p,t,{},label))!=='tele')dmgTo(t,20,{src:p,fixed:1,kind:'skill',why:label})}dmgTo(p,10,{fixed:1,kind:'true',why:'오레오 폭탄 반동'});return true}
@@ -588,7 +768,7 @@ async function itemCard(p,c,d){
  if(d.fx==='blood'){const t=await pickPlayer(p,'혈석: 대상');if(t==null)return false;if((await reactTo(p,P(t),{},'혈석'))!=='tele'){debuff(P(t),'a',10);log(`${P(t).name} 공격 -10`)}}
  if(d.fx==='flag'){const r=await form('태극기: 능력치 15 나누기',['a','d','h','m'].map(k=>({k,l:KN[k],max:15})),{exact:15});if(!r)return false;Object.assign(s,r)}
  if(d.fx==='star'){const r=await choose('최초의 별: +5 받을 능력치',['a','d','h','m'].map(k=>({l:KN[k],v:k})));if(!r)return false;s[r]=(s[r]||0)+5}
- rmHand(p,c);log(`${p.name}: 「${d.n}」 사용`);
+ rmHand(p,c);log(`${p.name}: 「${d.n}」 사용`);useFx(p,c.k,null,'','');
  if(s.h){if(p.job==='마왕'&&s.h<0){}else if(p.job==='웨어울프'&&s.h>0){log(`${p.name}: 웨어울프라 체력이 차지 않음`)}else buff(p,'h',s.h)}
  const pos={},neg=[];K3.forEach(k=>{if(s[k]>0)pos[k]=s[k];else if(s[k]<0)neg.push([k,-s[k]])});
  if(p.job!=='마왕')neg.forEach(([k,n])=>debuff(p,k,n));
@@ -601,12 +781,13 @@ async function itemCard(p,c,d){
   case'shield':p.absorb+=35;break;
   case'regen':p.regenLeft=5;break;
   case'gen':p.gen=1;break;
+  case'resist':retune(()=>{p.res=p.res||{};p.res[d.ws]=1});log(`${p.name}: ${d.ws} 날씨 저항`);break;
   case'draw2':await draw(p,2);break;case'draw3':await draw(p,3);break;case'draw5':await draw(p,5);break}
  return true}
 async function special(p,c,d){let t;
  const need=['unjob','wipe','boom','draw_sword','nuke'].includes(d.fx);
  if(need){t=await pickPlayer(p,d.n+': 대상');if(t==null)return false;t=P(t)}
- rmHand(p,c);toGrave(c);log(`${p.name}: 「${d.n}」 사용`);
+ rmHand(p,c);toGrave(c);log(`${p.name}: 「${d.n}」 사용`);useFx(p,c.k,null,t?t.name:'','');
  if(t&&d.fx!=='nuke'){if((await reactTo(p,t,{},d.n))==='tele')return true}
  switch(d.fx){
   case'turn2':S.acts+=2;break;
@@ -616,13 +797,13 @@ async function special(p,c,d){let t;
   case'immune':K3.forEach(k=>{if(p.xa[k]<0)p.xa[k]=0});p.frozen=0;p.zero=null;log(`${p.name}: 디버프와 빙결 해제`);break;
   case'wipe':t.hand.filter(x=>!x.x).forEach(toGrave);t.hand=t.hand.filter(x=>x.x);log(`${t.name}의 손패 소멸`);break;
   case'super':{const j=await choose('원하는 전직',CARDJOBS.filter(j=>j!==p.job).map(j=>({l:j,s:short({k:'전직:'+j}),v:j})),{noCancel:1});setJob(p,j);break}
-  case'boom':S.actor=ix(p);[t,p].forEach(q=>{if(NOBOOM.includes(q.job))log(`${q.name}: ${q.job}는 자폭에 죽지 않음`);else q.hp=Math.min(q.hp,0)});t.lastBy=ix(p);log(`${p.name}의 자폭`);break;
+  case'boom':S.actor=ix(p);[t,p].forEach(q=>{if(NOBOOM.includes(q.job))log(`${q.name}: ${q.job}는 자폭에 죽지 않음`);else{hurt(q,Math.max(0,q.hp),'자폭','boom',q===t?p:null);q.hp=Math.min(q.hp,0)}});t.lastBy=ix(p);log(`${p.name}의 자폭`);break;
   case'draw_sword':{const r=await choose('발검: 무엇을 없앨까요?',[{l:'카드 절반',v:'half'},{l:'스킬 카드 전부',v:'skill'},{l:'특수 카드 3장',v:'sp'}],{noCancel:1});const own=t.hand.filter(x=>!x.x);
    let g=r==='half'?shuffle(own.slice()).slice(0,Math.floor(own.length/2)):r==='skill'?own.filter(x=>D(x).t==='skill'):shuffle(own.filter(x=>D(x).t==='sp')).slice(0,3);g.forEach(x=>{rmHand(t,x);toGrave(x)});log(`${t.name}의 카드 ${g.length}장 제거`);break}
   case'grudge':{const ds=S.players.filter(q=>q.dead&&q.lastHand&&q.lastHand.length);const q=ds.length>1?P(await choose('누구의 카드를 가져올까요?',ds.map(x=>({l:x.name,v:ix(x)})),{noCancel:1})):ds[0];
    const got=S.grave.filter(x=>q.lastHand.includes(x.u));got.forEach(x=>{S.grave.splice(S.grave.indexOf(x),1);p.hand.push(x)});q.lastHand=[];log(`${q.name}의 카드 ${got.length}장을 가져옴`);break}
   case'nuke':addPend({seat:ix(p),at:S.round+8,ty:'nuke',t:ix(t),p:ix(p)});log(`${t.name}에게 8턴 뒤 뉴클리어`);break;
-  case'fieldc':{const old=S.field;const nf=shuffle(FIELDS.filter(f=>f!==old))[0];changeField(nf);break}}
+  case'fieldc':{const old=S.field;const nf=shuffle(FIELDS.filter(f=>f!==old))[0];changeField(nf);fx('roulette',{f:nf,from:old,re:1});break}}
  return true}
 function changeField(nf){const old=S.field;S.players.forEach(p=>{if(p.dead)return;const om={};K3.forEach(k=>om[k]=maxS(p,k));const oh=fd(p,'h',old);S.field=nf;K3.forEach(k=>p.cur[k]+=maxS(p,k)-om[k]);p.hp+=fd(p,'h')-oh;S.field=old});S.field=nf;log(`필드가 ${nf}(으)로 바뀜`)}
 
@@ -653,7 +834,7 @@ async function ult(p,c){const j=c.job;let t,ref;
  if(j==='절도범'){t=await pickPlayer(p,'밑장 빼기: 대상',q=>q.hand.some(x=>!x.x));if(t==null)return false}
  let tf=null;if(j==='타락천사'){tf=await form('공포의 화신: 타락 나누기',K3.map(k=>({k,l:KN[k],max:p.taint})),{total:p.taint,text:`타락 ${p.taint}을 추가 능력치로 나눠요.`});if(!tf)return false}
  if(j==='대천사'){}else{rmHand(p,c)}
- log(`${p.name}: 전용기 「${ULT[j][0]}」`);
+ log(`${p.name}: 전용기 「${ULT[j][0]}」`);useFx(p,'ult',j,ref&&ref.p!=null&&P(ref.p)?P(ref.p).name:(t!=null&&P(t)?P(t).name:''),'');
  const hand=t=>p.hand.filter(x=>D(x).t===t).length;
  switch(j){
   case'태권도 부원':await strike(p,ref,hasN(p,'돌려차기')?150:hand('atk')*15,{t:'ult',n:'1080'},{label:'1080'});break;
@@ -664,7 +845,7 @@ async function ult(p,c){const j=c.job;let t,ref;
   case'보디빌더':p.steel=true;addPend({seat:ix(p),at:S.round+2,ty:'steelEnd',p:ix(p)});break;
   case'암살자':{const n=alive().length;const r=await pickTarget(p,{title:'섀도우 나이트: 대상'})||{p:ix(foes(p)[0]||p)};for(let i=0;i<n;i++){const x=rawDraw();if(!x)break;if(D(x).t==='atk'&&D(x).dmg){log(`섀도우 나이트: 「${D(x).n}」 x2`);toGrave(x);await strike(p,r,D(x).dmg*2,D(x),{label:'섀도우 나이트'})}else await receive(p,x);if(S.over)break}break}
   case'드래곤 슬레이어':setJob(p,'드래곤 슬레이어',{ov:{a:65,d:65,h:65,m:65,f:JOB['드래곤 슬레이어'].f},noUlt:1});regen(p);p.hp=65;p.gvB+=5;addPend({seat:ix(p),at:S.round+2,ty:'dsDeath',p:ix(p)});break;
-  case'레인저':{const q=P(t);q.hp-=20;debuff(q,'d',20);q.frozen+=1;q.mark=false;log(`${q.name}: 체력 -20, 방어 -20, 1턴 빙결`);break}
+  case'레인저':{const q=P(t);hurt(q,20,'피의 표식','ult',p);debuff(q,'d',20);q.frozen+=1;q.mark=false;log(`${q.name}: 체력 -20, 방어 -20, 1턴 빙결`);break}
   case'엘프':{const pick=[];for(let i=0;i<3;i++){const r=await choose(`자연의 분노 대상 ${i+1}`,foes(p).filter(q=>!pick.includes(ix(q))).map(q=>({l:q.name,v:ix(q)})).concat(i?[{l:'그만 고르기',v:-1}]:[]),{noCancel:1});if(r==null||r<0)break;pick.push(r)}
    const dmg=hasN(p,'블루 에로우')?120:55;for(const i of pick){await strike(p,{p:i},dmg,{t:'ult',n:'자연의 분노'},{label:'자연의 분노'});P(i).actCap=2}
    addPend({seat:ix(p),at:S.round+2,ty:'capEnd',ts:pick});p.frozen+=1;p.hp-=10;debuff(p,'d',Math.floor(avail(p,'d')/2));break}
@@ -687,15 +868,15 @@ async function ult(p,c){const j=c.job;let t,ref;
 function passives(p){const b=[];if(S.phase!=='play')return b;
  if(p.job==='메딕')b.push({l:'자가재생 (카드 2장 → 체력 5)',dis:p.medUsed===S.round||S.acts<=0||p.hand.filter(x=>!x.x).length<2,f:async()=>{const u=await pickCards('버릴 카드 2장',p.hand.filter(x=>!x.x),2);if(!u)return;p.hand.filter(x=>u.includes(x.u)).forEach(x=>{rmHand(p,x);toGrave(x)});p.hp+=5;p.heals++;p.medUsed=S.round;S.acts--;log(`${p.name}: 자가재생 체력 +5`)}});
  if(p.job==='광전사')b.push({l:'바이킹의 혼',dis:(p.vik||0)>=1,f:async()=>{const e=p.vikB||0;p.vik=(p.vik||0)+1;p.xa.a+=15+e;p.xa.d+=10+e;p.hp+=10+e;addPend({seat:ix(p),at:S.round+1,ty:'vikEnd',p:ix(p),a:15+e,d:10+e,h:10+e});log(`${p.name}: 바이킹의 혼`)}});
- if(p.job==='웨어울프')b.push({l:`살육 (허기 ${p.hunger}/5)`,dis:p.hunger<5||!foes(p).length,f:async()=>{const os=foes(p);const t=os[R(os.length)];t.hp-=10;p.hunger=0;log(`${p.name}: 살육의 시간, ${t.name} 체력 -10`)}});
+ if(p.job==='웨어울프')b.push({l:`살육 (허기 ${p.hunger}/5)`,dis:p.hunger<5||!foes(p).length,f:async()=>{const os=foes(p);const t=os[R(os.length)];hurt(t,10,'살육의 시간','atk',p);p.hunger=0;log(`${p.name}: 살육의 시간, ${t.name} 체력 -10`)}});
  if(p.job==='구미호'){const lv=p.charmLv||0;b.push({l:`둔갑술 (매혹 ${p.charm})`,dis:!((p.charm>=5&&lv<1)||(p.charm>=10&&lv<2)),f:async()=>{const k=await choose('기본 능력치 +5',['a','d','h','m'].map(k=>({l:KN[k],v:k})));if(!k)return;p.perm[k]+=5;if(k==='h')p.hp+=5;else p.cur[k]+=5;p.charmLv=lv+1;if(p.charmLv>=2){p.charm=0;p.charmLv=0;log(`${p.name}: 매혹 10, 초기화`)}log(`${p.name}: ${KN[k]} 영구 +5`)}})}
- if(p.job==='타락천사')b.push({l:`타락의 권능 (타락 ${p.taint})`,dis:p.taint<10,f:async()=>{p.taint-=10;foes(p).forEach(q=>{K3.forEach(k=>debuff(q,k,5));q.hp-=5});log(`${p.name}: 다른 플레이어 모든 능력치 -5`)}});
+ if(p.job==='타락천사')b.push({l:`타락의 권능 (타락 ${p.taint})`,dis:p.taint<10,f:async()=>{p.taint-=10;foes(p).forEach(q=>{K3.forEach(k=>debuff(q,k,5));hurt(q,5,'타락의 권능','mag',p)});log(`${p.name}: 다른 플레이어 모든 능력치 -5`)}});
  if(p.job==='암살자')b.push({l:'음영극살',dis:!!p.ass,f:async()=>{const t=await pickPlayer(p,'음영극살 대상');if(t==null)return;p.ass=true;p.assUntil=S.round+2;addPend({seat:ix(p),at:S.round+2,ty:'ass',p:ix(p),t});log(`${p.name}: 음영극살 지정`)}});
  if(p.job==='검투사')b.push({l:`결투 (${2-(p.duel||0)}번 남음)`,dis:(p.duel||0)>=2,f:async()=>{const t=await pickPlayer(p,'결투 상대');if(t==null)return;p.duel=(p.duel||0)+1;const q=P(t);const qa=q.hand.filter(x=>D(x).t==='atk'),pa=p.hand.filter(x=>D(x).t==='atk');
-  const loserQ=qa.length<=pa.length;const used=loserQ?qa.length:pa.length+1;qa.slice(0,loserQ?qa.length:pa.length+1).forEach(x=>{rmHand(q,x);toGrave(x)});pa.slice(0,loserQ?qa.length:pa.length).forEach(x=>{rmHand(p,x);toGrave(x)});void used;const L=loserQ?q:p;L.hp-=5;log(`결투: ${L.name}이(가) 공격 카드를 못 내서 체력 -5`)}});
+  const loserQ=qa.length<=pa.length;const used=loserQ?qa.length:pa.length+1;qa.slice(0,loserQ?qa.length:pa.length+1).forEach(x=>{rmHand(q,x);toGrave(x)});pa.slice(0,loserQ?qa.length:pa.length).forEach(x=>{rmHand(p,x);toGrave(x)});void used;const L=loserQ?q:p;hurt(L,5,'결투','atk',loserQ?p:q);log(`결투: ${L.name}이(가) 공격 카드를 못 내서 체력 -5`)}});
  if(p.job==='소환술사'||p.job==='마검사'){b.push({l:`기력 모으기 (남은 행동 ${S.acts}, 기력 ${p.ki||0})`,dis:S.acts<=0,f:async()=>{const per=p.job==='소환술사'?2:1;let got=0;for(let i=0;i<S.acts;i++)if(Math.random()<.5)got+=per;log(`${p.name}: 남은 행동 ${S.acts}번을 기력으로 (성공 ${got/per}번, 기력 +${got})`);p.ki=(p.ki||0)+got;S.acts=0}});
   b.push({l:`소환 (기력 ${p.ki||0}, 행동 1)`,dis:S.acts<=0||!SUMK.some(n=>sumFree(n)&&SUM[n].c<=(p.ki||0)),f:async()=>{const n=await choose('어떤 소환수를 부를까요?',SUMK.filter(sumFree).map(n=>({l:`${n} (기력 ${SUM[n].c})`,s:sumTxt(n),v:n,dis:SUM[n].c>(p.ki||0)})));if(!n)return;S.acts--;summon(p,n)}});
-  b.push({l:`봉인된 검의 수호자 (조각 ${(p.parts||[]).length}/6, 마력 5)`,dis:(p.parts||[]).length<6||avail(p,'m')<5,f:async()=>{spend(p,'m',5);log(`${p.name}: 봉인된 검의 수호자 소환!`);S.over={win:ix(p)};log(`🏆 ${p.name} 승리!`)}})}
+  b.push({l:`봉인된 검의 수호자 (조각 ${(p.parts||[]).length}/6, 마력 5)`,dis:(p.parts||[]).length<6||avail(p,'m')<5,f:async()=>{spend(p,'m',5);log(`${p.name}: 봉인된 검의 수호자 소환!`);S.over={win:ix(p)};log(`🏆 ${p.name} 승리!`);fx('over')}})}
  (S.bombs||[]).filter(x=>x.h===ix(p)).forEach(bm=>b.push({l:'생화학 폭탄 넘기기',f:async()=>{const t=await pickPlayer(p,'폭탄을 넘길 사람');if(t==null)return;bm.h=t;log(`${p.name}: 생화학 폭탄을 ${P(t).name}에게 넘김`)}}));
  if(p.vac>0)b.push({l:'백신: 디버프 해제 (행동 1)',dis:S.acts<=0,f:async()=>{S.acts--;p.vac--;K3.forEach(k=>{if(p.xa[k]<0)p.xa[k]=0});p.zero=null;p.mark=false;log(`${p.name}: 백신으로 디버프 해제`)}});
  if(p.job==='소드 마스터'||p.job==='대마도사'){const others=p.hand;const na=others.filter(x=>D(x).t==='atk').length,nm=others.filter(x=>isT(D(x),'mag')).length,both=others.filter(x=>D(x).dual).length;
@@ -704,22 +885,80 @@ function passives(p){const b=[];if(S.phase!=='play')return b;
  if(p.job==='미지의 별'){[['atk','알데바란'],['mag','리겔'],['item','베텔게우스']].forEach(([t,j])=>b.push({l:`${j}(으)로 전직 (${TYPE[t]} ${p.cnt[t]}/2)`,dis:p.cnt[t]<2,f:async()=>{setJob(p,j)}}))}
  return b}
 
-/* ---------- 세팅 ---------- */
-async function newGame(names,uids){const n=names.length;const bases=shuffle(BASES.slice()).slice(0,n);const gh=shuffle(GAHO.slice());
- S={u:0,v:0,round:1,players:[],deck:[],grave:[],mons:[],pend:[],bombs:[],log:[],ack:{},field:FIELDS[R(FIELDS.length)],people:shuffle(PEOPLE.slice()).slice(0,3),cur:0,start:0,acts:0,phase:'play',reveal:false,over:null,batch:0,dc:0,actor:null};
- names.forEach((nm,i)=>{const p=mkPlayer(nm,bases[i],i);p.uid=uids?uids[i]:null;const g=gh[i%gh.length];p.gaho=g[0];p.gk=g[2];regen(p);p.hp=JOB[p.base].h+fd(p,'h')+gB(p,'h');if(g[1]===p.base){if(g[2]==='h')p.hp+=5;else p.xa[g[2]]+=5}p.heals=0;S.players.push(p)});
- Object.values(CD).forEach(d=>{if(d.x||d.k==='ult')return;for(let i=0;i<d.cnt;i++)S.deck.push({u:nu(),k:d.k})});shuffle(S.deck);
- S.players.forEach(p=>{for(let i=0;i<3;i++){let c;do{c=S.deck.pop();if(D(c).t==='trap'||D(c).t==='mon'){S.deck.unshift(c);c=null}}while(!c);p.hand.push(c)}});
- S.start=S.cur=R(n);log(`게임 시작! 필드: ${S.field}, 인물: ${S.people.join(', ')}. ${P(S.cur).name}부터 시작해요.`);
- S.players.forEach(p=>log(`${p.name}: ${p.base} · ${p.gaho}`));
- const r=await startSeat(S.cur);S.phase=r==='frozen'?'frozen':'play'}
+/* ---------- 인물 (즉발, 행동 소모 없음, 사라지지 않음) ---------- */
+const RESC=2;
+function personOpts(p,nm){const own=p.hand.filter(c=>!c.x),o=[];if(!S||!S.people.includes(nm))return o;
+ if(nm==='감정사')own.filter(c=>D(c).t==='gem').forEach(c=>o.push({l:`${cname(c)} 감정 받기`,s:`카드 ${D(c).val}장`,v:{f:'draw',c,n:D(c).val}}));
+ if(nm==='대장장이'){own.filter(c=>D(c).t==='ore'&&!D(c).moon).forEach(c=>o.push({l:`${cname(c)} 제련`,s:`원하는 능력치 +${D(c).val}`,v:{f:'stat',c,n:D(c).val}}));own.filter(c=>D(c).moon).forEach(c=>o.push({l:'문스톤으로 특수 장비 만들기',s:'문 소드 · 문 로브 · 문 플레이트 중 하나',v:{f:'moon',c}}))}
+ if(nm==='상인'){own.filter(c=>D(c).sell).forEach(c=>o.push({l:`${cname(c)} 팔기`,s:`카드 ${D(c).sell}장`,v:{f:'draw',c,n:D(c).sell}}));
+  if(S.people.includes('기상 캐스터'))Object.entries(SEASON).forEach(([s,x])=>o.push({l:`${x.r} 사기`,s:`${s} 날씨를 막는 템 · 손패 ${RESC}장을 내고 삼`,v:{f:'buy',k:x.r},dis:own.length<RESC}))}
+ if(nm==='망나니')own.filter(c=>D(c).t==='job'&&JOB[D(c).job].r!=='모두'&&JOB[D(c).job].r!==p.base).forEach(c=>o.push({l:`전직 「${cname(c)}」 처형`,s:'카드 2장 · 이 전직 카드는 게임에서 사라짐',v:{f:'exec',c}}));
+ if(nm==='전당포 사장'){if(own.length)o.push({l:'카드 1장 맡기기',s:`공짜 · 지금 맡긴 카드 ${(p.pawn||[]).length}장`,v:{f:'dep'}});(p.pawn||[]).forEach(c=>o.push({l:`「${cname(c)}」 찾기`,s:'손패 2장을 바침',v:{f:'wd',c},dis:own.length<2}))}
+ const eth=own.find(c=>D(c).eth);
+ if(eth){const r={'상인':'카드 2장','감정사':'카드 2장','망나니':'카드 2장','대장장이':'원하는 능력치 +10','전당포 사장':'카드 3장','기상 캐스터':'지금 날씨 무효화'}[nm];o.push({l:'에테르 교환',s:r,v:{f:'eth',c:eth},dis:nm==='기상 캐스터'&&(!S.weather||!!S.weather.off)})}
+ return o}
+async function personAct(p,nm){const I=PINFO[nm]||{i:'',d:''};const opts=personOpts(p,nm);
+ if(!opts.some(x=>!x.dis)){await info(`${I.i} ${nm}`,`${I.d} · 지금 교환할 수 있는 카드가 없어요.`);return false}
+ const v=await choose(`${I.i} ${nm}`,opts,{text:I.d+' (행동을 쓰지 않아요)'});if(!v)return false;
+ const own=()=>p.hand.filter(c=>!c.x);
+ const say=t=>{log(`${p.name} · ${nm}: ${t}`);fx('act',{p:ix(p),l:`${I.i} ${nm}: ${t}`})};
+ const stat=(t,n)=>choose(t,['a','d','m','h'].map(k=>({l:`${KN[k]} +${n}`,v:k})),{noCancel:1});
+ switch(v.f){
+  case'draw':rmHand(p,v.c);toGrave(v.c);say(`${cname(v.c)} → 카드 ${v.n}장`);await draw(p,v.n);break;
+  case'stat':{const k=(await stat(`${cname(v.c)}: 올릴 능력치`,v.n))||'a';rmHand(p,v.c);if(k==='h'){buff(p,'h',v.n);toGrave(v.c)}else p.eq.push({c:v.c,s:{[k]:v.n}});say(`${cname(v.c)} → ${KN[k]} +${v.n}`);break}
+  case'moon':{const k=(await choose('문스톤: 만들 장비',[{l:'문 소드',s:'공격 영구 +10, 공·방·마 +10',v:'a'},{l:'문 로브',s:'마력 영구 +10, 공·방·마 +10',v:'m'},{l:'문 플레이트',s:'방어 영구 +10, 공·방·마 +10',v:'d'}],{noCancel:1}))||'a';
+   rmHand(p,v.c);p.perm[k]+=10;p.cur[k]+=10;p.eq.push({c:v.c,s:{a:10,d:10,m:10}});say(`${{a:'문 소드',m:'문 로브',d:'문 플레이트'}[k]} 완성!`);break}
+  case'buy':{const u=await pickCards(`${v.k} 값으로 낼 카드 ${RESC}장`,own(),RESC);if(!u)return false;p.hand.filter(x=>u.includes(x.u)).forEach(x=>{rmHand(p,x);toGrave(x)});p.hand.push({u:nu(),k:v.k,b:1});say(`${v.k} 구매`);break}
+  case'exec':rmHand(p,v.c);say(`전직 「${cname(v.c)}」 처형 → 카드 2장`);await draw(p,2);break;
+  case'dep':{const u=await pickCards('맡길 카드 1장',own(),1);if(!u||!u.length)return false;const c=p.hand.find(x=>x.u===u[0]);if(!c)return false;rmHand(p,c);(p.pawn=p.pawn||[]).push(c);say(`카드 1장 맡김 (보관 ${p.pawn.length}장)`);break}
+  case'wd':{if(!(p.pawn||[]).includes(v.c))return false;const u=await pickCards(`「${cname(v.c)}」 찾는 값으로 바칠 카드 2장`,own(),2);if(!u)return false;p.hand.filter(x=>u.includes(x.u)).forEach(x=>{rmHand(p,x);toGrave(x)});p.pawn.splice(p.pawn.indexOf(v.c),1);p.hand.push(v.c);say(`「${cname(v.c)}」 찾음`);break}
+  case'eth':rmHand(p,v.c);toGrave(v.c);
+   if(nm==='대장장이'){const k=(await stat('에테르: 올릴 능력치',10))||'a';buff(p,k,10);say(`에테르 → ${KN[k]} +10`)}
+   else if(nm==='기상 캐스터'){if(S.weather)retune(()=>{S.weather.off=1});say('에테르 → 이번 날씨 무효화')}
+   else{const n=nm==='전당포 사장'?3:2;say(`에테르 → 카드 ${n}장`);await draw(p,n)}break}
+ return true}
+
+/* ---------- 날씨 (기상 캐스터) ---------- */
+function wPen(p,k){const w=S&&S.weather;if(!w||w.off||!p)return 0;const x=SEASON[w.s];if(!x||x.k!==k||(p.res&&p.res[w.s]))return 0;return 5+5*(w.pw|0)}
+function retune(fn){const om=S.players.map(p=>p.dead||!p.job?null:Object.fromEntries(K3.map(k=>[k,maxS(p,k)])));fn();S.players.forEach((p,i)=>{if(om[i])K3.forEach(k=>p.cur[k]+=maxS(p,k)-om[i][k])})}
+function setWeather(){if(!S.people.includes('기상 캐스터'))return;const s=Object.keys(SEASON)[R(4)],r=Math.random(),pw=r<.6?0:r<.9?1:2;
+ retune(()=>{S.weather={s,pw,at:S.round,next:S.round+5,off:0}});const x=SEASON[s];log(`🌦️ 날씨: ${s}${x.n?' ['+x.n+']':''} (${WPW[pw]}) · 모두 ${KN[x.k]} -${5+5*pw}, ${x.t}`);fx('weather',{s,pw})}
+async function wTick(p){const w=S.weather;if(!w||w.off||(p.res&&p.res[w.s]))return;const d=S.round-w.at;if(d<=0||d%2)return;
+ if(w.s==='봄'){if(Math.random()<1/3){const g=shuffle(p.hand.filter(x=>!x.x)).slice(0,2);g.forEach(x=>{rmHand(p,x);toGrave(x)});if(g.length){log(`${p.name}: 꽃가루로 카드 ${g.length}장이 사라짐`);fx('note',{p:ix(p),l:`🌸 꽃가루! 카드 ${g.length}장이 날아갔어요`})}}}
+ else if(w.s==='여름'){if(Math.random()<1/3){log(`${p.name}: 더위로 체력 -5`);fx('note',{p:ix(p),l:'☀️ 더위! 체력 -5'});hurt(p,5,'더위','weather')}}
+ else if(w.s==='가을'){const ks=shuffle(K3.slice()).slice(0,2);[p.cur[ks[0]],p.cur[ks[1]]]=[p.cur[ks[1]],p.cur[ks[0]]];log(`${p.name}: 가을바람에 ${KN[ks[0]]}·${KN[ks[1]]}가 다음 차례까지 뒤바뀜`);fx('note',{p:ix(p),l:`🍂 ${KN[ks[0]]} ↔ ${KN[ks[1]]} 뒤바뀜`})}
+ else if(w.s==='겨울'){if(Math.random()<1/3){p.frozen+=1;log(`${p.name}: 한파로 1턴 빙결`);fx('note',{p:ix(p),l:'❄️ 한파! 1턴 빙결'})}}}
+
+/* ---------- 세팅: 캐릭터·가호 뽑기 → 필드 룰렛 ---------- */
+async function newGame(names,uids){
+ S={u:0,v:0,round:1,players:[],deck:[],grave:[],mons:[],pend:[],bombs:[],log:[],ack:{},field:null,people:shuffle(PEOPLE.slice()).slice(0,3),cur:0,start:0,acts:0,phase:'setup',reveal:true,over:null,batch:0,dc:0,actor:null,sid:rid(),fx:[],fxN:0,used:[],weather:null};
+ names.forEach((nm,i)=>{const p=mkPlayer(nm,null,i);p.uid=uids?uids[i]:null;p.gaho=null;S.players.push(p)});
+ Object.values(CD).forEach(d=>{if(d.x||d.k==='ult'||(d.need&&!S.people.includes(d.need)))return;for(let i=0;i<d.cnt;i++)S.deck.push({u:nu(),k:d.k})});shuffle(S.deck);
+ log(`새 게임! 인물: ${S.people.join(', ')}. 캐릭터와 가호 카드를 뽑아요.`);
+ await runSetup()}
+async function runSetup(){if(!S||S.phase!=='setup')return;VIEW='game';
+ if(!S.pool)S.pool={c:shuffle(BASES.slice()),g:shuffle(GAHO.map(g=>g[0]))};
+ const sync=async()=>{render();if(MODE==='on'&&NET.isAuth)await pushState()};
+ for(const w of['c','g'])for(const p of S.players){if(w==='c'?p.base:p.gaho)continue;const pool=S.pool[w];if(!pool.length)continue;S.cur=ix(p);await sync();
+  let i=await ask({k:'h',title:`${p.name}님, ${w==='c'?'캐릭터':'가호'} 카드를 뽑으세요`,text:`뒤집힌 카드 ${pool.length}장 중 1장을 골라요.`,n:pool.length,lab:w},ix(p));
+  if(!S||S.phase!=='setup')return;if(!Number.isInteger(i)||i<0||i>=pool.length)i=R(pool.length);
+  const v=pool.splice(i,1)[0];if(w==='c'){p.base=p.job=v}else{p.gaho=v;p.gk=(GAHO.find(x=>x[0]===v)||[])[2]||'a'}
+  log(`${p.name}: ${w==='c'?'캐릭터':'가호'} 「${v}」`);fx('pick',{p:ix(p),w,v})}
+ if(!S.field){S.field=FIELDS[R(FIELDS.length)];log(`🎡 필드 룰렛: ${S.field}`);fx('roulette',{f:S.field,from:null})}
+ S.players.forEach(p=>{regen(p);p.hp=JOB[p.base].h+fd(p,'h')+gB(p,'h');const g=GAHO.find(x=>x[0]===p.gaho);if(g&&g[1]===p.base){if(g[2]==='h')p.hp+=5;else p.xa[g[2]]+=5}p.heals=0});
+ S.players.forEach(p=>{for(let i=0;i<3;i++){let c=null;for(let t=0;t<300&&!c;t++){c=S.deck.pop();if(c&&(D(c).t==='trap'||D(c).t==='mon')){S.deck.unshift(c);c=null}}if(c)p.hand.push(c)}});
+ delete S.pool;S.phase='play';S.reveal=false;S.start=S.cur=R(S.players.length);
+ log(`게임 시작! 필드: ${S.field}, 인물: ${S.people.join(', ')}. ${P(S.cur).name}부터 시작해요.`);S.players.forEach(p=>log(`${p.name}: ${p.base} · ${p.gaho}`));
+ setWeather();
+ const r=await startSeat(S.cur);if(S.over)return;if(r==='skip'){await nextTurn();return}S.phase=r==='frozen'?'frozen':'play';fx('turn',{p:S.cur,fr:r==='frozen'?1:0})}
 
 /* 행동 하나 실행 (한 화면 모드, 또는 방장 화면이 친구 대신) */
-async function runCmd(s,c){const p=P(s);if(!p||!S||S.over||s!==S.cur||!c)return;S.actor=s;
+async function runCmd(s,c){const p=P(s);if(!p||!S||S.over||S.phase==='setup'||s!==S.cur||!c)return;S.actor=s;
  if(c.t==='draw'){if(S.phase!=='play'||S.acts<=0)return;S.batch++;S.acts--;log(`${p.name}: 카드 뽑기`);await draw(p,1);checkEnd()}
- else if(c.t==='end'){if(c.by)log(c.by);endSeat(p);if(!checkEnd())await nextTurn()}
+ else if(c.t==='end'){if(c.by)log(c.by);S.batch++;endSeat(p);if(!checkEnd())await nextTurn()}
  else if(c.t==='use'){if(S.phase==='play')await useCard(+c.u)}
- else if(c.t==='pass'){if(S.phase!=='play')return;const x=passives(p)[c.i|0];if(x&&!x.dis&&x.l===c.l){S.batch++;await x.f();checkEnd()}}}
+ else if(c.t==='pass'){if(S.phase!=='play')return;const x=passives(p)[c.i|0];if(x&&!x.dis&&x.l===c.l){S.batch++;fx('act',{p:s,l:x.l.replace(/\s*\(.*\)\s*$/,'')});await x.f();checkEnd()}}
+ else if(c.t==='person'){if(S.phase!=='play')return;const nm=S.people[c.i|0];if(!nm)return;S.batch++;await personAct(p,nm);checkEnd()}}
 async function act(fn){if(busy)return;if(MODE==='on'&&!NET.isAuth)return;busy=true;render();
  try{await fn()}catch(e){console.error(e);if(S)log('오류: '+e.message)}
  if(MODE==='on'&&NET.isAuth&&S)await pushState();busy=false;render();if(MODE==='on'&&NET.isAuth)setTimeout(pumpCmds,0)}
@@ -736,7 +975,7 @@ let myName='';try{myName=localStorage.getItem('cs_name')||''}catch(e){}
 const cleanName=x=>String(x||'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,12)||'플레이어';
 const getName=()=>cleanName($('#myName').value||myName);
 const okCode=c=>typeof c==='string'&&/^[A-Z0-9]{4}$/.test(c);
-const rPath=c=>'rooms/'+c,sPath=()=>`rooms/${NET.code}/x/state`,aPath=()=>`rooms/${NET.code}/x/ask`;
+const rPath=c=>'rooms/'+c,sPath=()=>`rooms/${NET.code}/x/state`,aPath=()=>`rooms/${NET.code}/x/ask`,kPath=()=>`rooms/${NET.code}/x/stable`;
 const peerUid=pe=>pe.by||(pe.presence&&typeof pe.presence.uid==='string'?pe.presence.uid:null);
 const inRoom=pe=>!!(NET.code&&pe.presence&&pe.presence.g===NET.code);
 const seatOfPeer=pe=>{const u=peerUid(pe);return S&&u?S.players.findIndex(p=>p.uid===u):-1};
@@ -803,7 +1042,7 @@ function startHost(code,store){destroyPeer();NET.role='host';NET.store=store;NET
    NET.retryT=setTimeout(()=>{if(NET.code===code&&NET.role==='host'&&NET.peer===peer&&!peer.open)startHost(code,NET.store)},4000)}})}
 function hostMsg(c,m){if(!m||typeof m!=='object')return;
  if(m.t==='hello'){c.uid=typeof m.uid==='string'?m.uid.slice(0,60):null;c.pres=Object.assign({},m.p||{},{uid:c.uid});NET.conns.set(c.peer,c);
-  Object.entries(NET.store).forEach(([path,data])=>sendTo(c,{t:'doc',path,data}));bcastPeers();onPeers();return}
+  Object.entries(NET.store).forEach(([path,data])=>{if(path!==kPath())sendTo(c,{t:'doc',path,data})});bcastPeers();onPeers();return}
  if(m.t==='pres'&&m.p&&typeof m.p==='object'){c.pres=Object.assign(c.pres||{},m.p,{uid:c.uid});bcastPeers();onPeers()}}
 
 /* ----- 친구 ----- */
@@ -848,12 +1087,15 @@ function applyState(d){if(!d||typeof d.s!=='string'||busy||!(+d.v>NET.v))return;
 function roomUpdate(patch){if(!NET.code||!NET.rd||NET.role!=='host')return;NET.rd=Object.assign({},NET.rd,patch);hset(rPath(NET.code),NET.rd);render()}
 
 /* 방장 화면: 상태 저장 + 친구들에게 보내기 */
-async function pushState(){S.v=Math.max(NET.v,S.v||0)+1;NET.v=S.v;hset(sPath(),{v:S.v,s:JSON.stringify(S),at:Date.now()});
+/* mid: 행동 도중에 보내는 상태 (연출·선택용). 방장이 새로고침하면 마지막으로 끝난 행동의 상태로 돌아감 */
+async function pushState(mid){S.v=Math.max(NET.v,S.v||0)+1;NET.v=S.v;const doc={v:S.v,s:JSON.stringify(S),at:Date.now()};if(!mid)NET.store[kPath()]=doc;hset(sPath(),doc);
  pres({v:S.v,auth:1});
- if(S.over&&NET.rd&&NET.rd.status==='play')roomUpdate({status:'over',winner:P(S.over.win).name})}
-async function becomeAuth(){const d=NET.store[sPath()];if(d&&+d.v>NET.v&&typeof d.s==='string'){NET.v=+d.v;try{S=JSON.parse(d.s)}catch(e){}}
+ if(!mid&&S.over&&NET.rd&&NET.rd.status==='play')roomUpdate({status:'over',winner:overText()})}
+async function becomeAuth(){const st=NET.store[kPath()],d=NET.store[sPath()];let loaded=false;
+ if(!busy){const v=Math.max(+(st&&st.v)||0,+(d&&d.v)||0),src=st&&typeof st.s==='string'?st:d;if(src&&typeof src.s==='string'&&v>NET.v){try{S=JSON.parse(src.s);loaded=true}catch(e){}NET.v=v}}
  if(NET.store[aPath()])hset(aPath(),null);
- pres({auth:1,v:NET.v,ask:null});if(S&&NET.rd&&NET.rd.status!=='lobby')VIEW='game';onPeers()}
+ pres({auth:1,v:NET.v,ask:null});if(S&&NET.rd&&NET.rd.status!=='lobby')VIEW='game';onPeers();
+ if(loaded&&S){if(st&&d&&+d.v>+st.v)pushState();if(S.phase==='setup')setTimeout(()=>{if(S&&S.phase==='setup'&&!busy&&NET.isAuth)act(()=>runSetup())},800)}}
 
 /* 방장 화면: 친구에게 선택을 물어봄 */
 async function remoteAsk(who,sp){const id=rid();const present=peers().some(pe=>inRoom(pe)&&seatOfPeer(pe)===who);const ms=present?60000:12000;const dl=Date.now()+ms;
@@ -879,20 +1121,22 @@ function lobbyJoins(){const rd=NET.rd;if(!rd||rd.status!=='lobby'||!Array.isArra
 function onPeers(){if(!NET.code){renderLobby();return}const hp=hostPeer();
  if(hp&&!NET.isAuth){const g=hp.presence.got;if(NET.pendCmd&&g&&g[mySeat()]===NET.pendCmd.id)NET.pendCmd.got=true}
  if(NET.isAuth){lobbyJoins();checkAnswers();pumpCmds()}
- maybeAsk();if(VIEW==='room')renderRoom();renderNet()}
+ maybeAsk();if(VIEW==='room')renderRoom();const hpOn=!!hp;if(hpOn!==NET.hpWas&&VIEW==='game'&&S){NET.hpWas=hpOn;render()}else renderNet()}
 /* 친구 화면: 나에게 온 선택 요청 띄우기 */
 function maybeAsk(){const a=NET.askDoc,hp=hostPeer(),s=mySeat();
  const live=!!(a&&a.id&&a.sp&&a.to===s&&s>=0&&hp&&hp.presence.ask===a.id&&Date.now()<a.dl&&!NET.answered[a.id]&&!NET.isAuth);
  if(!live){if(NET.showingAsk&&(!a||a.id!==NET.showingAsk||!hp||hp.presence.ask!==NET.showingAsk)){NET.showingAsk=null;closeM(null)}return}
- if(NET.showingAsk===a.id)return;NET.showingAsk=a.id;const id=a.id;
- let sp=a.sp;if(!['c','p','f','i'].includes(sp.k))return;
+ if(NET.showingAsk===a.id)return;
+ if(fxOn()&&(FXP.run||fxNew().length)){fxKick();if(FXP.run)FXP.run.then(()=>setTimeout(maybeAsk,30));return}
+ NET.showingAsk=a.id;const id=a.id;
+ let sp=a.sp;if(!['c','p','f','i','h'].includes(sp.k))return;
  showLocal(sp).then(v=>{if(NET.showingAsk!==id)return;NET.showingAsk=null;NET.answered[id]=1;pres({ans:{id,v:v===undefined?null:v}});renderNet()})}
 function netTick(){if(!NET.code)return;const now=Date.now();
  if(NET.pendCmd&&!NET.pendCmd.got&&now-NET.pendCmd.at>10000){NET.pendCmd=null;pres({cmd:null});toast('방장 화면이 응답하지 않아요. 방장이 이 페이지를 열어 두었는지 확인해 주세요.');render()}
  if(NET.pendCmd&&now-NET.pendCmd.at>150000){NET.pendCmd=null;render()}
  maybeAsk();if(NET.waiting||(NET.askDoc&&NET.askDoc.id))renderNet()}
 async function startOnline(){const rd=NET.rd;if(!NET.isAuth||!rd||!Array.isArray(rd.seats)||rd.seats.length<2||busy)return;const seats=rd.seats.slice(0,10);
- NET.got={};pres({got:{}});await act(async()=>{await newGame(seats.map(x=>cleanName(x.name)),seats.map(x=>x.uid))});roomUpdate({status:'play',winner:null});VIEW='game';render()}
+ NET.got={};pres({got:{}});roomUpdate({status:'play',winner:null});VIEW='game';await act(async()=>{await newGame(seats.map(x=>cleanName(x.name)),seats.map(x=>x.uid))});render()}
 function closeRoom(){if(!NET.code||NET.role!=='host')return;const code=NET.code;hset(rPath(code),null);
  setTimeout(()=>{try{localStorage.removeItem('cs_host_'+code)}catch(e){}leaveRoom();try{localStorage.removeItem('cs_host_'+code)}catch(e){}},300)}
 
@@ -910,42 +1154,175 @@ function renderRoom(){const rd=NET.rd;const B=[];
 function renderNet(){const el=$('#net');if(MODE!=='on'||VIEW!=='game'||!S){el.hidden=true;return}el.hidden=false;
  const hp=hostPeer(),now=Date.now(),sec=dl=>Math.max(0,Math.ceil((dl-now)/1000));let line='';
  const head=`<span><b>방 ${esc(NET.code)}</b> · 방장 ${esc(cleanName(NET.rd&&NET.rd.hostName))} ${NET.role==='host'?(NET.isAuth?'(이 화면이 진행 중)':'(방 다시 여는 중…)'):hp?'· 접속 중':'· 접속 안 함'}</span>`;
- if(S.over)line=`🏆 ${esc(P(S.over.win).name)} 승리!`+(NET.isAuth?' <button data-n="again">다시 하기</button> <button data-n="toroom">대기실로</button> <button data-n="close">방 닫기</button>':'');
+ if(S.over&&(!fxOn()||!fxNew().length))line=`${S.over.win>=0?'🏆':'🤝'} ${esc(overText())}`+(NET.isAuth?' <button data-n="again">다시 하기</button> <button data-n="toroom">대기실로</button> <button data-n="close">방 닫기</button>':'');
  else if(NET.waiting&&P(NET.waiting.who))line=`${esc(P(NET.waiting.who).name)}님의 선택을 기다리는 중 (${sec(NET.waiting.dl)}초) <button data-n="skipwait">기다리지 않기</button>`;
  else if(!NET.isAuth){const a=NET.askDoc;if(a&&a.id&&hp&&hp.presence.ask===a.id&&a.to!==mySeat()&&P(a.to))line=`${esc(P(a.to).name)}님이 선택하는 중 (${sec(a.dl)}초)`;else if(!NET.linked)line='방장 화면에 다시 연결하는 중…';else if(NET.pendCmd)line='방장 화면에 보내는 중…';else if(!hp)line='방장이 접속해야 게임이 진행돼요.'}
  if(NET.isAuth&&!S.over&&!busy&&S.cur!==mySeat()&&!peers().some(pe=>inRoom(pe)&&seatOfPeer(pe)===S.cur))line+=` <button data-n="skipturn">${esc(cur().name)}님이 접속해 있지 않아요 · 차례 넘기기</button>`;
  el.innerHTML=head+(line?`<span>${line}</span>`:'')}
 
+/* ---------- 연출 (이펙트) ----------
+   게임 진행 쪽에서 fx()로 사건을 S.fx에 쌓고, 각 화면이 아직 안 본 사건을 차례로 보여줌.
+   온라인이면 상태와 함께 전달돼서 모든 화면이 같은 연출을 봄. */
+const FXP={sid:null,last:0,run:null,ov:{hp:{},alive:{}},skip:null,holdF:undefined,seen:new Set()};
+let FXOFF=false;try{FXOFF=new URLSearchParams(location.search).get('fx')==='0'}catch(e){}
+function fxOn(){return!window.AUTO&&!FXOFF}
+function fx(t,o={}){if(!S)return;if(!Array.isArray(S.fx))S.fx=[];S.fxN=(S.fxN||0)+1;S.fx.push(Object.assign({},o,{i:S.fxN,t,b:S.batch,at:Date.now()}));if(S.fx.length>50)S.fx.splice(0,S.fx.length-50);if(fxOn())setTimeout(fxKick,0)}
+function useFx(p,k,job,to,l){fx('card',{p:ix(p),k,job:job||null,to:to||'',l:l||''});if(!Array.isArray(S.used))S.used=[];S.used.unshift({k,job:job||null,p:ix(p),r:S.round,to:to||''});if(S.used.length>12)S.used.length=12}
+function fxNew(){if(!S||!Array.isArray(S.fx))return[];
+ if(S.sid!==FXP.sid){FXP.sid=S.sid;FXP.seen=new Set();const now=Date.now();const keep=S.fx.filter(e=>Math.abs(now-e.at)<7000).slice(-6);FXP.last=keep.length?keep[0].i-1:(S.fxN||0)}
+ return S.fx.filter(e=>e.i>FXP.last)}
+/* 아직 연출이 안 끝난 체력·탈락·필드는 연출 전 모습으로 보여줌 */
+function fxPrime(){const ov={hp:{},alive:{}};if(fxOn())for(const e of fxNew()){if(e.t==='hit'&&!(e.p in ov.hp))ov.hp[e.p]=e.pre;if(e.t==='death'&&!FXP.seen.has(e.p))ov.alive[e.p]=1;if(e.t==='roulette'&&!('f' in ov))ov.f=e.from||null}FXP.ov=ov}
+function fxKick(){if(FXP.run||!S)return;
+ if(!fxOn()){const ev=fxNew();if(ev.length)FXP.last=ev[ev.length-1].i;return}
+ if(!fxNew().length)return;
+ FXP.run=(async()=>{try{for(let n=0;n<400;n++){let ev=fxNew();if(!ev.length)break;if(ev.length>16){FXP.last=ev[ev.length-10].i;ev=fxNew()}
+    const g=fxGroup(ev);FXP.fast=ev.length-g.length>4;FXP.last=g[g.length-1].i;fxPrime();renderPls();await fxPlay(g)}}catch(e){console.error(e)}
+  FXP.run=null;FXP.holdF=undefined;const o=$('#fxo');o.hidden=true;o.innerHTML='';fxPrime();if(S&&VIEW==='game')render()})()}
+async function fxIdle(){for(let k=0;k<60;k++){if(!fxOn()||!S)return;if(!FXP.run){if(!fxNew().length)return;fxKick()}if(!FXP.run)return;await FXP.run}}
+function fxGroup(ev){const a=ev[0],g=[a];
+ if(a.t==='hit'||a.t==='block'||a.t==='mhit'){const key=e=>e.b+'|'+(e.src??'')+'|'+(e.why||'');for(let j=1;j<ev.length;j++){const e=ev[j];if((e.t==='hit'||e.t==='block'||e.t==='mhit')&&key(e)===key(a))g.push(e);else break}}
+ else if(a.t==='death'){for(let j=1;j<ev.length;j++){const e=ev[j];if(e.t==='death'&&e.b===a.b)g.push(e);else break}}
+ return g}
+async function fxPlay(g){const e=g[0];
+ switch(e.t){case'card':return fxCard(e);case'act':case'note':return fxNote(e);case'hit':case'block':case'mhit':return fxHits(g);
+  case'trap':return fxTrap(e);case'mon':return fxMon(e);case'reveal':return fxReveal(e);case'pick':return fxPick(e);
+  case'roulette':return fxRoulette(e);case'weather':return fxWeather(e);case'death':return fxDeath(g);case'over':return fxOver();case'turn':return fxTurn(e)}}
+const pname=i=>S&&S.players[i]?S.players[i].name:'';
+function fxEl(cls,html,par){const d=document.createElement('div');d.className=cls;d.innerHTML=html;(par||$('#fxl')).appendChild(d);return d}
+function fxWait(ms){return new Promise(r=>{let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(t);if(FXP.skip===fin)FXP.skip=null;r()};const t=setTimeout(fin,FXP.fast?ms*.5:ms);FXP.skip=fin})}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function fxSay(t){const s=$('#fxs');if(s)s.textContent=t}
+async function fxOverlay(html,ms,cls){const o=$('#fxo');o.className=cls||'';o.innerHTML=html;o.hidden=false;await fxWait(ms);o.hidden=true;o.innerHTML='';o.className=''}
+$('#fxo').addEventListener('click',()=>{if(FXP.skip)FXP.skip()});
+function cardDesc(c){const d=D(c);if(!d)return'';if(c.k==='ult')return(ULT[c.job]||['',''])[1];if(d.t==='job'){const j=JOB[d.job];return`${j.r==='모두'?'누구나':j.r+' 계열'} · 공${j.a} 방${j.d} 체${j.h} 마${j.m}${PASS[d.job]?' · '+PASS[d.job]:''}`}return short(c)}
+function cardFace(k,job,cls){const d=CD[k];if(!d)return'';const c={k,job};return`<div class="cd t-${d.t} ${cls||''}"><span class="ct">${esc(k==='ult'?(job?job+' 전용기':'전용기'):tl(d)+' 카드')}</span><span class="cn">${esc(cname(c))}</span><span class="cx">${esc(cardDesc(c))}</span></div>`}
+async function fxCard(e){fxSay(`${pname(e.p)}: ${cname({k:e.k,job:e.job})}`);const b=fxEl('fx-ban',`<div class="who">${esc(pname(e.p))}${e.to?` <span>→</span> ${esc(e.to)}`:''}</div>${cardFace(e.k,e.job)}`);await fxWait(1600);b.classList.add('out');await sleep(200);b.remove()}
+async function fxNote(e){fxSay(e.l||'');const b=fxEl('fx-ban note',`${e.p!=null&&e.p>=0&&pname(e.p)?`<div class="who">${esc(pname(e.p))}</div>`:''}<div class="nt">${esc(e.l||'')}</div>`);await fxWait(e.t==='act'?1300:1500);b.classList.add('out');await sleep(200);b.remove()}
+async function fxTurn(e){if(!S.players[e.p])return;const me=MODE==='on'&&e.p===mySeat();fxSay(me?'내 차례':pname(e.p)+'의 차례');const b=fxEl('fx-turn'+(me?' me':''),`${e.fr?'❄️ ':''}${me?'내 차례!':esc(pname(e.p))+'의 차례'}${e.fr?' · 빙결':''}`);await fxWait(me?1100:750);b.classList.add('out');await sleep(200);b.remove()}
+const HK={atk:'slash',reflect:'slash',mag:'burst',skill:'burst2',ult:'ult',mon:'claw',true:'poison',trap:'dark',boom:'boom',weather:'boom'};
+const plEl=i=>document.querySelector(`#pls > [data-i="${i}"]`);
+function onScreen(el){if(!el)return null;const r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight&&r.width>0?r:null}
+function shake(el,a=8,ms=420){if(!el||!el.animate)return;try{el.animate([{transform:'none'},{transform:`translate(${-a}px,${a/4}px) rotate(-1deg)`},{transform:`translate(${a}px,${-a/4}px) rotate(1deg)`},{transform:`translate(${-a/2}px,0)`},{transform:`translate(${a/2}px,0)`},{transform:'none'}],{duration:ms,easing:'ease-out'})}catch(e){}}
+function hitOn(el,kind){const r=onScreen(el);if(!r)return;const d=fxEl('hx k-'+kind,'');Object.assign(d.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});setTimeout(()=>d.remove(),850)}
+function floatOn(el,txt,cls){const r=onScreen(el);if(!r)return;const d=fxEl('fnum '+cls,esc(txt));d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+Math.min(r.height*.4,60))+'px';setTimeout(()=>d.remove(),1150)}
+function flash(c){const d=fxEl('flash '+c,'');setTimeout(()=>d.remove(),520)}
+function meHit(){const d=fxEl('vig','');setTimeout(()=>d.remove(),720);shake($('main'),7,420)}
+async function fxHits(g){const rows=[];let big=0,kind=null;
+ for(const e of g){
+  if(e.t==='mhit'){const el=document.querySelector(`#mons [data-m="${e.m}"]`);shake(el,6);floatOn(el,'-'+e.n,'mh');continue}
+  const el=plEl(e.p);
+  if(e.t==='block'){floatOn(el,'🛡 '+(e.l||'막음'),'blk');shake(el,3,300);rows.push(`<div class="co blk"><b>${esc(pname(e.p))}</b><span>🛡 ${esc(e.l||'막음')}</span></div>`);continue}
+  const k=HK[e.k]||'slash';kind=kind||k;hitOn(el,k);shake(el,e.n>=40?13:8,e.n>=40?520:420);floatOn(el,e.n>0?'-'+e.n:'0',e.n>0?'dmg':'blk');
+  if(e.n>=60||k==='ult'||k==='boom')big=1;if(MODE==='on'&&e.p===mySeat()&&e.n>0)meHit();
+  rows.push(`<div class="co"><b>${esc(pname(e.p))}</b><span>${e.n>0?'-'+e.n:'방어'}</span>${e.hp<=0?' 💀':''}</div>`)}
+ if(!rows.length){await fxWait(450);return}
+ fxSay(rows.length+'명 피격');if(big)flash(kind==='ult'?'gold':'white');
+ const c=fxEl('fx-call k-'+(kind||'blk'),`<div class="fxart"></div>${rows.slice(0,6).join('')}${rows.length>6?`<div class="co">외 ${rows.length-6}명</div>`:''}`);
+ await fxWait(rows.length>1?950:800);c.remove()}
+async function fxTrap(e){fxSay(`${pname(e.p)} 함정: ${e.k}`);flash('red');
+ await fxOverlay(`<div class="fx-box"><div class="fx-h shk">⚠️ 함정 발동!</div><div class="fx-sub">${esc(pname(e.p))}님이 함정 카드를 뽑았어요</div><div class="flip"><div class="f0">?</div><div class="f1">${cardFace(e.k,null,'big')}</div></div></div>`,2300,'trapbg')}
+async function fxMon(e){fxSay(`몬스터 ${e.k} 등장`);
+ await fxOverlay(`<div class="fx-box"><div class="fx-h shk">👹 몬스터 등장!</div><div class="fx-sub">${esc(pname(e.p))}님이 뽑은 카드에서 튀어나왔어요</div><div class="pop">${cardFace(e.k,null,'big')}</div></div>`,2100,'monbg')}
+async function fxReveal(e){const sl=e.sl||[];fxSay(e.txt||'');let j=0;
+ const cards=sl.map((l,i)=>`<div class="flip sm ${i===e.sel?'sel':''}" style="--d:${i===e.sel?'.3s':(.95+(j++)*.12).toFixed(2)+'s'}"><div class="f0">?</div><div class="f1">${esc(l)}</div></div>`).join('');
+ await fxOverlay(`<div class="fx-box"><div class="fx-h">${esc(e.h||'')}</div><div class="fx-sub">${esc(pname(e.p))}님이 고른 카드 (노란 테두리)</div><div class="rvrow">${cards}</div><div class="fx-res ${e.ok?'good':'bad'}" style="animation-delay:.75s">${esc(e.txt||'')}</div></div>`,3000)}
+async function fxPick(e){let face;
+ if(e.w==='c'){const j=JOB[e.v]||{};face=`<div class="cd t-job big"><span class="ct">캐릭터${j.f?' · '+esc(j.f)+' 계열':''}</span><span class="cn">${esc(e.v)}</span><span class="cx">공${esc(j.a)} 방${esc(j.d)} 체${esc(j.h)} 마${esc(j.m)}${PASS[e.v]?' · '+esc(PASS[e.v]):''}</span></div>`}
+ else{const g=GAHO.find(x=>x[0]===e.v)||['','',''];face=`<div class="cd t-ult big"><span class="ct">가호</span><span class="cn">${esc(e.v)}</span><span class="cx">${esc(KN[g[2]]||'')} +5 · ${esc(g[1])} 캐릭터면 +5 더</span></div>`}
+ fxSay(`${pname(e.p)}: ${e.v}`);
+ await fxOverlay(`<div class="fx-box"><div class="fx-h">${esc(pname(e.p))}</div><div class="fx-sub">${e.w==='c'?'캐릭터':'가호'} 카드를 뽑았어요</div><div class="flip"><div class="f0">?</div><div class="f1">${face}</div></div></div>`,1900)}
+async function fxRoulette(e){const L=FIELDS,tgt=Math.max(0,L.indexOf(e.f));FXP.holdF=e.from||null;setBg(FXP.holdF);renderFban(FXP.holdF);
+ const o=$('#fxo');o.className='rlbg';o.innerHTML=`<div class="fx-box"><div class="fx-h">${e.re?'🔄 필드 체인지!':'🎡 필드 룰렛'}</div><div class="rl8">${L.map(f=>`<div class="rt" style="background-image:url(bg/${FSLUG[f]}.webp)"><span>${esc(f)}</span></div>`).join('')}</div><div class="fx-res" id="rlres" style="animation:none">&nbsp;</div></div>`;o.hidden=false;
+ const tiles=[...o.querySelectorAll('.rt')];let c=R(8),skip=false;const K=24+(((tgt-c-24)%8)+8)%8;FXP.skip=()=>{skip=true};fxSay('필드 룰렛');
+ for(let k=1;k<=K&&!skip;k++){c=(c+1)%8;tiles.forEach((t,i)=>t.classList.toggle('on',i===c));await sleep(45+330*Math.pow(k/K,2.4))}
+ FXP.skip=null;tiles.forEach((t,i)=>t.classList.toggle('on',i===tgt));tiles[tgt].classList.add('win');
+ FXP.holdF=undefined;setBg(e.f);renderFban(e.f);fxSay('필드: '+e.f);
+ const res=$('#rlres');res.style.animation='';res.innerHTML=`${FICON[e.f]||''} ${esc(e.f)}<br><small>${esc(FTXT[e.f]||'')}</small>`;
+ await fxWait(1900);o.hidden=true;o.innerHTML=''}
+async function fxWeather(e){const x=SEASON[e.s];if(!x)return;fxSay(`날씨: ${e.s}`);
+ const drops=Array.from({length:26},()=>`<i style="left:${R(100)}%;animation-delay:${(Math.random()*1.4).toFixed(2)}s;animation-duration:${(1.8+Math.random()*1.6).toFixed(2)}s">${x.i}</i>`).join('');
+ await fxOverlay(`<div class="wrain">${drops}</div><div class="fx-box"><div class="fx-h">${x.i} ${esc(e.s)}${x.n?' · '+esc(x.n):''}</div><div class="fx-sub">기상 캐스터의 예보 · 세기 ${esc(WPW[e.pw]||'')}</div><div class="fx-res">모두 ${KN[x.k]} -${5+5*(e.pw|0)}<br><small>${esc(x.t)} · ${esc(x.r)}로 막을 수 있어요</small></div></div>`,2900,'wxbg')}
+async function fxDeath(g){const ps=[];
+ for(const e of g){const p=S.players[e.p];if(!p||FXP.seen.has(e.p))continue;S.players.forEach((q,i)=>{if(q.dead&&q.batch===p.batch&&!FXP.seen.has(i)&&!ps.includes(q))ps.push(q)});if(!ps.includes(p))ps.push(p)}
+ if(!ps.length)return;ps.forEach(q=>FXP.seen.add(ix(q)));fxPrime();renderPls();
+ ps.forEach(q=>{const el=plEl(ix(q));hitOn(el,'kill');shake(el,14,600)});flash('red');if(MODE==='on'&&ps.some(q=>ix(q)===mySeat()))meHit();
+ const e=g[0],p=ps[0],rk=rankTxt(p);fxSay(ps.map(q=>q.name).join(', ')+' 탈락 · '+rk);
+ if(ps.length>1){await fxOverlay(`<div class="fx-box multi"><div class="fx-h">⚡ 동시 탈락 ⚡</div><div class="clash">${ps.map(q=>`<span>💀 ${esc(q.name)}</span>`).join('<b>✕</b>')}</div><div class="fx-res">${esc(rk)}</div></div>`,2700,'killbg');return}
+ const by=e.by>=0&&e.by!==e.p&&S.players[e.by]?S.players[e.by].name:'';
+ await fxOverlay(`<div class="fx-box kill"><div class="skull">💀</div><div class="fx-h">${esc(p.name)} 탈락!</div>${by?`<div class="fx-sub">⚔️ ${esc(by)}의 킬!</div>`:''}<div class="fx-res">${esc(rk)}</div></div>`,2400,'killbg')}
+async function fxOver(){if(!S||!S.over)return;const draw=S.over.win<0;const rows=S.players.map(p=>({p,r:rankOf(p)||S.players.length})).sort((a,b)=>a.r-b.r);
+ const conf=Array.from({length:draw?0:44},()=>`<i style="left:${R(100)}%;background:hsl(${R(360)} 90% 60%);animation-delay:${(Math.random()*1.2).toFixed(2)}s;animation-duration:${(2.2+Math.random()*1.8).toFixed(2)}s"></i>`).join('');
+ fxSay(overText());
+ await fxOverlay(`<div class="confetti">${conf}</div><div class="fx-box"><div class="fx-h">${draw?'🤝 무승부!':'🏆 게임 끝!'}</div><div class="fx-sub">${esc(overText())}</div><ol class="rank">${rows.map((x,j)=>`<li class="${x.r===1?'gold':''}" style="animation-delay:${(.3+j*.12).toFixed(2)}s"><b>${x.r===1?'👑 ':''}${esc(rankTxt(x.p))}</b>${esc(x.p.name)}<small>${esc(x.p.job||'')}</small></li>`).join('')}</ol><div class="fx-tip">화면을 누르면 닫혀요</div></div>`,20000,'overbg')}
+
+/* ---------- 화면 조각 ---------- */
+let bgCur=null;
+function setBg(f,dim){const slug=f&&FSLUG[f]?FSLUG[f]:'';const key=slug+(dim?'_d':'');if(key===bgCur)return;bgCur=key;const a=$('#bg0'),b=$('#bg1');const on=a.classList.contains('on')?b:a,off=on===a?b:a;
+ if(slug){on.style.backgroundImage=`url(bg/${slug}.webp)`;on.classList.toggle('dim',!!dim);on.classList.add('on')}off.classList.remove('on')}
+let wxCur=null;
+function renderWx(s){const key=s&&fxOn()?s:null;if(key===wxCur)return;wxCur=key;const el=$('#wx');if(!key||!SEASON[key]){el.innerHTML='';el.className='';return}
+ el.className='w-'+{'봄':'spring','여름':'summer','가을':'autumn','겨울':'winter'}[key];
+ el.innerHTML=Array.from({length:14},()=>`<i style="left:${R(100)}%;animation-delay:-${(Math.random()*14).toFixed(1)}s;animation-duration:${(9+Math.random()*8).toFixed(1)}s;font-size:${14+R(12)}px">${key==='여름'?'✦':SEASON[key].i}</i>`).join('')}
+function shownField(){return FXP.holdF!==undefined?FXP.holdF:('f' in FXP.ov?FXP.ov.f:S.field)}
+function weatherLine(){const w=S&&S.weather;if(!w)return'';const x=SEASON[w.s];if(!x)return'';return w.off?`${x.i} ${w.s} 날씨가 에테르로 무효화됐어요 (${w.next}턴에 새 예보)`:`${x.i} ${w.s}${x.n?' · '+x.n:''} (${WPW[w.pw]}) · 모두 ${KN[x.k]} -${5+5*w.pw} · ${x.t} · ${w.next}턴에 바뀜`}
+function renderFban(f){const el=$('#fban');if(!S)return;if(f===undefined)f=shownField();
+ const fl=f?`<div><b>${FICON[f]||''} ${esc(f)}</b><span>${esc(FTXT[f]||'')}</span></div>`:`<div><b>필드 ?</b><span>모두 캐릭터와 가호를 뽑으면 룰렛으로 정해져요</span></div>`;
+ el.innerHTML=fl+(S.weather&&f?`<div class="wb ${S.weather.off?'off':''}"><span>${esc(weatherLine())}</span></div>`:'')}
+function renderUsed(){const el=$('#used');const u=(Array.isArray(S.used)?S.used:[]).slice(0,8);
+ el.innerHTML=u.length?`<span class="ul">최근 쓴 카드</span>`+u.map((x,j)=>CD[x.k]?`<button class="uc t-${CD[x.k].t}" data-uj="${j}"><b>${esc(pname(x.p))}</b> ${esc(cname(x))}</button>`:'').join(''):''}
+function renderPpl(me,can){const el=$('#ppl');if(!Array.isArray(S.people)||!S.people.length||S.phase==='setup'){el.innerHTML='';return}
+ el.innerHTML=`<span class="ul">인물</span>`+S.people.map((nm,i)=>{const I=PINFO[nm]||{i:'',d:''};const n=can&&me?personOpts(me,nm).filter(o=>!o.dis&&o.v.f!=='buy'&&o.v.f!=='dep').length:0;return`<button class="pp${n?' has':''}" data-pp="${i}">${I.i} ${esc(nm)}${n?`<b>${n}</b>`:''}</button>`}).join('')}
+function plHTML(p,i,settled){const meTag=MODE==='on'&&i===mySeat()?' · 나':'';
+ if(!p.job)return`<div class="hd"><div><h3>${esc(p.name)}${meTag}</h3><div class="job">${S.phase==='setup'&&S.cur===i?'캐릭터 뽑는 중…':'캐릭터 ?'}</div></div><div class="hp">?</div></div>`;
+ if(S.phase==='setup'){const j=JOB[p.base]||{};return`<div class="hd"><div><h3>${esc(p.name)}${meTag}</h3><div class="job">${esc(p.base)} · ${esc(p.gaho||(S.cur===i?'가호 뽑는 중…':'가호 ?'))}</div></div><div class="hp">${esc(j.h)}<small>체력</small></div></div><div class="sts">${K3.map(k=>`<div>${KN[k]}<b>${esc(j[k])}</b></div>`).join('')}</div>`}
+ const dead=p.dead&&!FXP.ov.alive[i],hp=i in FXP.ov.hp?FXP.ov.hp[i]:p.hp;const tags=[];
+ if(p.frozen)tags.push(`<span class="w">빙결 ${esc(p.frozen)}</span>`);if(p.mark)tags.push('<span class="w">표식</span>');if(p.absDef)tags.push('<span>절대 방어</span>');if(p.absorb)tags.push(`<span>흡수 ${esc(p.absorb)}</span>`);if(p.dodge)tags.push(`<span>회피 ${esc(p.dodge)}</span>`);if(p.zero)tags.push(`<span class="w">${esc(KN[p.zero]||'')} 0</span>`);
+ if(p.job==='대천사'||p.job==='세라핌')tags.push(`<span>신성력 ${esc(p.holy)}</span>`);if(p.job==='웨어울프')tags.push(`<span>허기 ${esc(p.hunger)}</span>`);if(p.job==='구미호')tags.push(`<span>매혹 ${esc(p.charm)}</span>`);if(p.job==='타락천사')tags.push(`<span>타락 ${esc(p.taint)}</span>`);if(p.job==='소환술사'||p.job==='마검사')tags.push(`<span>기력 ${esc(p.ki||0)}</span>`);if((p.parts||[]).length)tags.push(`<span>봉인 조각 ${esc(p.parts.length)}/6</span>`);
+ if(p.steel)tags.push('<span>강철화</span>');if(p.tang)tags.push('<span>탕! 준비</span>');if(p.madQ)tags.push('<span>? 카드</span>');if((S.bombs||[]).some(b=>b.h===i))tags.push('<span class="w">생화학 폭탄</span>');
+ if((p.pawn||[]).length)tags.push(`<span>전당포 ${esc(p.pawn.length)}장</span>`);if(p.res)Object.keys(p.res).forEach(s=>{if(SEASON[s])tags.push(`<span>${SEASON[s].i} 저항</span>`)});
+ const showRk=dead||(settled&&S.over&&!p.dead);const rk=showRk?rankTxt(p):'';const win=showRk&&!p.dead&&rankOf(p)===1;
+ return`<div class="hd"><div><h3>${esc(p.name)}${meTag}${rk?` <span class="rkb">${win?'👑 ':dead?'💀 ':''}${esc(rk)}</span>`:''}</h3><div class="job">${esc(p.job)} · ${esc(p.base)} 출신 · ${esc(p.gaho)}</div></div><div class="hp${dead?' dd':''}">${dead?'탈락':esc(p.dead&&hp<0?0:hp)}${dead?'':'<small>체력</small>'}</div></div>
+  <div class="sts">${K3.map(k=>{const ex=p.xa[k]+eqSum(p,k);return`<div>${KN[k]}<b>${esc(avail(p,k))}</b>${esc(p.cur[k])}/${esc(maxS(p,k))}${ex?` <i>${ex>0?'+':''}${esc(ex)}</i>`:''}</div>`}).join('')}</div>
+  <div class="tags">${tags.join('')}<span>손패 ${p.hand.length}장</span></div>${p.eq.length?`<div class="eq">장착: ${p.eq.map(e=>esc(e.sm?`소환수 ${e.sm}(체력 ${e.hp})`:(D(e.c)?D(e.c).n:''))).join(', ')}</div>`:''}`}
+function renderPls(){if(!S)return;const box=$('#pls');const n=S.players.length;
+ while(box.children.length>n)box.lastChild.remove();while(box.children.length<n){const d=document.createElement('div');d.dataset.i=box.children.length;box.appendChild(d)}
+ const settled=!fxOn()||!fxNew().length;
+ S.players.forEach((p,i)=>{const el=box.children[i];const dead=p.dead&&!FXP.ov.alive[i];const win=settled&&S.over&&!p.dead&&rankOf(p)===1;
+  const cls=`pl${i===S.cur&&!S.over?' now':''}${dead?' dead':''}${win?' win':''}`;if(el.className!==cls)el.className=cls;const h=plHTML(p,i,settled);if(el._h!==h){el.innerHTML=h;el._h=h}})}
+
 /* ---------- 화면 ---------- */
 let MODE='off',VIEW='home';
-function render(){if(MODE==='off'&&S)save();
+function render(){fxPrime();if(MODE==='off'&&S)save();
  const home=VIEW==='home',game=VIEW==='game'&&!!S;
  $('#lobby').hidden=!home;$('#setup').hidden=!home;$('#roomv').hidden=VIEW!=='room';$('#board').style.display=game?'block':'none';
- $('#bLog').hidden=!game;$('#bEdit').hidden=!(game&&(MODE==='off'||NET.isAuth));$('#bNew').textContent=MODE==='on'?'나가기':'새 게임';$('#bNew').hidden=home&&MODE==='off';
+ $('#bLog').hidden=!game;$('#bEdit').hidden=!(game&&S.phase!=='setup'&&(MODE==='off'||NET.isAuth));$('#bNew').textContent=MODE==='on'?'나가기':'새 게임';$('#bNew').hidden=home&&MODE==='off';
+ if(!game){setBg('별들의 세계',1);renderWx(null)}
  if(home){renderLobby();$('#stat').innerHTML='';return}
  if(VIEW==='room'){renderRoom();$('#stat').innerHTML=NET.code?`<span>방 <b>${esc(NET.code)}</b></span>`:'';return}
  if(!S)return;
- $('#stat').innerHTML=`${MODE==='on'?`<span>방 <b>${esc(NET.code)}</b></span>`:''}<span><b>${esc(S.round)}</b>턴</span><span>필드 <b>${esc(S.field)}</b></span><span>덱 <b>${S.deck.length}</b></span><span>묘지 <b>${S.grave.length}</b></span>`;
- $('#mons').innerHTML=S.mons.map(m=>`<div class="mon"><b>${esc(m.n)}</b>체력 ${esc(m.hp)} · ${esc(CD[m.n]?CD[m.n].txt.split('. ').slice(1).join('. '):'')}</div>`).join('');
- $('#pls').innerHTML=S.players.map((p,i)=>{const tags=[];if(p.frozen)tags.push(`<span class="w">빙결 ${esc(p.frozen)}</span>`);if(p.mark)tags.push('<span class="w">표식</span>');if(p.absDef)tags.push('<span>절대 방어</span>');if(p.absorb)tags.push(`<span>흡수 ${esc(p.absorb)}</span>`);if(p.dodge)tags.push(`<span>회피 ${esc(p.dodge)}</span>`);if(p.zero)tags.push(`<span class="w">${esc(KN[p.zero]||'')} 0</span>`);
-  if(p.job==='대천사'||p.job==='세라핌')tags.push(`<span>신성력 ${esc(p.holy)}</span>`);if(p.job==='웨어울프')tags.push(`<span>허기 ${esc(p.hunger)}</span>`);if(p.job==='구미호')tags.push(`<span>매혹 ${esc(p.charm)}</span>`);if(p.job==='타락천사')tags.push(`<span>타락 ${esc(p.taint)}</span>`);if(p.job==='소환술사'||p.job==='마검사')tags.push(`<span>기력 ${esc(p.ki||0)}</span>`);if((p.parts||[]).length)tags.push(`<span>봉인 조각 ${esc(p.parts.length)}/6</span>`);
-  if(p.steel)tags.push('<span>강철화</span>');if(p.tang)tags.push('<span>탕! 준비</span>');if(p.madQ)tags.push('<span>? 카드</span>');if((S.bombs||[]).some(b=>b.h===i))tags.push('<span class="w">생화학 폭탄</span>');
-  const meTag=MODE==='on'&&i===mySeat()?' · 나':'';
-  return`<div class="pl ${i===S.cur&&!S.over?'now':''} ${p.dead?'dead':''}"><div class="hd"><div><h3>${esc(p.name)}${meTag}</h3><div class="job">${esc(p.job)} · ${esc(p.base)} 출신 · ${esc(p.gaho)}</div></div><div class="hp">${p.dead?'탈락':esc(p.hp)}${p.dead?'':'<small>체력</small>'}</div></div>
-  <div class="sts">${K3.map(k=>{const ex=p.xa[k]+eqSum(p,k);return`<div>${KN[k]}<b>${esc(avail(p,k))}</b>${esc(p.cur[k])}/${esc(maxS(p,k))}${ex?` <i>${ex>0?'+':''}${esc(ex)}</i>`:''}</div>`}).join('')}</div>
-  <div class="tags">${tags.join('')}<span>손패 ${p.hand.length}장</span></div>${p.eq.length?`<div class="eq">장착: ${p.eq.map(e=>esc(e.sm?`소환수 ${e.sm}(체력 ${e.hp})`:(D(e.c)?D(e.c).n:''))).join(', ')}</div>`:''}</div>`}).join('');
+ const fshow=shownField();setBg(fshow);renderWx(S.weather&&!S.weather.off&&fshow?S.weather.s:null);
+ $('#stat').innerHTML=`${MODE==='on'?`<span>방 <b>${esc(NET.code)}</b></span>`:''}<span><b>${esc(S.round)}</b>턴</span><span>필드 <b>${esc(fshow||'?')}</b></span><span>덱 <b>${S.deck.length}</b></span><span>묘지 <b>${S.grave.length}</b></span>`;
+ renderFban(fshow);
+ $('#mons').innerHTML=S.mons.map(m=>`<div class="mon" data-m="${esc(m.id)}"><b>${esc(m.n)}</b>체력 ${esc(m.hp)} · ${esc(CD[m.n]?CD[m.n].txt.split('. ').slice(1).join('. '):'')}</div>`).join('');
+ renderPls();renderUsed();
  const online=MODE==='on',ms=online?mySeat():S.cur,me=ms>=0?P(ms):null,myTurn=!!me&&ms===S.cur&&!S.over;
  const hide=!online&&(!S.reveal||!!S.over);
  const locked=busy||(online&&(!!NET.pendCmd||(!NET.isAuth&&!hostPeer())));
- $('#meName').textContent=S.over?`${P(S.over.win).name} 승리!`:online?(myTurn?'내 차례':`${cur().name}의 차례`):`${cur().name}의 차례`;
- $('#acts').textContent=S.over?'':online&&!myTurn?(me?'내 손패':'구경 중이에요'):S.phase==='frozen'?'빙결로 이번 차례는 쉬어요':`행동 ${S.acts}번 남음`;
- $('#bDraw').hidden=$('#bEnd').hidden=online&&!me;
- $('#bDraw').disabled=hide||!myTurn||S.phase!=='play'||S.acts<=0||locked;$('#bEnd').disabled=hide||!myTurn||locked;$('#bEnd').textContent=S.phase==='frozen'?'다음 사람에게':'턴 넘기기';
- $('#hand').innerHTML=S.over?'':hide?`<button class="pri" id="bReveal" style="grid-column:1/-1;min-height:120px;font-size:18px">${esc(cur().name)}님, 화면을 넘겨받았으면 눌러서 손패 보기</button>`:me?(me.hand.map(c=>cardHTML(c)).join('')||'<p>손패가 없어요.</p>'):'<p>자리에 앉지 않아서 구경만 할 수 있어요.</p>';
- $('#pass').innerHTML=hide||!myTurn?'':passives(me).map((x,i)=>`<button data-pi="${i}" ${x.dis||locked?'disabled':''}>${esc(x.l)}</button>`).join('');
- $('#people').textContent=`인물: ${S.people.join(', ')} (인물 효과는 다음 단계에서 작동)`;
+ renderPpl(me,myTurn&&!hide&&!locked&&S.phase==='play');
+ if(S.phase==='setup'){
+  $('#meName').textContent='캐릭터·가호 뽑기';$('#acts').textContent=online&&S.cur===mySeat()?'내가 뽑을 차례예요':`${cur().name}님이 뽑는 중`;
+  $('#bDraw').hidden=$('#bEnd').hidden=true;$('#hand').innerHTML='<p>모두 캐릭터와 가호를 뽑으면 필드 룰렛이 돌아가요.</p>';$('#pass').innerHTML=''}
+ else{
+  const settled=!fxOn()||!fxNew().length;
+  $('#meName').textContent=S.over&&settled?overText():online?(myTurn?'내 차례':`${cur().name}의 차례`):`${cur().name}의 차례`;
+  $('#acts').textContent=S.over&&settled?'':online&&!myTurn?(me?'내 손패':'구경 중이에요'):S.phase==='frozen'?'빙결로 이번 차례는 쉬어요':`행동 ${S.acts}번 남음`;
+  $('#bDraw').hidden=$('#bEnd').hidden=online&&!me;
+  $('#bDraw').disabled=hide||!myTurn||S.phase!=='play'||S.acts<=0||locked;$('#bEnd').disabled=hide||!myTurn||locked;$('#bEnd').textContent=S.phase==='frozen'?'다음 사람에게':'턴 넘기기';
+  $('#hand').innerHTML=S.over?'':hide?`<button class="pri" id="bReveal" style="grid-column:1/-1;min-height:120px;font-size:18px">${esc(cur().name)}님, 화면을 넘겨받았으면 눌러서 손패 보기</button>`:me?(me.hand.map(c=>cardHTML(c)).join('')||'<p>손패가 없어요.</p>'):'<p>자리에 앉지 않아서 구경만 할 수 있어요.</p>';
+  $('#pass').innerHTML=hide||!myTurn?'':passives(me).map((x,i)=>`<button data-pi="${i}" ${x.dis||locked?'disabled':''}>${esc(x.l)}</button>`).join('')}
  $('#logl').innerHTML=S.log.slice(0,60).map(t=>`<li>${esc(t)}</li>`).join('');
- renderNet()}
+ renderNet();fxKick()}
 
 /* ---------- 버튼 ---------- */
 $('#hand').addEventListener('click',e=>{if(!S)return;if(e.target.closest('#bReveal')){S.reveal=true;render();return}const b=e.target.closest('.cd');if(!b||busy)return;const u=+b.dataset.u;
@@ -953,6 +1330,13 @@ $('#hand').addEventListener('click',e=>{if(!S)return;if(e.target.closest('#bReve
  const myTurn=ms===S.cur&&!S.over;const w=myTurn?why(p,c):'내 차례가 아니에요';
  openM(`<h2>${esc(cname(c))}</h2><p style="color:var(--sub)">${tl(D(c))} 카드</p><p>${longTxt(c)}</p>${w?`<p style="color:var(--hp)">${esc(w)}</p>`:''}<div class="row"><button data-c>닫기</button><button class="pri" data-ok ${w?'disabled':''}>사용하기</button></div>`).then(v=>{if(v)doAction({t:'use',u})});
  $('#mb [data-c]').onclick=()=>closeM(false);$('#mb [data-ok]').onclick=()=>closeM(true)});
+$('#used').addEventListener('click',e=>{const b=e.target.closest('[data-uj]');if(!b||!S)return;const x=(S.used||[])[+b.dataset.uj];if(!x||!CD[x.k])return;
+ openM(`<h2>${esc(cname(x))}</h2><p style="color:var(--sub)">${esc(x.k==='ult'?(x.job||'')+' 전용기':tl(CD[x.k])+' 카드')} · ${esc(pname(x.p))}${x.to?' → '+esc(x.to):''} · ${esc(x.r)}턴</p><p>${esc(cardDesc(x))}</p><div class="row"><button data-c>닫기</button></div>`);$('#mb [data-c]').onclick=()=>closeM()});
+$('#ppl').addEventListener('click',e=>{const b=e.target.closest('[data-pp]');if(!b||!S||busy)return;const i=+b.dataset.pp,nm=S.people[i];if(!nm)return;
+ const online=MODE==='on',ms=online?mySeat():S.cur,me=ms>=0?P(ms):null,myTurn=!!me&&ms===S.cur&&!S.over&&S.phase==='play'&&(online||S.reveal);
+ const ops=me&&myTurn?personOpts(me,nm).filter(o=>!o.dis):[];const I=PINFO[nm]||{i:'',d:''};
+ if(!ops.length){openM(`<h2>${I.i} ${esc(nm)}</h2><p>${esc(I.d)}</p>${nm==='기상 캐스터'&&S.weather?`<p>${esc(weatherLine())}</p>`:''}<p style="color:var(--sub)">${myTurn?'지금 교환할 수 있는 카드가 없어요.':'내 차례에 이용할 수 있어요.'} 인물 이용은 행동을 쓰지 않아요. 에테르는 모든 인물과 교환할 수 있어요.</p><div class="row"><button data-c>닫기</button></div>`);$('#mb [data-c]').onclick=()=>closeM();return}
+ doAction({t:'person',i})});
 $('#pass').addEventListener('click',e=>{const b=e.target.closest('[data-pi]');if(!b||!S)return;const ms=MODE==='on'?mySeat():S.cur;if(ms<0)return;const i=+b.dataset.pi;const x=passives(P(ms))[i];if(x&&!x.dis)doAction({t:'pass',i,l:x.l})});
 $('#bDraw').onclick=()=>doAction({t:'draw'});
 $('#bEnd').onclick=()=>doAction({t:'end'});
@@ -982,15 +1366,15 @@ $('#net').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!
 
 function setup(){MODE='off';VIEW='home';const np=$('#np');np.innerHTML=Array.from({length:9},(_,i)=>`<option ${i+2===4?'selected':''}>${i+2}</option>`).join('');
  const draw=()=>{$('#names').innerHTML=Array.from({length:+np.value},(_,i)=>`<label>${i+1}번 이름<input value="P${i+1}" data-n maxlength="12"></label>`).join('')};np.onchange=draw;draw();
- let saved=null;try{saved=JSON.parse(localStorage.getItem(SAVE)||'null')}catch(e){}$('#bResume').hidden=!(saved&&!saved.over&&Array.isArray(saved.players));$('#bResume').onclick=()=>{S=saved;MODE='off';VIEW='game';render()};render()}
-$('#bStart').onclick=()=>{const names=[...document.querySelectorAll('[data-n]')].map((x,i)=>cleanName(x.value.trim()||'P'+(i+1)));MODE='off';act(async()=>{await newGame(names);VIEW='game'})};
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(SAVE)||'null')}catch(e){}$('#bResume').hidden=!(saved&&!saved.over&&Array.isArray(saved.players));$('#bResume').onclick=()=>{S=saved;MODE='off';VIEW='game';render();if(S.phase==='setup')act(()=>runSetup())};render()}
+$('#bStart').onclick=()=>{const names=[...document.querySelectorAll('[data-n]')].map((x,i)=>cleanName(x.value.trim()||'P'+(i+1)));MODE='off';act(async()=>{VIEW='game';await newGame(names)})};
 
 /* 테스트용 자동 진행 */
 window.__auto=async steps=>{window.AUTO=true;for(let i=0;i<steps&&S&&!S.over;i++){busy=false;S.reveal=true;const p=cur();
   if(S.phase==='play'){const usable=p.hand.filter(c=>!why(p,c));const pa=passives(p).filter(x=>!x.dis);const r=Math.random();
-   if(usable.length&&r<.55)await useCard(usable[R(usable.length)].u);else if(pa.length&&r<.6){await pa[R(pa.length)].f();checkEnd()}else if(S.acts>0&&r<.9){S.acts--;await draw(p,1);checkEnd()}else{endSeat(p);if(!checkEnd())await nextTurn()}}
+   if(usable.length&&r<.55)await useCard(usable[R(usable.length)].u);else if(pa.length&&r<.6){await pa[R(pa.length)].f();checkEnd()}else if(r<.68&&S.people.some(nm=>personOpts(p,nm).some(o=>!o.dis))){const nm=S.people.find(nm=>personOpts(p,nm).some(o=>!o.dis));S.batch++;await personAct(p,nm);checkEnd()}else if(S.acts>0&&r<.9){S.acts--;await draw(p,1);checkEnd()}else{endSeat(p);if(!checkEnd())await nextTurn()}}
   else{endSeat(p);if(!checkEnd())await nextTurn()}}render();return S};
-window.__S=()=>S;window.__use=u=>useCard(u);window.__pass=p=>passives(p);window.__dmg=(t,d,o)=>dmgTo(t,d,o);window.__max=(p,k)=>maxS(p,k);window.__setJob=(p,j)=>setJob(p,j);window.__summon=(p,n)=>summon(p,n);window.__net=()=>({NET,MODE,VIEW,seat:mySeat(),busy});
+window.__S=()=>S;window.__fx=()=>({FXP,fx:S&&S.fx});window.__render=()=>render();window.__person=(p,nm)=>personAct(p,nm);window.__opts=(p,nm)=>personOpts(p,nm);window.__use=u=>useCard(u);window.__pass=p=>passives(p);window.__dmg=(t,d,o)=>dmgTo(t,d,o);window.__max=(p,k)=>maxS(p,k);window.__setJob=(p,j)=>setJob(p,j);window.__summon=(p,n)=>summon(p,n);window.__net=()=>({NET,MODE,VIEW,seat:mySeat(),busy});
 setup();
 setTimeout(netInit,0);
 
