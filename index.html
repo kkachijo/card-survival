@@ -1934,7 +1934,7 @@ function botVal(p,c){if(c.k==='ult')return 200;const d=D(c);if(!d)return 0;
   case'item':case'wpn':return 30+Object.values(d.s||{}).reduce((a,b)=>a+Math.max(0,b),0)/2;
   case'sp':return({tele:70,turn2:60,revive:75,guard:75,laststand:70,absdef:60,nuke:65,immune:55}[d.fx])||45;
   case'curse':return 40;case'gem':return 22+(d.val||1)*6;case'ore':return 28;default:return 25}}
-function botCardScore(p,c){if(c.k==='ult')return 92;const d=D(c);if(!d||d.react)return 0;
+function botCardScore(p,c){if(c.k==='ult')return c.job==='발키리'?(foes(p).some(q=>q.hp<=(p.ein||0)*5)?95:0):92;const d=D(c);if(!d||d.react)return 0;
  const loss=selfLoss(p,c);if(loss>0&&p.hp-loss<=15)return 0;
  const fs=foes(p),low=p.hp<45;
  if(d.t==='job'){if(!canJob(p,d.job))return 12;const gain=jobPow(d.job)-jobPow(p.job);return p.job===p.base?85:gain>15?60:0}
