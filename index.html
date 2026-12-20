@@ -38,7 +38,7 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 40px}
 <claude-header id="top"><div class="in">
   <h1>카드 서바이벌</h1>
   <div class="st" id="stat"></div>
-  <div style="display:flex;gap:6px;flex-wrap:wrap"><button id="bLog">기록</button><button id="bEdit">수동 조정</button><button id="bNew">새 게임</button></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap"><button id="bHelp">도움말</button><button id="bLog">기록</button><button id="bEdit">수동 조정</button><button id="bNew">새 게임</button></div>
 </div></claude-header>
 
 <main>
@@ -58,6 +58,11 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 40px}
 #lobby .how{font-size:14px;color:var(--sub);border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
 </style>
 <div id="pbar" hidden></div>
+<section id="tutb" class="box" hidden>
+  <h2>📖 처음이라면</h2>
+  <p>봇 2명과 진짜 게임을 하면서 화면 보는 법을 하나씩 짚어 줘요. 규칙만 빠르게 볼 수도 있어요. (임시 튜토리얼)</p>
+  <div class="rowb"><button class="pri" id="bTut">연습판으로 배우기</button><button id="bRules">규칙 한눈에 보기</button></div>
+</section>
 <section id="lobby" class="box" hidden>
   <h2>친구들과 온라인으로</h2>
   <p id="lbNote">온라인 기능에 연결하는 중이에요…</p>
@@ -321,7 +326,7 @@ html{background:#060a14}
   <div id="net" hidden></div>
   <div id="fban"></div>
   <div id="ppl"></div>
-  <div id="tbl" data-sz="l"><div id="fimg"></div><div id="felt"><div id="ctr"><div id="ctrI"></div><div id="mons"></div><div id="ftbl"></div></div></div><div id="pls"></div></div>
+  <div id="tbl" data-sz="l"><div id="fimg"><div class="fl"></div><div class="fl"></div><div class="fa"></div></div><div id="felt"><div id="ctr"><div id="ctrI"></div><div id="mons"></div><div id="ftbl"></div></div></div><div id="pls"></div></div>
   <div id="fortl"></div>
   <div id="used"></div>
 <style>
@@ -356,9 +361,60 @@ html{background:#060a14}
 @media (min-width:720px){#tbl{--sw:170px;--sh:118px;--th:520px}#tbl[data-sz="m"]{--sw:150px;--sh:114px;--th:580px}#tbl[data-sz="s"]{--sw:128px;--sh:110px;--th:650px}}
 #felt{position:absolute;left:calc(var(--sw)*.55);right:calc(var(--sw)*.55);top:calc(var(--sh)*.6);bottom:calc(var(--sh)*.6);border-radius:50%;background:radial-gradient(ellipse at 50% 38%,#26805e 0%,#175c43 50%,#0c3628 100%);border:clamp(8px,2.2vw,14px) solid #6b4423;box-shadow:inset 0 0 0 2px rgba(255,255,255,.08),inset 0 12px 44px rgba(0,0,0,.55),0 0 0 2px #2b1a0b,0 16px 36px rgba(0,0,0,.5);display:grid;place-items:center;overflow:hidden}
 #felt::before{content:"";position:absolute;inset:7%;border-radius:50%;border:2px dashed rgba(255,255,255,.12);pointer-events:none}
-#fimg{position:absolute;top:-6px;bottom:-6px;left:50%;width:min(calc(100vw - 24px),1240px);transform:translateX(-50%);border-radius:26px;background-size:cover;background-position:center;opacity:0;transition:opacity 1s ease;filter:saturate(.85) brightness(.62) contrast(.95);pointer-events:none;z-index:0;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%);mask-composite:intersect}
-#fimg.on{opacity:.7}
-#felt::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 50% 45%,rgba(10,40,30,.05) 0%,rgba(8,30,22,.45) 62%,rgba(4,16,12,.85) 100%);pointer-events:none;z-index:1}
+#fimg{position:absolute;top:-6px;bottom:-6px;left:50%;width:min(calc(100vw - 24px),1240px);transform:translateX(-50%);border-radius:26px;overflow:hidden;opacity:0;transition:opacity 1s ease;pointer-events:none;z-index:0;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%);mask-composite:intersect}
+#fimg.on{opacity:1}
+#fimg .fl{position:absolute;inset:-4%;background-size:cover;background-position:center;opacity:0;transition:opacity 1.2s ease;filter:brightness(.86) saturate(1.05)}
+#fimg .fl.on{opacity:1}
+#fimg.mv .fl.on{animation:fdrift 48s ease-in-out infinite alternate}
+@keyframes fdrift{0%{transform:scale(1) translate(0,0)}100%{transform:scale(1.07) translate(-1.4%,.9%)}}
+#fimg .fa{position:absolute;inset:0;z-index:2}
+#fimg .fa i{position:absolute;top:0;height:100%;width:0;animation:frise linear infinite}
+#fimg .fa i::before{content:"";position:absolute;left:0;top:0;width:calc(4px*var(--s,1));height:calc(4px*var(--s,1));border-radius:50%;background:#fff;animation:fsway 3.6s ease-in-out infinite alternate}
+@keyframes frise{0%{transform:translateY(102%);opacity:0}12%{opacity:1}80%{opacity:.85}100%{transform:translateY(-3%);opacity:0}}
+@keyframes ffall{0%{transform:translateY(-3%);opacity:0}12%{opacity:1}85%{opacity:.85}100%{transform:translateY(102%);opacity:0}}
+@keyframes fsway{0%{transform:translateX(-9px)}100%{transform:translateX(9px)}}
+@keyframes ftwk{0%,100%{opacity:.12;transform:scale(.55)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes fglim{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes fspin{0%{transform:translateX(-12px) rotate(0)}50%{transform:translateX(12px) rotate(180deg)}100%{transform:translateX(-12px) rotate(360deg)}}
+@keyframes ffog{0%{transform:translateX(-14%)}100%{transform:translateX(14%)}}
+@keyframes fshoot{0%,86%{opacity:0;transform:rotate(22deg) translateX(0)}88%{opacity:1}100%{opacity:0;transform:rotate(22deg) translateX(320px)}}
+#fimg .fa .fog{position:absolute;left:-40%;width:180%;height:34%;border-radius:50%;background:radial-gradient(ellipse at center,var(--fogc,rgba(200,200,255,.16)),transparent 70%);animation:ffog 38s ease-in-out infinite alternate}
+#fimg .fa .sh{position:absolute;width:110px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff);box-shadow:0 0 6px #bfe0ff;opacity:0;animation:fshoot 11s ease-in infinite}
+.fa.k-ember i::before{background:#ffd08a;box-shadow:0 0 6px 2px rgba(255,90,20,.85)}
+.fa.k-dust i{animation-duration:16s!important}
+.fa.k-dust i::before{background:#ffe0a0;box-shadow:0 0 5px 1px rgba(255,170,60,.7);opacity:.75}
+.fa.k-mote i{animation-name:ffall}
+.fa.k-mote i::before{background:#fff3c8;box-shadow:0 0 8px 3px rgba(255,214,120,.7);animation:fsway 3.6s ease-in-out infinite alternate,fglim 2.4s ease-in-out infinite}
+.fa.k-petal i{animation-name:ffall}
+.fa.k-petal i::before{width:calc(9px*var(--s,1));height:calc(6px*var(--s,1));border-radius:70% 0 70% 0;background:linear-gradient(135deg,#ffe3ee,#ff9fc6);box-shadow:0 0 4px rgba(255,200,220,.6);animation:fspin 4.2s linear infinite}
+.fa.k-petal i:nth-child(3n)::before{background:linear-gradient(135deg,#fffbd0,#e8f59a)}
+.fa.k-wisp i{animation-duration:20s!important}
+.fa.k-wisp i::before{width:calc(7px*var(--s,1));height:calc(7px*var(--s,1));background:#e8fff6;box-shadow:0 0 12px 5px rgba(110,255,205,.55);animation:fsway 5s ease-in-out infinite alternate}
+.fa.k-mist i{animation-duration:22s!important}
+.fa.k-mist i::before{background:#effdfd;box-shadow:0 0 7px 2px rgba(190,240,240,.55);opacity:.8}
+.fa.k-twk i,.fa.k-gold i{top:var(--y);height:auto;animation:none}
+.fa.k-twk i::before{width:calc(3px*var(--s,1));height:calc(3px*var(--s,1));background:#fff;box-shadow:0 0 6px 2px rgba(180,210,255,.9);animation:ftwk 3.2s ease-in-out infinite;animation-delay:inherit;animation-duration:inherit}
+.fa.k-gold i::before{width:calc(3px*var(--s,1));height:calc(3px*var(--s,1));background:#fff1c0;box-shadow:0 0 7px 3px rgba(255,200,90,.85);animation:ftwk 2.8s ease-in-out infinite;animation-delay:inherit;animation-duration:inherit}
+@media (prefers-reduced-motion:reduce){#fimg .fa{display:none}}
+/* 필드마다 판 색 */
+@property --fA{syntax:'<color>';inherits:true;initial-value:#26805e}
+@property --fB{syntax:'<color>';inherits:true;initial-value:#175c43}
+@property --fC{syntax:'<color>';inherits:true;initial-value:#0c3628}
+#felt{background:radial-gradient(ellipse at 50% 38%,var(--fA,#26805e) 0%,var(--fB,#175c43) 50%,var(--fC,#0c3628) 100%);border-color:var(--rim,#6b4423);box-shadow:inset 0 0 0 2px rgba(255,255,255,.08),inset 0 12px 44px rgba(0,0,0,.55),0 0 0 2px var(--rimD,#2b1a0b),0 16px 36px rgba(0,0,0,.5),0 0 54px var(--fglow,rgba(0,0,0,0));transition:--fA .9s ease,--fB .9s ease,--fC .9s ease,border-color .9s ease,box-shadow .9s ease}
+#tbl[data-f=heaven]{--fA:#5a5fb0;--fB:#3a3d86;--fC:#1d1f4d;--rim:#b8923f;--rimD:#3a2a0b;--fglow:rgba(255,214,120,.3)}
+#tbl[data-f=demon]{--fA:#8a1f2a;--fB:#5e121c;--fC:#2a060b;--rim:#3a1a1c;--rimD:#120405;--fglow:rgba(255,70,40,.34)}
+#tbl[data-f=stars]{--fA:#24468a;--fB:#183065;--fC:#0a1536;--rim:#5f75a0;--rimD:#141c2e;--fglow:rgba(120,170,255,.32)}
+#tbl[data-f=grave]{--fA:#553a70;--fB:#38254f;--fC:#1a0f28;--rim:#4d4658;--rimD:#16121b;--fglow:rgba(170,120,255,.3)}
+#tbl[data-f=paradise]{--fA:#2f9a68;--fB:#1e714d;--fC:#0d3e2a;--rim:#9a7642;--rimD:#3a2810;--fglow:rgba(150,255,190,.26)}
+#tbl[data-f=underground]{--fA:#84602c;--fB:#5c3d1b;--fC:#2b1b0a;--rim:#4f4840;--rimD:#171310;--fglow:rgba(255,170,70,.3)}
+#tbl[data-f=empire]{--fA:#2d4f94;--fB:#1d356b;--fC:#0c1a3a;--rim:#c9a24a;--rimD:#3c2c0c;--fglow:rgba(255,210,110,.32)}
+#tbl[data-f=neutral]{--fA:#436669;--fB:#2c484b;--fC:#142427;--rim:#62584c;--rimD:#1d1914;--fglow:rgba(170,220,220,.24)}
+/* 필드 이름 띠도 필드 색으로 */
+#fban[data-f=heaven]{--fac:#ffd27a}#fban[data-f=demon]{--fac:#ff5a4a}#fban[data-f=stars]{--fac:#8fb8ff}#fban[data-f=grave]{--fac:#b9a0ff}#fban[data-f=paradise]{--fac:#7fe0a8}#fban[data-f=underground]{--fac:#ffb050}#fban[data-f=empire]{--fac:#ffd36b}#fban[data-f=neutral]{--fac:#9fd6d6}
+#fban[data-f]>div:first-child{border-color:color-mix(in srgb,var(--fac,#2c3a56) 65%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--fac,#0e1628) 26%,rgba(14,22,40,.85)),var(--glass) 70%);box-shadow:0 0 18px color-mix(in srgb,var(--fac,#000) 22%,transparent)}
+#fban[data-f=""]>div:first-child{border-color:var(--line);background:var(--glass);box-shadow:none}
+#fban[data-f]>div:first-child b{text-shadow:0 0 14px color-mix(in srgb,var(--fac,#fff) 55%,transparent)}
+#felt::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.04) 0%,rgba(0,0,0,.36) 62%,rgba(0,0,0,.74) 100%);pointer-events:none;z-index:1}
 #felt::before{z-index:2}
 #ftbl{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:2px}
 #ftbl:empty,#fortl:empty{display:none}
@@ -458,6 +514,31 @@ html{background:#060a14}
 </main>
 
 <style>
+#tutb{border-color:#d9b24a;background:linear-gradient(135deg,rgba(217,178,74,.16),var(--card) 55%)}
+#tutb h2{font-size:28px}
+#tut{position:fixed;inset:0;z-index:60;pointer-events:none}
+#tut[hidden]{display:none}
+#tut .tsp{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(3,6,14,.7),0 0 0 3px #ffd76a,0 0 26px 6px rgba(255,215,106,.45);transition:left .3s ease,top .3s ease,width .3s ease,height .3s ease}
+#tut .tsp.none{left:50%!important;top:45%!important;width:0!important;height:0!important;box-shadow:0 0 0 9999px rgba(3,6,14,.7)}
+#tut .tbx{position:fixed;left:50%;top:30%;transform:translateX(-50%);width:min(calc(100vw - 20px),440px);background:#101a30;color:#e8edf7;border:1px solid #ffd76a;border-radius:14px;padding:14px 16px 12px;pointer-events:auto;box-shadow:0 14px 44px rgba(0,0,0,.6);transition:top .3s ease}
+#tut .tst{font-size:12px;color:#ffd76a;font-weight:800;letter-spacing:.04em}
+#tut h3{font-size:25px;margin:2px 0 6px}
+#tut p{margin:0 0 12px;font-size:15px;line-height:1.6}
+#tut .tbt{display:flex;gap:8px;align-items:center}
+#tut .tbt span{margin-right:auto}
+#tut .tbt button{min-height:42px}
+.rg .rgh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.rg .rgh i{font-style:normal;font-size:34px;line-height:1}
+.rg .rgh h2{font-size:30px}
+.rg .rgs{font-size:12px;color:var(--sub);font-weight:700}
+.rg ul{margin:6px 0 12px;padding-left:20px;line-height:1.65}
+.rg li{margin:5px 0}
+.rg .dots{display:flex;gap:5px;justify-content:center;margin:4px 0 10px}
+.rg .dots b{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.rg .dots b.on{background:#ffd76a}
+.rg .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.rg .row .gap{margin-right:auto}
+@media (prefers-reduced-motion:reduce){#tut .tsp,#tut .tbx{transition:none}}
 #mo{position:fixed;inset:0;background:rgba(5,10,20,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
 #mo[hidden]{display:none}
 #mb{background:var(--card);border-radius:14px;max-width:560px;width:100%;max-height:88vh;overflow-y:auto;padding:18px}
@@ -475,6 +556,7 @@ html{background:#060a14}
 </style>
 <div id="mo" hidden><div id="mb" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status" hidden></div>
+<div id="tut" hidden><div class="tsp none"></div><div class="tbx" role="dialog" aria-modal="false" aria-labelledby="tutH"><div class="tst"></div><h3 id="tutH"></h3><p></p><div class="tbt"><button data-t="x">그만 보기</button><span></span><button data-t="p">이전</button><button class="pri" data-t="n">다음</button></div></div></div>
 <div id="fxl" aria-hidden="true"></div><div id="fxo" hidden></div><div id="fxs" class="sr" role="status" aria-live="polite"></div>
 
 <script src="peerjs.min.js"></script>
@@ -546,7 +628,7 @@ IT('검은 진주',{},{fx:'pearl',txt:'모든 상대 방어 -5, 마력 -10'});IT
 IT('푸른 불꽃',{a:10,m:10});IT('에너제틱 실드',{},{fx:'shield',txt:'받는 데미지를 35만큼 흡수 (여러 장 쓰면 합쳐짐)'});IT('영광의 트로피',{a:10,d:10,m:10,h:10});IT('철갑',{d:25},{req:'hpLow35',txt:'방어 +25. 체력이 35 이상이면 못 씀'});
 IT('메딕의 구급상자',{h:15});IT('재생물약',{},{fx:'regen',txt:'내 차례마다 체력 +5 (5번)'});IT('선풍기',{a:5,d:5,m:5});IT('완벽한 DNA 샘플',{a:25,d:25,m:25},{fx:'dna2',txt:'공격·방어·마력 +25, 주는 데미지 +5'});IT('마나 불꽃',{m:20});IT('구급상자',{h:10},{},2);
 IT('도깨비불',{a:10});IT('광폭화 물약',{a:35,d:-5,m:-5,h:-5});IT('마력 물약',{m:10});IT('가죽 갑옷',{d:10});IT('망령목',{a:15,d:10,h:5});IT('태극기',{},{fx:'flag',txt:'공격·방어·체력·마력에 합쳐서 15를 원하는 대로 나눠 받음'});
-IT('블랙 드래곤 알 후라이',{a:5});IT('잿가루',{a:5});IT('최초의 별',{h:5,m:5},{fx:'star',txt:'체력 +5, 마력 +5, 그리고 원하는 능력치 +5'});IT('고대신의 가호',{a:10,d:10,m:10,h:-10});IT('시간의 수레바퀴',{h:10});IT('사신의 낫',{a:15},{fx:'scythe',txt:'공격 +15. 사신의 부름이 걸려 있으면 대신 사신을 1턴 늦출 수 있음'});IT('선악과',{},{fx:'apple',nodeck:1,txt:'신성력 +3 (지금은 덱에서 빠짐)'});IT('술',{},{fx:'sul',nodeck:1,txt:'혼돈의 힘 +1 (지금은 덱에서 빠짐)'});IT('악의 파편',{a:5,d:5});IT('요새',{},{fx:'fort',cap:5,txt:'설치하면 카드를 5장까지 보관 (설치할 때 행동 1, 넣기·빼기는 행동 안 씀, 파괴 안 됨). 보관한 카드는 모두에게 공개'});IT('카드 보관함',{},{fx:'fort',cap:3,txt:'설치하면 카드를 3장까지 보관 (설치할 때 행동 1, 넣기·빼기는 행동 안 씀, 파괴 안 됨). 보관한 카드는 모두에게 공개'});IT('승전보',{},{fx:'victory',txt:'모든 상대 공격 -5'});IT('그림자 팔찌 (좌)',{d:10,m:10},{fx:'shadow',txt:'방어 +10, 마력 +10. 은신 1번 (내 차례에 쓰면 1턴간 절대 방어). 그림자 팔찌 (우)와 함께 차면 두 팔찌 능력치 2배'});IT('그림자 팔찌 (우)',{a:10,h:5},{fx:'shadow',txt:'공격 +10, 체력 +5. 은신 1번 (내 차례에 쓰면 1턴간 절대 방어). 그림자 팔찌 (좌)와 함께 차면 두 팔찌 능력치 2배'});IT('갈망의 돌',{},{fx:'desire',txt:'둘 중 하나: 카드 2장 뽑고 체력 -5, 또는 체력 -15 하고 3턴 뒤 원하는 전직 (특수 전직 제외)'});IT('파괴된 석판',{},{fx:'slab',txt:'필드에 따라: 천계·제국 마력 +5, 밤의 무덤·마계 공격 +5, 중립지대·지하도시 방어 +5, 낙원·별들의 세계 체력 +5'});
+IT('블랙 드래곤 알 후라이',{a:5});IT('잿가루',{a:5});IT('최초의 별',{h:5,m:5},{fx:'star',txt:'체력 +5, 마력 +5, 그리고 원하는 능력치 +5'});IT('고대신의 가호',{a:10,d:10,m:10,h:-10});IT('시간의 수레바퀴',{h:10});IT('사신의 낫',{a:15},{fx:'scythe',txt:'공격 +15. 사신의 부름이 걸려 있으면 대신 사신을 1턴 늦출 수 있음'});IT('선악과',{},{fx:'apple',nodeck:1,txt:'신성력 +3 (지금은 덱에서 빠짐)'});IT('술',{},{fx:'sul',nodeck:1,txt:'혼돈의 힘 +1 (지금은 덱에서 빠짐)'});IT('악의 파편',{a:5,d:5});IT('요새',{},{fx:'fort',cap:5,txt:'설치하면 카드를 5장까지 보관 (설치할 때 행동 1, 넣기·빼기는 행동 안 씀, 파괴 안 됨). 보관한 카드는 모두에게 공개'});IT('카드 보관함',{},{fx:'fort',cap:3,txt:'설치하면 카드를 3장까지 보관 (설치할 때 행동 1, 넣기·빼기는 행동 안 씀, 파괴 안 됨). 보관한 카드는 모두에게 공개'});IT('승전보',{},{fx:'victory',txt:'모든 상대 공격 -5'});IT('그림자 팔찌 (좌)',{d:10,m:10},{fx:'shadow',txt:'방어 +10, 마력 +10. 은신 1번 (내 차례에 쓰면 1턴간 절대 방어). 그림자 팔찌 (우)와 함께 차면 두 팔찌 능력치 2배'});IT('그림자 팔찌 (우)',{a:10,h:5},{fx:'shadow',txt:'공격 +10, 체력 +5. 은신 1번 (내 차례에 쓰면 1턴간 절대 방어). 그림자 팔찌 (좌)와 함께 차면 두 팔찌 능력치 2배'});IT('갈망의 돌',{},{fx:'desire',txt:'둘 중 하나: 카드 2장 뽑기, 또는 체력 -15 하고 3턴 뒤 원하는 전직 (특수 전직 제외)'});IT('파괴된 석판',{},{fx:'slab',txt:'필드에 따라: 천계·제국 마력 +5, 밤의 무덤·마계 공격 +5, 중립지대·지하도시 방어 +5, 낙원·별들의 세계 체력 +5'});
 IT('덫',{},{fx:'snare',txt:'설치해 두면 몬스터가 나올 때 자동으로 1번 발동: 그 몬스터의 등장 공격을 막고 몬스터에게 20 데미지. 발동하면 사라짐'});IT('상점',{},{fx:'shop',free:1,txt:'손패를 원하는 만큼(최대 6장) 버리고 그만큼 덱에서 뽑기 (행동 안 씀)'});
 IT('저주 강화',{},{fx:'curseUp',txt:'다음에 쓰는 저주 카드 1장의 효과가 2배'});IT('저주 무효화',{},{react:'curse',txt:'저주에 걸릴 때 쓰면 그 저주를 막음 (상대 차례에도). 저주 카드와 함께 묘지로'},2);
 IT('가시갑옷',{d:10},{fx:'thorn',txt:'방어 +10, 그리고 3턴간 받는 데미지 50% 감소 (방어로 막고 남은 데미지의 절반을 줄임, 고정 데미지는 그대로)'});IT('블랙 드래곤 아머',{d:10},{fx:'bda',txt:'방어 +10, 그리고 다음 공격 1번을 완전히 막음 (절대 방어 1번)'});
@@ -565,7 +647,7 @@ const SP=(n,fx,txt,o={})=>def(n,'sp',Object.assign({fx,txt},o));
 SP('턴+2','turn2','행동 +2 (이 카드는 행동을 쓰지 않음)',{free:1});SP('절대 방어','absdef','2턴간 공격 무시');SP('전직 초기화','unjob','나 또는 상대 1명의 전직을 1단계 되돌림 (바로 전 직업으로)');SP('순간 이동','tele','나에게 쓰인 카드 1장의 효과를 무시 (상대 차례에 씀)',{react:'tele'});
 SP('함정 방어','trapguard','설치: 앞으로 나오는 함정 3번을 자동으로 막음');SP('다중 마법진','multi','이번 차례에 마력 60 이하 마법 카드를 4장까지 행동·마력 없이 씀');SP('수호천사','guard','죽을 데미지를 받으면 그 직전 상태로 되살아남 (자동)',{react:'auto'});
 SP('부활','revive','죽으면 전직과 추가 능력치를 없애고 기본 능력치로 부활 (자동)',{react:'auto'});SP('절대 면역','immune','모든 디버프·빙결·속박·저주 해제');SP('소멸','wipe','상대 1명의 손패를 모두 없앰');
-SP('슈퍼 전직 카드','super','원하는 일반 전직으로 전직');SP('자폭','boom','1턴 뒤 나와 상대 1명이 함께 죽음. 그 전에 나나 그 상대가 쓰러지면 불발 (마지막 둘이 함께 죽으면 무승부)');SP('발검','draw_sword','상대 1명의 손패에서 절반, 스킬 카드 전부, 특수 카드 3장 중 하나를 골라 없앰');
+SP('슈퍼 전직 카드','super','원하는 일반 전직으로 전직');SP('자폭','boom','2턴 뒤 나와 상대 1명이 함께 죽음. 그 전에 내가 처치되면 무효, 그 상대가 쓰러져도 불발 (마지막 둘이 함께 죽으면 무승부)');SP('발검','draw_sword','상대 1명의 손패에서 절반, 스킬 카드 전부, 특수 카드 3장 중 하나를 골라 없앰');
 SP('죽은 자의 원한','grudge','죽은 사람이 가지고 있던 손패를 가져옴');SP('뉴클리어','nuke','상대 1명에게 걸면 8턴 뒤 즉사 (절대 방어 무시)');SP('최후의 저항','laststand','죽을 데미지를 받으면 체력 1로 버팀 (자동)',{react:'auto'});SP('필드 체인지','fieldc','바꿀 필드를 직접 골라 바꿈 (지금 필드 말고)');SP('2X','x2','다음에 쓰는 카드 1장의 효과가 2배 (뉴클리어·부활·전용기·전직 카드 등은 제외)');SP('신성한 잎사귀','sjob','(지금은 덱에서 빠짐) 세라핌 전직은 퀘스트로 바뀌었어요',{sj:'세라핌',nodeck:1});SP('혼돈의 균열','sjob','(지금은 덱에서 빠짐) 카오스 전직은 퀘스트로 바뀌었어요',{sj:'카오스',nodeck:1});SP('시간의 틈','sjob','(지금은 덱에서 빠짐) 크로노스 전직은 퀘스트로 바뀌었어요',{sj:'크로노스',nodeck:1});SP('최후의 성전','crusade','이번 차례 행동 5로 고정, 모든 능력치 +10, 주는 데미지 +5, 받는 데미지 +15, 빙결·함정·디버프 무시. 2턴 뒤 반드시 쓰러짐 (사신과 같은 판정, 어떤 카드로도 못 막음)',{free:1});
 /* 함정 */
 const TR=(n,txt)=>def(n,'trap',{txt});
@@ -820,6 +902,8 @@ function die(p){const kb=p.lastBy!=null&&p.lastBy>=0?P(p.lastBy):null;if(kb&&kb!
  if(p.job==='리겔'&&p.lastBy>=0&&!P(p.lastBy).dead){const k=P(p.lastBy);const n=Math.min(80,p.hand.length*10);log(`${p.name}: 초신성! ${k.name}에게 ${n}`);dmgTo(k,n,{src:p,kind:'atk'})}
  p.lastHand=p.hand.filter(c=>!c.x&&c.k!=='ult').map(c=>c.u);p.hand.forEach(toGrave);p.hand=[];p.eq.forEach(e=>toGrave(e.c));p.eq=[];(p.pawn||[]).forEach(toGrave);p.pawn=[];p.ult=null;p.ctrStance=false;p.tguard=0;p.hide=false;p.stealth=0;p.crusade=false;p.mcircle=0;p.thorn=0;p.bdaG=0;p.fkill=0;p.snare=0;p.x2=false;p.curseUp=0;p.jail=null;p.inf=0;if(p.abs){toGrave({u:p.abs.u,k:p.abs.k});p.abs=null}(p.forts||[]).forEach(f=>{f.cards.forEach(toGrave);toGrave(f.c)});p.forts=[];
  S.mons=S.mons;log(`💀 ${p.name} 탈락`);
+ /* 자폭을 건 사람이 처치되면 그 자폭은 바로 무효, 자폭 대상이 쓰러져도 불발 */
+ {const me=ix(p),bs=S.pend.filter(e=>e.ty==='boom'&&(e.p===me||e.t===me));if(bs.length){S.pend=S.pend.filter(e=>!bs.includes(e));bs.forEach(e=>{log(e.p===me?`💨 ${p.name}님이 처치돼서 ${P(e.t).name}님에게 건 자폭이 무효가 됐어요`:`💨 ${p.name}님이 쓰러져서 ${P(e.p).name}님의 자폭이 불발됐어요`)})}}
  S.players.forEach(q=>{if(!q.dead&&q.job==='라스알하게'){K3.forEach(k=>buff(q,k,5));q.hp+=5}})}
 function checkEnd(){if(!S||S.over)return true;if(S.phase==='setup')return false;deaths();deaths();const al=alive();
  if(al.length===1){S.over={win:ix(al[0])};log(`🏆 ${al[0].name} 승리!`);fx('over');return true}
@@ -1208,7 +1292,7 @@ async function itemCard(p,c,d){
  if(d.fx==='flag'){const r=await form('태극기: 능력치 15 나누기',['a','d','h','m'].map(k=>({k,l:KN[k],max:15})),{exact:15});if(!r)return false;Object.assign(s,r)}
  let scy=false;if(d.fx==='scythe'&&p.abs&&p.abs.k==='사신의 부름'){const r=await choose('사신의 낫',[{l:'사신 1턴 늦추기',s:`사신이 ${p.abs.due+1}턴에 찾아와요`,v:'d'},{l:'공격 +15',v:'a'}]);if(!r)return false;if(r==='d'){scy=true;s.a=0}}
  if(d.fx==='star'){const r=await choose('최초의 별: +5 받을 능력치',['a','d','h','m'].map(k=>({l:KN[k],v:k})));if(!r)return false;s[r]=(s[r]||0)+5}
- let des=null;if(d.fx==='desire'){des=await choose('갈망의 돌',[{l:'카드 2장 뽑기 · 체력 -5'+(p.hp<=5?' ⚠️ 쓰러져요':''),v:'c'},{l:'3턴 뒤 원하는 전직 · 체력 -15'+(p.hp<=15?' ⚠️ 쓰러져요':''),v:'j',dis:jsealed(p)}]);if(!des)return false}
+ let des=null;if(d.fx==='desire'){des=await choose('갈망의 돌',[{l:'카드 2장 뽑기',v:'c'},{l:'3턴 뒤 원하는 전직 · 체력 -15'+(p.hp<=15?' ⚠️ 쓰러져요':''),v:'j',dis:jsealed(p)}]);if(!des)return false}
  if(d.fx==='slab'){const k={'천계':'m','제국':'m','밤의 무덤':'a','마계':'a','중립지대':'d','지하도시':'d','낙원':'h','별들의 세계':'h'}[S.field]||'h';s[k]=(s[k]||0)+5}
  let pairE=null;if(d.fx==='shadow'){const pk=d.n==='그림자 팔찌 (좌)'?'그림자 팔찌 (우)':'그림자 팔찌 (좌)';pairE=p.eq.find(e=>e.c&&e.c.k===pk&&!e.pair)||null;if(pairE)['a','d','m','h'].forEach(k=>{if(s[k]>0)s[k]*=2})}
  rmHand(p,c);log(`${p.name}: 「${d.n}」 사용`);useFx(p,c.k,null,tgt?tgt.name:(['victory','pearl'].includes(d.fx)?'모든 상대':''),'');blessUse(p,c,X);
@@ -1233,7 +1317,7 @@ async function itemCard(p,c,d){
   case'scythe':if(scy&&p.abs&&p.abs.k==='사신의 부름'){p.abs.due+=1;log(`${p.name}: 사신의 낫으로 사신을 1턴 늦춤 (${p.abs.due}턴)`);fx('note',{p:ix(p),l:`🪓 사신의 낫! 사신이 ${p.abs.due}턴으로 늦춰짐`})}break;
   case'victory':foes(p).forEach(q=>debuff(q,'a',5*X));log(`${p.name}: 승전보! 모든 상대 공격 -${5*X}`);break;
   case'shadow':p.stealth=(p.stealth||0)+1;if(pairE){K3.forEach(k=>{if(pairE.s[k]>0)pairE.s[k]*=2});if(pairE.c.k==='그림자 팔찌 (우)')p.hp+=5;pairE.pair=1;const me=p.eq.find(e=>e.c===c);if(me)me.pair=1;log(`${p.name}: 그림자 팔찌 한 쌍! 두 팔찌 능력치 2배`)}log(`${p.name}: 은신 ${p.stealth}번 쓸 수 있어요`);break;
-  case'desire':if(des==='c'){hurt(p,5,'갈망의 돌','true');log(`${p.name}: 갈망의 돌, 체력 -5 · 카드 2장`);await draw(p,2)}else{hurt(p,15,'갈망의 돌','true');addPend({seat:ix(p),at:S.round+3,ty:'desire',p:ix(p)});log(`${p.name}: 갈망의 돌, 체력 -15 · ${S.round+3}턴에 원하는 전직`)}break;
+  case'desire':if(des==='c'){log(`${p.name}: 갈망의 돌, 카드 2장`);await draw(p,2)}else{hurt(p,15,'갈망의 돌','true');addPend({seat:ix(p),at:S.round+3,ty:'desire',p:ix(p)});log(`${p.name}: 갈망의 돌, 체력 -15 · ${S.round+3}턴에 원하는 전직`)}break;
   case'fort':(p.forts=p.forts||[]).push({c,cap:d.cap,cards:[]});log(`${p.name}: ${d.n} 설치 (카드 ${d.cap}장 보관)`);break;
   case'draw2':await draw(p,2*X);break;case'draw3':await draw(p,3*X);break;case'draw5':await draw(p,5*X);break;
   case'shop':{const pool=p.hand.filter(x=>!x.x);const mx=Math.min(6*X,pool.length);if(!mx){log('상점: 바꿀 카드가 없어요');break}
@@ -1264,7 +1348,7 @@ async function special(p,c,d){let t;const X=p.x2on?2:1;
   case'immune':K3.forEach(k=>{if(p.xa[k]<0)p.xa[k]=0});p.frozen=0;p.bind=0;p.zero=null;cleanseCurse(p);log(`${p.name}: 디버프·빙결·저주 해제`);break;
   case'wipe':t.hand.filter(x=>!x.x).forEach(toGrave);t.hand=t.hand.filter(x=>x.x);log(`${t.name}의 손패 소멸`);break;
   case'super':{const j=await choose('원하는 전직',CARDJOBS.filter(j=>j!==p.job).map(j=>({l:j,s:short({k:'전직:'+j}),v:j})),{noCancel:1});setJob(p,j);break}
-  case'boom':addPend({seat:ix(p),at:S.round+1,ty:'boom',p:ix(p),t:ix(t)});log(`${p.name}: ${t.name}에게 자폭 예약 (1턴 뒤 발동)`);break;
+  case'boom':addPend({seat:ix(p),at:S.round+2,ty:'boom',p:ix(p),t:ix(t)});log(`${p.name}: ${t.name}에게 자폭 예약 (2턴 뒤 발동 · 그 전에 ${p.name}님이 처치되면 무효)`);break;
   case'sjob':setJob(p,d.sj,{h:'✨ 특수 전직!'});break;
   case'draw_sword':{const r=await choose('발검: 무엇을 없앨까요?',[{l:'카드 절반',v:'half'},{l:'스킬 카드 전부',v:'skill'},{l:'특수 카드 3장',v:'sp'}],{noCancel:1});const own=t.hand.filter(x=>!x.x);
    let g=r==='half'?shuffle(own.slice()).slice(0,Math.floor(own.length/2)):r==='skill'?own.filter(x=>D(x).t==='skill'):shuffle(own.filter(x=>D(x).t==='sp')).slice(0,3);g.forEach(x=>{rmHand(t,x);toGrave(x)});log(`${t.name}의 카드 ${g.length}장 제거`);break}
@@ -1753,7 +1837,7 @@ async function fxPick(e){let face;
  fxSay(`${pname(e.p)}: ${e.v}`);
  await fxOverlay(`<div class="fx-box"><div class="fx-h">${esc(pname(e.p))}</div><div class="fx-sub">${e.w==='c'?'캐릭터':'가호'} 카드를 뽑았어요</div><div class="flip"><div class="f0">?</div><div class="f1">${face}</div></div></div>`,1900)}
 async function fxRoulette(e){const L=FIELDS,tgt=Math.max(0,L.indexOf(e.f));FXP.holdF=e.from||null;setBg(FXP.holdF);renderFban(FXP.holdF);
- const o=$('#fxo');o.className='rlbg';o.innerHTML=`<div class="fx-box"><div class="fx-h">${e.re?'🔄 필드 체인지!':'🎡 필드 룰렛'}</div><div class="rl8">${L.map(f=>`<div class="rt" style="background-image:url(bg/${FSLUG[f]}.webp)"><span>${esc(f)}</span></div>`).join('')}</div><div class="fx-res" id="rlres" style="animation:none">&nbsp;</div></div>`;o.hidden=false;
+ const o=$('#fxo');o.className='rlbg';o.innerHTML=`<div class="fx-box"><div class="fx-h">${e.re?'🔄 필드 체인지!':'🎡 필드 룰렛'}</div><div class="rl8">${L.map(f=>`<div class="rt" style="background-image:url(fbg/s/${FSLUG[f]}.webp)"><span>${esc(f)}</span></div>`).join('')}</div><div class="fx-res" id="rlres" style="animation:none">&nbsp;</div></div>`;o.hidden=false;
  const tiles=[...o.querySelectorAll('.rt')];let c=R(8),skip=false;const K=24+(((tgt-c-24)%8)+8)%8;FXP.skip=()=>{skip=true};fxSay('필드 룰렛');
  for(let k=1;k<=K&&!skip;k++){c=(c+1)%8;tiles.forEach((t,i)=>t.classList.toggle('on',i===c));await sleep(45+330*Math.pow(k/K,2.4))}
  FXP.skip=null;tiles.forEach((t,i)=>t.classList.toggle('on',i===tgt));tiles[tgt].classList.add('win');
@@ -1787,7 +1871,20 @@ async function fxOver(){if(!S||!S.over)return;const draw=S.over.win<0;const rows
 /* ---------- 화면 조각 ---------- */
 let bgCur=null;
 /* 필드 그림은 화면 전체가 아니라 게임 테이블 안에만 은은하게 */
-function setBg(f,dim){const slug=f&&FSLUG[f]&&!dim?FSLUG[f]:'';if(slug===bgCur)return;bgCur=slug;const el=$('#fimg');if(!el)return;if(slug){el.style.backgroundImage=`url(bg/${slug}.webp)`;el.classList.add('on')}else el.classList.remove('on')}
+/* 필드마다 움직이는 분위기 효과: 마계 불티, 천계 금빛 가루, 별들의 세계 반짝임·별똥별, 밤의 무덤 도깨비불·안개, 낙원 꽃잎, 지하도시 먼지, 제국 금빛 반짝임, 중립지대 안개 */
+const FAMB={demon:{k:'ember',n:16},underground:{k:'dust',n:14},heaven:{k:'mote',n:16},empire:{k:'gold',n:18},stars:{k:'twk',n:20,sh:2},grave:{k:'wisp',n:9,fog:2,fc:'rgba(185,165,255,.2)'},paradise:{k:'petal',n:14},neutral:{k:'mist',n:10,fog:2,fc:'rgba(190,225,225,.18)'}};
+let bgKey=null,bgFl=0;
+function fAmb(slug,on){const el=$('#fimg .fa');if(!el)return;const a=on&&FAMB[slug];if(!a){el.innerHTML='';el.className='fa';return}
+ el.className='fa k-'+a.k;let h='';const fix=a.k==='twk'||a.k==='gold';
+ for(let i=0;i<a.n;i++){const l=(3+Math.random()*94).toFixed(1),y=(4+Math.random()*90).toFixed(1),s=(.6+Math.random()*.9).toFixed(2),u=fix?(2.2+Math.random()*2.6).toFixed(1):(7+Math.random()*8).toFixed(1),d=(Math.random()*(fix?4:14)).toFixed(1);
+  h+=`<i style="left:${l}%;--y:${y}%;--s:${s};animation-duration:${u}s;animation-delay:-${d}s"></i>`}
+ for(let i=0;i<(a.fog||0);i++)h+=`<b class="fog" style="top:${52+i*24}%;--fogc:${a.fc};animation-delay:-${i*19}s"></b>`;
+ for(let i=0;i<(a.sh||0);i++)h+=`<b class="sh" style="left:${12+i*46}%;top:${6+i*12}%;animation-delay:${2+i*6}s"></b>`;el.innerHTML=h}
+/* 필드 그림은 게임 테이블 둘레(캐릭터들이 있는 화면 위쪽)에만. 그림이 바뀔 때는 두 겹을 겹쳐서 부드럽게 */
+function setBg(f,dim){const slug=f&&FSLUG[f]&&!dim?FSLUG[f]:'';const on=fxOn();const key=slug+'|'+on;if(key===bgKey)return;bgKey=key;const prev=bgCur;bgCur=slug;
+ const el=$('#fimg'),tb=$('#tbl'),fb=$('#fban');if(tb)tb.dataset.f=slug;if(fb)fb.dataset.f=slug;if(!el)return;el.classList.toggle('mv',on);
+ if(slug!==prev){if(slug){const L=el.querySelectorAll('.fl'),url=`fbg/${slug}.webp`;const show=()=>{if(bgCur!==slug)return;const nx=L[bgFl^1],cu=L[bgFl];nx.style.backgroundImage=`url(${url})`;nx.classList.add('on');cu.classList.remove('on');bgFl^=1};const im=new Image();im.onload=show;im.onerror=show;im.src=url;el.classList.add('on')}else el.classList.remove('on')}
+ fAmb(slug,on)}
 let wxCur=null;
 function renderWx(s){const key=s&&fxOn()?s:null;if(key===wxCur)return;wxCur=key;const el=$('#wx');if(!key||!SEASON[key]){el.innerHTML='';el.className='';return}
  el.className='w-'+{'봄':'spring','여름':'summer','가을':'autumn','겨울':'winter'}[key];
@@ -1870,6 +1967,10 @@ function logRows(lines){let last=null;return lines.map(t=>{const m=/^\[(\d+)턴\
 /* ---------- 패치노트 (메인 화면) ---------- */
 /* s: [제목, 항목들, 카드칩 여부]. 카드칩 항목은 [이름, 설명, 종류] */
 const NOTES=[
+ {v:'v8.3',d:'12월 20일',t:'자폭·갈망의 돌, 새 필드 배경, 임시 튜토리얼',sum:'자폭 2턴 뒤 발동·쓴 사람이 처치되면 무효, 갈망의 돌 체력 감소 삭제, 필드 배경 새 그림, 임시 튜토리얼',s:[
+  ['🔧 바뀐 카드',[['자폭','특수 · 1턴 뒤 → 2턴 뒤 발동. 그 전에 자폭을 쓴 사람이 처치되면 바로 무효','sp'],['갈망의 돌','아이템 · 카드 2장 뽑기를 고르면 체력이 줄지 않아요 (전직 선택지는 그대로 체력 -15)','item']],1],
+  ['🎨 화면',['필드 배경을 새로 그렸어요. 필드 카드에 직접 그린 그림을 빛나는 선으로 살리고, 필드마다 하늘·빛·안개를 더했어요','필드가 바뀌면 그림이 부드럽게 바뀌고, 게임 판(테이블) 색도 필드에 맞춰 바뀌어요','필드마다 움직이는 효과가 있어요 (마계 불티, 천계 금빛 가루, 별들의 세계 반짝임과 별똥별, 밤의 무덤 도깨비불, 낙원 꽃잎 등)']],
+  ['📖 튜토리얼 (임시)',['처음 화면의 「연습판으로 배우기」: 봇 2명과 게임을 하면서 화면을 하나씩 짚어 줘요','위쪽 「도움말」: 규칙을 10쪽으로 정리했어요. 게임 중에는 화면 설명도 다시 볼 수 있어요']]]},
  {v:'v8.2',d:'12월 20일',t:'마이너 패치 · 전직 조건, 예약 공격 불발',sum:'모두 전직 뒤 기본 캐릭터 계열 전직 불가, 망나니 처형 확대, 예약 공격 불발, 베텔게우스 체력 -5, 신성력·혼돈 전직 10턴부터',s:[
   ['📏 규칙',['기본 캐릭터에서 모두(누구나) 전직(암살자·폭탄광·솔져·메딕·경찰)으로 전직하면, 그동안에는 원래 기본 캐릭터 계열 전직을 할 수 없어요 (전직 초기화로 기본 캐릭터로 돌아오면 다시 가능)','망나니에게 모두(누구나) 전직 카드도 처형할 수 있어요 (카드 2장)','1턴 뒤 발동하는 공격, 소형 뉴클리어, 자폭, 공포의 화신은 그 전에 대상이 쓰러지면 다른 사람에게 넘어가지 않고 효과 없이 사라져요','혼돈의 힘·신성력을 가진 채 한 번도 전직하지 않았을 때 바로 하는 카오스·세라핌 전직은 10턴부터예요 (퀘스트 전직·마검사는 그대로 8턴부터)']],
   ['🔧 바뀐 카드·직업',[['베텔게우스','미지의 별 전직 · 체력 25 → 20','job'],['자폭','특수 · 그 전에 대상이 쓰러져도 불발','sp']],1]]},
@@ -1922,7 +2023,7 @@ renderNotes();
 let MODE='off',VIEW='home';
 function render(){fxPrime();if(MODE==='off'&&S)save();
  const home=VIEW==='home',game=VIEW==='game'&&!!S;
- $('#lobby').hidden=!home;$('#botset').hidden=!home;$('#setup').hidden=!home;$('#notes').hidden=!home;$('#pbar').hidden=!home;$('#roomv').hidden=VIEW!=='room';$('#board').style.display=game?'block':'none';
+ $('#lobby').hidden=!home;$('#botset').hidden=!home;$('#setup').hidden=!home;$('#notes').hidden=!home;$('#pbar').hidden=!home;{const tb=$('#tutb');if(tb)tb.hidden=!home}$('#roomv').hidden=VIEW!=='room';$('#board').style.display=game?'block':'none';
  $('#bLog').hidden=!game;$('#bEdit').hidden=!(game&&S.phase!=='setup'&&MODE==='off'&&!S.botMode);$('#bNew').textContent=MODE==='on'?'나가기':'새 게임';$('#bNew').hidden=home&&MODE==='off';
  if(!game){setBg('별들의 세계',1);renderWx(null)}
  if(home){renderLobby();$('#stat').innerHTML='';return}
@@ -1953,7 +2054,7 @@ function render(){fxPrime();if(MODE==='off'&&S)save();
 
 /* ---------- 버튼 ---------- */
 function selfLoss(p,c){const d=D(c);if(!d)return 0;if(c.k==='ult')return['소드 마스터','엘프'].includes(c.job)?10:0;
- if(d.fx==='desire')return 5;if((d.t==='item'||d.t==='wpn')&&d.s&&(d.s.h||0)<0&&p.job!=='마왕')return -d.s.h;if(d.fx==='oreo')return 10;return 0}
+ if((d.t==='item'||d.t==='wpn')&&d.s&&(d.s.h||0)<0&&p.job!=='마왕')return -d.s.h;if(d.fx==='oreo')return 10;return 0}
 function warnUse(p,c){const loss=selfLoss(p,c);if(!(loss>0&&p.hp-loss<=0))return Promise.resolve(true);
  const pr=openM(`<h2>⚠️ 쓰면 쓰러져요</h2><p>「${esc(cname(c))}」${kj(cname(c),'을')} 쓰면 체력이 ${esc(p.hp)} → ${esc(p.hp-loss)}${kj(p.hp-loss,'이')} 돼서 쓰러져요. 그래도 쓸까요?</p><div class="row"><button data-c>취소</button><button class="pri" data-ok>그래도 쓰기</button></div>`);
  $('#mb [data-c]').onclick=()=>closeM(false);$('#mb [data-ok]').onclick=()=>closeM(true);return pr}
@@ -2025,7 +2126,7 @@ function botCardScore(p,c){if(c.k==='ult')return c.job==='발키리'?(foes(p).so
  if(d.t==='sp'){const m={turn2:72,absdef:low?60:8,unjob:Math.max(-1,...ujTargets(p).map(q=>ujGain(p,q)))>=40?58:0,tele:0,trapguard:22,multi:p.hand.filter(x=>x!==c&&isT(D(x),'mag')).length>=2?45:5,guard:0,revive:0,immune:(K3.some(k=>p.xa[k]<0)||p.cc||p.erode||p.bf)?50:6,wipe:30,super:80,boom:p.hp<35?55:0,grudge:40,nuke:66,laststand:0,fieldc:Math.max(...FIELDS.filter(f=>f!==S.field).map(f=>fdScore(p,f)))-fdScore(p,S.field)>=5?30:4,x2:p.hand.some(x=>x!==c&&(D(x).dmg||0)>=40)?46:0,sjob:90,crusade:0};return m[d.fx]??30}
  if(isAtk(d)){if(!fs.length&&!S.mons.length)return 0;const dm=d.modes?Math.max(...d.modes.map(x=>x.dmg||0)):(d.dmg||{ram:30,halve:60,oreo:20,bigbang:80,boom:40}[d.fx]||0);if(d.fx==='nuke')return 66;return 45+Math.min(100,dm)/2.5+(d.fx==='bind'||d.fx==='fb'?8:0)}
  if(d.t==='skill'||isT(d,'mag')){const m={weak:46,grave2:40,nofield:fdScore(p,S.field)!==0?28:6,soul:30,steal:46,freeze2:56,backflow:40,mcircle:34,ruby:p.hand.some(x=>x!==c&&isAtk(D(x))&&!why(p,x))?34:14,peek:8,trans:xsum(p)>=20?44:8,desp:xtra(p,'a')>=15?40:6,nobreak:p.hp>70?34:0,rroul:95,frenzy:30,invert:invV(p),jseal:foes(p).some(q=>q.job===q.base&&!jsealed(q))?34:20};return m[d.fx]??30}
- if(d.t==='item'||d.t==='wpn'){const sum=Object.values(d.s||{}).reduce((a,v)=>a+v,0);const m={draw2:46,draw3:50,draw5:54,shop:36,curseUp:p.hand.some(x=>D(x).t==='curse')?44:0,thorn:low?40:30,bda:42,fkill:18,snare:S.round>=4?32:12,core:xsum(p)>=20?44:14,sand:foes(p).length?34:0,fort:12,desire:20,blood:40};return(m[d.fx]??(36+sum/2))+(d.s&&d.s.h>0&&low?20:0)}
+ if(d.t==='item'||d.t==='wpn'){const sum=Object.values(d.s||{}).reduce((a,v)=>a+v,0);const m={draw2:46,draw3:50,draw5:54,shop:36,curseUp:p.hand.some(x=>D(x).t==='curse')?44:0,thorn:low?40:30,bda:42,fkill:18,snare:S.round>=4?32:12,core:xsum(p)>=20?44:14,sand:foes(p).length?34:0,fort:12,desire:44,blood:40};return(m[d.fx]??(36+sum/2))+(d.s&&d.s.h>0&&low?20:0)}
  return 25}
 function botPassScore(p,l){const T=[[/교도소 탈출/,70],[/자가재생/,p.hp<60?28:0],[/바이킹의 혼/,p.hand.some(x=>isAtk(D(x))&&!why(p,x))?50:0],[/살육/,65],[/둔갑술/,70],[/타락의 권능/,62],[/암습/,55],[/결투/,24],[/기력 모으기/,p.job==='소환술사'?(S.acts<=1?26:14):9],[/^소환/,62],[/봉인된 검의 수호자/,100],[/생화학 폭탄 넘기기/,90],[/백신/,(K3.some(k=>p.xa[k]<0)||p.cc||p.erode||p.bf)?50:0],[/마검사로 전직/,76],[/각성/,56],[/심연의 보옥: 승리/,100],[/심연의 보옥: 모든 상대/,80],[/심연의 보옥/,58],[/시간의 신/,26],[/은신/,p.hp<60?44:0],[/에 넣기|에서 꺼내기/,0],[/퀘스트 완료 · 행동 1/,JOB[p.job]&&JOB[p.job].r==='특수 전직'?0:76],[/로 전직/,76]];
  for(const [re,v] of T)if(re.test(l))return v;return 0}
@@ -2090,8 +2191,74 @@ async function botStep(){const s=S.cur,p=cur();if(!p||S.over)return;S.reveal=tru
   else if(mv.t==='person'){BOT.tried.push(mv.key);await runCmd(s,{t:'person',i:mv.i})}
   else await runCmd(s,{t:'draw'})}
  finally{BOTI=null}}
-function botKick(){if(window.AUTO||botT||!S||!BM()||S.over||S.phase==='setup'||busy)return;const p=cur();if(!p||!p.bot)return;
- botT=setTimeout(async()=>{try{await fxIdle()}catch(e){}botT=null;if(!S||!BM()||S.over||busy||!cur().bot)return;act(()=>botStep())},S.phase==='frozen'?450:(P(mySeat())||{}).dead?300:700)}
+function botKick(){if(window.AUTO||window.__tutOn||botT||!S||!BM()||S.over||S.phase==='setup'||busy)return;const p=cur();if(!p||!p.bot)return;
+ botT=setTimeout(async()=>{try{await fxIdle()}catch(e){}botT=null;if(!S||!BM()||S.over||busy||!cur().bot||window.__tutOn)return;act(()=>botStep())},S.phase==='frozen'?450:(P(mySeat())||{}).dead?300:700)}
+/* ---------- 임시 튜토리얼 ---------- */
+function rulePages(){return[
+ {i:'🎯',t:'게임 목표',b:['체력이 0이 되면 탈락해요. 마지막까지 남은 1명이 이겨요.','마지막 사람들이 같은 행동으로 함께 쓰러지면 무승부(공동 1등)예요.','한 화면에서 돌려가며 하기, 봇과 하기, 방 코드로 친구와 온라인 하기 중에서 골라요.']},
+ {i:'🎲',t:'게임 준비',b:['차례 순서는 랜덤으로 정해져요.','각자 뒤집힌 카드에서 캐릭터 카드와 가호 카드를 1장씩 뽑아요. 캐릭터마다 체력·공격·방어·마력과 계열이 달라요.','필드는 룰렛으로 정하고, 이번 판에 나오는 인물도 함께 정해져요.']},
+ {i:'🔁',t:'내 차례에 하는 일',b:['한 차례에 행동은 보통 3번이에요. 카드 뽑기와 카드 쓰기에 1번씩 들어요. 행동 없이 쓰는 카드도 있어요.',`손패는 ${HANDMAX}장까지, 아이템은 ${SLOTMAX}개까지 장착할 수 있어요.`,'할 일을 다 했으면 「턴 넘기기」를 눌러요. 행동이 남아 있어도 넘길 수 있어요.']},
+ {i:'🃏',t:'카드 종류',b:['공격(빨강)·마법(보라): 카드에 적힌 만큼 공격·마력을 써서 상대에게 데미지를 줘요.','스킬(청록): 드래곤 브레스, 칠성진 같은 특별한 기술이에요.','아이템(초록)·무기(갈색): 장착해서 능력치를 올리거나 바로 효과를 내요.','전직(파랑): 직업을 바꿔요. 특수(남색): 턴+2, 절대 방어 같은 특별한 카드예요.','저주(자주): 상대에게 걸어요. 함정(검정): 뽑는 순간 발동해요. 몬스터: 뽑으면 판에 나와요.','보석·광물은 인물에게 가져가서 거래해요. 절대 카드(창세신의 축복, 사신의 부름)는 뽑으면 바로 적용돼요.']},
+ {i:'⚔️',t:'공격과 데미지',b:['공격 카드의 데미지에 캐릭터·전직 보너스가 더해져요.','맞는 사람의 방어 능력치가 데미지를 먼저 막고, 막은 만큼 방어가 줄어요. 남은 데미지가 체력에서 빠져요.',`${PEACE}턴까지는 공격·전직·저주를 할 수 없어요.`,`${PEACE+1}턴부터는 한 번에 줄 수 있는 데미지에 상한이 있어요. ${CAP0}에서 시작해 턴마다 +${CAPUP}, ${CAPFREE}턴부터는 상한이 없어요.`]},
+ {i:'🧙',t:'전직',b:[`전직은 ${PEACE+1}턴부터 할 수 있어요. 기본 캐릭터마다 갈 수 있는 전직 계열이 정해져 있어요.`,'암살자·폭탄광·솔져·메딕·경찰은 누구나 할 수 있는 전직이에요. 이 전직 중에는 원래 캐릭터 계열 전직 카드를 쓸 수 없어요.','전직하면 패시브가 바뀌고, 2턴 뒤부터 그 직업의 전용기를 쓸 수 있어요.','지금 못 쓰는 전직 카드는 행동 1번으로 버리고 1장 뽑을 수 있어요.']},
+ {i:'🌟',t:'특수 전직',b:[`크로노스·카오스·세라핌은 퀘스트를 깨면, 마검사는 조건을 채우면 ${SJ_AT}턴부터 전직할 수 있어요.`,`혼돈의 힘이나 신성력을 가진 채 한 번도 전직하지 않았다면 ${SJ_ST}턴부터 카오스·세라핌으로 바로 전직할 수 있어요.`,`${PEACE+1}턴부터는 달의 밤 함정을 뽑으면 구미호나 웨어울프가 돼요.`,'진행 상황은 내 자리를 누르거나 손패 아래 버튼에서 볼 수 있어요.']},
+ {i:'👹',t:'몬스터·함정·저주',b:[`몬스터는 ${NOMON+1}턴부터 나와요. 정해진 턴마다 공격하고, 공격 카드로 처치할 수 있어요.`,'함정은 뽑는 순간 발동해요. 「함정 방어」 같은 카드로 막을 수 있어요.',`저주는 ${PEACE+1}턴부터 상대에게 걸 수 있어요. 「저주 무효화」로 막을 수 있어요.`]},
+ {i:'🌦️',t:'필드·날씨·인물',b:['필드마다 어떤 계열은 공격·마력이 오르고, 어떤 계열은 내려가요. 「필드 체인지」 카드로 바뀌기도 해요.',`날씨는 ${WXN}턴마다 바뀌고, 계절마다 모두에게 효과가 있어요.`,'인물은 판마다 정해져요. 위쪽 인물 버튼을 누르면 보석·광물 거래처럼 그 인물이 해 주는 일이 나와요.']},
+ {i:'📌',t:'더 알아보기',b:['카드를 누르면 자세한 설명이 나와요.','사람 칸을 누르면 능력치, 장착한 아이템, 패시브를 볼 수 있어요.','바뀐 규칙은 처음 화면의 패치노트에 버전별로 정리돼 있어요.']}]}
+function showRules(i){i=i|0;const L=rulePages(),pg=L[Math.max(0,Math.min(L.length-1,i))],n=L.length,k=L.indexOf(pg);
+ const inGame=VIEW==='game'&&!!S&&S.phase!=='setup'&&!S.over;
+ const html=`<div class="rg"><div class="rgs">규칙 한눈에 보기 · ${k+1} / ${n}</div><div class="rgh"><i aria-hidden="true">${pg.i}</i><h2>${esc(pg.t)}</h2></div><ul>${pg.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  <div class="dots" aria-hidden="true">${L.map((_,j)=>`<b class="${j===k?'on':''}"></b>`).join('')}</div>
+  <div class="row">${inGame?'<button class="gap" data-r="tour">화면 설명 보기</button>':''}<button data-r="p" ${k===0?'disabled':''}>이전</button>${k<n-1?'<button class="pri" data-r="n">다음</button>':''}<button data-r="x">닫기</button></div></div>`;
+ if($('#mo').hidden)openM(html);else $('#mb').innerHTML=html;
+ const B=s=>$(`#mb [data-r="${s}"]`);if(B('p'))B('p').onclick=()=>showRules(k-1);if(B('n'))B('n').onclick=()=>showRules(k+1);B('x').onclick=()=>closeM();if(B('tour'))B('tour').onclick=()=>{closeM();tutStart(false)};
+ const f=B('n')||B('x');if(f)f.focus()}
+$('#bRules').onclick=()=>showRules(0);
+$('#bHelp').onclick=()=>{if(!$('#mo').hidden&&!$('#mb .rg')){toast('지금 열린 창을 먼저 닫아 주세요');return}showRules(0)};
+
+const TUT={i:0,steps:[],watch:null};
+function tutSteps(practice){const me=mySeat();return[
+ {t:practice?'연습판에 오신 걸 환영해요 👋':'화면 설명',d:practice?'봇 2명과 하는 진짜 게임이에요. 화면에서 어디를 보면 되는지 차례대로 짚어 드릴게요. 설명하는 동안 봇은 기다려요.':'게임 화면에서 어디를 보면 되는지 차례대로 짚어 드릴게요.'},
+ {s:'#fban>div:first-child',t:'필드',d:'이번 판의 무대예요. 필드마다 어떤 계열 캐릭터는 공격·마력이 오르고, 어떤 계열은 내려가요. 「필드 체인지」 카드로 바뀌기도 해요.'},
+ {s:'#fban .peace',t:'초반 규칙',d:`${PEACE}턴까지는 공격·전직·저주를 할 수 없어요. ${PEACE+1}턴부터는 한 번에 줄 수 있는 데미지에 상한(${CAP0}, 턴마다 +${CAPUP})이 있고 ${CAPFREE}턴에 풀려요. 몬스터는 ${NOMON+1}턴부터, 특수 전직은 ${SJ_AT}턴부터 나와요.`,opt:1},
+ {s:'#ppl',t:'인물',d:'이번 판에 나온 인물이에요. 누르면 그 인물이 해 주는 일을 볼 수 있어요. 숫자가 붙어 있으면 지금 할 수 있는 거래가 있다는 뜻이에요.',opt:1},
+ {s:'#tbl',t:'게임 판',d:'가운데에 지금 턴, 누구 차례인지, 데미지 상한이 보여요. 둘레의 칸이 사람들이에요. 빨간 숫자가 체력이고 공·방·마는 공격·방어·마력이에요.'},
+ {s:`#pls .pl[data-i="${me}"]`,t:'내 자리',d:'「· 나」가 붙은 칸이 내 캐릭터예요. 사람 칸을 누르면 능력치, 장착한 아이템, 패시브와 전용기를 자세히 볼 수 있어요.',opt:1},
+ {s:'#me .bar',t:'내 차례',d:`남은 행동과 손패 수가 여기에 보여요. 한 차례에 행동은 보통 3번이고, 카드 뽑기와 카드 쓰기에 1번씩 들어요. 손패는 ${HANDMAX}장까지예요.`},
+ {s:'#bDraw',t:'카드 뽑기',d:'행동 1번으로 덱에서 카드 1장을 뽑아요. 함정 카드는 뽑는 순간 바로 발동해요.'},
+ {s:'#hand',t:'손패',d:'카드를 누르면 설명과 쓰기 버튼이 나와요. 공격 카드는 적힌 만큼 공격을, 마법 카드는 마력을 써요. 지금 못 쓰는 카드는 이유가 같이 보여요. 테두리 색이 카드 종류예요.'},
+ {s:'#pass',t:'패시브·특수 버튼',d:'캐릭터와 전직의 패시브, 전용기, 특수 전직 퀘스트 같은 버튼이 여기에 생겨요.',opt:1},
+ {s:'#bEnd',t:'턴 넘기기',d:'할 일을 다 했으면 눌러서 다음 사람에게 넘겨요.'},
+ {s:'#used',t:'최근 쓴 카드',d:'누가 어떤 카드를 썼는지 보여요. 누르면 그 카드 설명을 볼 수 있어요.',opt:1},
+ {s:'#log',t:'게임 기록',d:'무슨 일이 있었는지 최근 것부터 보여요. 위쪽 「기록」을 누르면 전체를 볼 수 있어요.'},
+ {s:'#bHelp',t:'도움말',d:'규칙이 궁금하면 언제든 위쪽 「도움말」을 눌러요. 카드 종류, 공격과 데미지, 전직, 몬스터, 날씨 규칙을 정리해 뒀어요.'},
+ {t:'이제 직접 해 보세요!',d:practice?`${PEACE}턴까지는 공격을 할 수 없으니 카드를 뽑고 아이템을 장착하면서 준비해요. 이 창을 닫으면 봇이 움직이기 시작해요.`:'이 창을 닫으면 게임을 이어 해요.'}]}
+function tutEl(st){if(!st.s)return null;const el=document.querySelector(st.s);if(!el)return null;const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&!el.closest('[hidden]')&&(el.textContent.trim()||el.children.length||el.tagName==='BUTTON')?el:null}
+function tutPlace(){const T=$('#tut');if(!T||T.hidden)return;const st=TUT.steps[TUT.i],el=tutEl(st),sp=$('#tut .tsp'),bx=$('#tut .tbx');const vh=innerHeight,bh=bx.offsetHeight;
+ if(!el){sp.className='tsp none';bx.style.top=Math.max(10,Math.round(vh*.5-bh/2))+'px';return}
+ const r=el.getBoundingClientRect(),pd=6;sp.className='tsp';Object.assign(sp.style,{left:Math.round(r.left-pd)+'px',top:Math.round(r.top-pd)+'px',width:Math.round(r.width+pd*2)+'px',height:Math.round(r.height+pd*2)+'px'});
+ let top=r.bottom+14;if(top+bh>vh-8)top=r.top-bh-14;if(top<8)top=Math.max(8,vh-bh-10);bx.style.top=Math.round(top)+'px'}
+function tutShow(dir){const N=TUT.steps.length;while(TUT.i>=0&&TUT.i<N&&TUT.steps[TUT.i].opt&&!tutEl(TUT.steps[TUT.i]))TUT.i+=dir||1;if(TUT.i<0)TUT.i=0;if(TUT.i>=N){tutEnd();return}
+ const st=TUT.steps[TUT.i],T=$('#tut');T.hidden=false;
+ const seen=TUT.steps.map((s,j)=>j).filter(j=>!TUT.steps[j].opt||tutEl(TUT.steps[j])),pos=seen.indexOf(TUT.i)+1;
+ $('#tut .tst').textContent=`${pos} / ${seen.length}`;$('#tutH').textContent=st.t;$('#tut p').textContent=st.d;
+ const last=TUT.i===N-1;$('#tut [data-t="p"]').disabled=pos<=1;$('#tut [data-t="n"]').textContent=last?(TUT.practice?'시작하기':'닫기'):'다음';$('#tut [data-t="x"]').hidden=last;
+ const el=tutEl(st);if(el){const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-150)el.scrollIntoView({block:r.height>innerHeight*.6?'start':'center',behavior:fxOn()?'smooth':'auto'})}
+ tutPlace();setTimeout(tutPlace,380);setTimeout(tutPlace,800);const nb=$('#tut [data-t="n"]');if(nb)nb.focus({preventScroll:true})}
+function tutStart(practice){if(!S||VIEW!=='game')return;TUT.practice=!!practice;TUT.steps=tutSteps(!!practice);TUT.i=0;window.__tutOn=true;clearTimeout(botT);botT=null;tutShow(1)}
+function tutEnd(){const T=$('#tut');if(T)T.hidden=true;window.__tutOn=false;TUT.practice=false;if(typeof botKick==='function')botKick()}
+$('#tut [data-t="n"]').onclick=()=>{if(TUT.i>=TUT.steps.length-1){tutEnd();return}TUT.i++;tutShow(1)};
+$('#tut [data-t="p"]').onclick=()=>{TUT.i--;tutShow(-1)};
+$('#tut [data-t="x"]').onclick=()=>tutEnd();
+addEventListener('keydown',e=>{if(e.key==='Escape'&&window.__tutOn)tutEnd()});
+addEventListener('scroll',()=>{if(window.__tutOn)tutPlace()},{passive:true});addEventListener('resize',()=>{if(window.__tutOn)tutPlace()});
+/* 연습판: 봇 2명과 시작하고, 내 첫 차례가 오면 화면 설명을 시작 */
+function startTutorial(){const me=cleanName(($('#botMe').value||'').trim()||myName||'나');myName=me;$('#botMe').value=me;$('#myName').value=me;try{localStorage.setItem('cs_name',me)}catch(e){}
+ const names=[me,...BOTN.slice(0,2)];MODE='off';act(async()=>{VIEW='game';await newGame(names,null,names.map((_,i)=>i>0))});
+ toast('연습판을 시작해요. 캐릭터와 가호를 뽑고 나면, 내 첫 차례에 화면 설명이 나와요.');
+ clearInterval(TUT.watch);const t0=Date.now();TUT.watch=setInterval(()=>{if(!S||VIEW!=='game'||!S.botMode||S.over||Date.now()-t0>600000){clearInterval(TUT.watch);return}
+  if(S.phase!=='setup'&&S.cur===mySeat()&&$('#fxo').hidden&&!document.querySelector('#fxl > *')&&$('#mo').hidden&&!busy){clearInterval(TUT.watch);tutStart(true)}},500)}
+$('#bTut').onclick=()=>startTutorial();
 $('#botMe').value=myName;
 $('#bBot').onclick=()=>{const me=cleanName($('#botMe').value.trim()||myName||'나');myName=me;$('#botMe').value=me;$('#myName').value=me;try{localStorage.setItem('cs_name',me)}catch(e){}
  const n=Math.max(2,Math.min(5,+$('#botN').value||3)),names=[me,...BOTN.slice(0,n)];MODE='off';act(async()=>{VIEW='game';await newGame(names,null,names.map((_,i)=>i>0))})};
