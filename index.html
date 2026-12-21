@@ -589,7 +589,7 @@ def('ㅏㅡㅑ','atk',{dmg:5,fixed:1,cost:{},txt:'고정 데미지 5, 비용 없
 def('독구름','atk',{dmg:5,fixed:1,cost:{},all:1,txt:'나를 포함한 전원에게 고정 데미지 5'});
 def('삼천세계','atk',{modes:[{dmg:70,cost:{a:60},l:'70 데미지 (공격 60)'},{dmg:130,cost:{h:65},l:'130 데미지 (체력 65)'}],txt:'둘 중 하나를 골라 써요. ① 70 데미지 (공격 60) ② 130 데미지 (체력 65)'});
 def('반격','atk',{modes:[{dmg:30,cost:{a:20},l:'공격: 30 데미지 (공격 20)'},{stance:1,dmg:0,cost:{a:20},l:'반격 (공격 20)',s:'다음에 맞는 공격 1번의 데미지를 최대 60까지 되돌리고 나는 안 받음'}],txt:'둘 중 하나를 골라 써요. ① 30 데미지 (공격 20) ② 반격: 다음에 맞는 공격 1번을 최대 60까지 되돌리고 나는 안 받음 (공격 20)'});
-def('차지샷','atk',{dmg:20,cost:{},fx:'charge',txt:'20 데미지. 쓸 때 손패를 1장 버릴 때마다 +15 (최대 80)'});
+def('차지샷','atk',{dmg:20,cost:{},fx:'charge',txt:'20 데미지. 쓸 때 손패를 1장 버릴 때마다 +20 (4장까지, 최대 100)'});
 def('뱅!','atk',{dmg:20,cost:{a:30},fx:'bang',txt:'상대의 추가 방어를 20 없애고 20 데미지. 공격 30'});
 [['음파',20,10],['체인 라이트닝',20,10],['리버스 그래비티',20,10],['레이저',20,15],['윈드밀',20,15],['아쿠아 스톰',20,15],['파이어 스톰',25,15],['프로즌',25,20],['쓰나미',30,25],['피닉스 라이징',35,15],['인페르노',35,30],['낙뢰',35,35],['블리자드',40,30],['돌풍',40,35,{delay:1}],['블러드 이클립스',45,40],['화염 폭풍',45,40],['스타 스트림',50,40],['카오스 스피어',50,40,{delay:1}],['메테오',35,50,{aoe:1}],['블루 에로우',60,30,{dM:1}],['다크문',65,50,{hc:5}],['빙하폭풍',70,40,{dM:1}],['이터널 플레임',75,50,{dM:1}],['유성우',85,45,{dM:1}],['다운 폴',90,80],['행성 파괴',110,105,{delay:1}]]
 .forEach(([n,d,m,x])=>{const c={m};if(x&&x.hc)c.h=x.hc;def(n,'mag',Object.assign({dmg:d,cost:c},x||{}))});
@@ -613,11 +613,11 @@ def('사념의 손길','skill',{cost:{m:25},fx:'grave2',txt:'묘지에서 카드
 def('서리감옥','skill',{cost:{m:25},fx:'freeze2',txt:'상대 1명 2턴 빙결. 마력 25'});
 def('프로즌 브레이크','skill',{dmg:35,cost:{m:30},fx:'fb',txt:'35 데미지, 2턴 빙결. 마력 30'});
 def('오레오 폭탄','skill',{cost:{m:30},fx:'oreo',txt:'상대 1명에게 고정 데미지 20, 나도 고정 데미지 10. 마력 30'});
-def('용암 루비','skill',{cost:{m:20},fx:'ruby',txt:'공격 +5, 그리고 2턴간 주는 데미지 +5. 누가 나에게 서리감옥을 쓸 때 쓰면 대신 빙결을 막음 (상대 차례에도). 마력 20'});
+def('용암 루비','skill',{cost:{m:20},fx:'ruby',txt:'공격 +15, 그리고 2턴간 주는 데미지 +5. 누가 나에게 서리감옥을 쓸 때 쓰면 대신 빙결을 막음 (상대 차례에도, 요새·보관함 안에 있어도). 마력 20'});
 def('투시','skill',{cost:{m:20},fx:'peek',txt:'덱 맨 위 10장이나 묘지의 최근 10장을 나만 확인. 마력 20'});
 def('초월','skill',{cost:{m:25},fx:'trans',txt:'공격·방어·마력 중 2개를 골라 3턴간 그 추가 능력치 2배. 마력 25'});
 def('필사즉생','skill',{cost:{m:25},fx:'desp',txt:'3턴간 추가 공격 3배, 대신 방어 0. 마력 25'});
-def('임전무퇴','skill',{fx:'nobreak',txt:'둘 중 하나: 체력 -20 하고 2턴간 원하는 일반 전직, 또는 체력 -40 하고 덱에서 원하는 카드 3장'});
+def('임전무퇴','skill',{fx:'nobreak',nodeck:1,txt:'둘 중 하나: 체력 -20 하고 2턴간 원하는 일반 전직, 또는 체력 -40 하고 덱에서 원하는 카드 3장 (지금은 덱에서 빠짐)'});
 def('러시안 룰렛','skill',{cost:{a:20,m:20},fx:'rroul',nodeck:1,txt:'나에게 걸린 뉴클리어를 50% 확률로 막음. 공격 20, 마력 20 (지금은 덱에서 빠짐)'});
 def('광란','skill',{cost:{m:40},fx:'frenzy',txt:'상대 1명은 1턴간 다른 사람들의 능력치(공격·방어·체력·마력)를 볼 수 없음. 마력 40'});
 /* 아이템 */
@@ -628,7 +628,7 @@ IT('검은 진주',{},{fx:'pearl',txt:'모든 상대 방어 -5, 마력 -10'});IT
 IT('푸른 불꽃',{a:10,m:10});IT('에너제틱 실드',{},{fx:'shield',txt:'받는 데미지를 35만큼 흡수 (여러 장 쓰면 합쳐짐)'});IT('영광의 트로피',{a:10,d:10,m:10,h:10});IT('철갑',{d:25},{req:'hpLow35',txt:'방어 +25. 체력이 35 이상이면 못 씀'});
 IT('메딕의 구급상자',{h:15});IT('재생물약',{},{fx:'regen',txt:'내 차례마다 체력 +5 (5번)'});IT('선풍기',{a:5,d:5,m:5});IT('완벽한 DNA 샘플',{a:25,d:25,m:25},{fx:'dna2',txt:'공격·방어·마력 +25, 주는 데미지 +5'});IT('마나 불꽃',{m:20});IT('구급상자',{h:10},{},2);
 IT('도깨비불',{a:10});IT('광폭화 물약',{a:35,d:-5,m:-5,h:-5});IT('마력 물약',{m:10});IT('가죽 갑옷',{d:10});IT('망령목',{a:15,d:10,h:5});IT('태극기',{},{fx:'flag',txt:'공격·방어·체력·마력에 합쳐서 15를 원하는 대로 나눠 받음'});
-IT('블랙 드래곤 알 후라이',{a:5});IT('잿가루',{a:5});IT('최초의 별',{h:5,m:5},{fx:'star',txt:'체력 +5, 마력 +5, 그리고 원하는 능력치 +5'});IT('고대신의 가호',{a:10,d:10,m:10,h:-10});IT('시간의 수레바퀴',{h:10});IT('사신의 낫',{a:15},{fx:'scythe',txt:'공격 +15. 사신의 부름이 걸려 있으면 대신 사신을 1턴 늦출 수 있음'});IT('선악과',{},{fx:'apple',nodeck:1,txt:'신성력 +3 (지금은 덱에서 빠짐)'});IT('술',{},{fx:'sul',nodeck:1,txt:'혼돈의 힘 +1 (지금은 덱에서 빠짐)'});IT('악의 파편',{a:5,d:5});IT('요새',{},{fx:'fort',cap:5,txt:'설치하면 카드를 5장까지 보관 (설치할 때 행동 1, 넣기·빼기는 행동 안 씀, 파괴 안 됨). 보관한 카드는 모두에게 공개'});IT('카드 보관함',{},{fx:'fort',cap:3,txt:'설치하면 카드를 3장까지 보관 (설치할 때 행동 1, 넣기·빼기는 행동 안 씀, 파괴 안 됨). 보관한 카드는 모두에게 공개'});IT('승전보',{},{fx:'victory',txt:'모든 상대 공격 -5'});IT('그림자 팔찌 (좌)',{d:10,m:10},{fx:'shadow',txt:'방어 +10, 마력 +10. 은신 1번 (내 차례에 쓰면 1턴간 절대 방어). 그림자 팔찌 (우)와 함께 차면 두 팔찌 능력치 2배'});IT('그림자 팔찌 (우)',{a:10,h:5},{fx:'shadow',txt:'공격 +10, 체력 +5. 은신 1번 (내 차례에 쓰면 1턴간 절대 방어). 그림자 팔찌 (좌)와 함께 차면 두 팔찌 능력치 2배'});IT('갈망의 돌',{},{fx:'desire',txt:'둘 중 하나: 카드 2장 뽑기, 또는 체력 -15 하고 3턴 뒤 원하는 전직 (특수 전직 제외)'});IT('파괴된 석판',{},{fx:'slab',txt:'필드에 따라: 천계·제국 마력 +5, 밤의 무덤·마계 공격 +5, 중립지대·지하도시 방어 +5, 낙원·별들의 세계 체력 +5'});
+IT('블랙 드래곤 알 후라이',{a:5});IT('잿가루',{a:5});IT('최초의 별',{h:5,m:5},{fx:'star',txt:'체력 +5, 마력 +5, 그리고 원하는 능력치 +5'});IT('고대신의 가호',{a:10,d:10,m:10,h:-10});IT('시간의 수레바퀴',{h:10});IT('사신의 낫',{a:15},{fx:'scythe',txt:'공격 +15. 사신의 부름이 걸려 있으면 대신 사신을 1턴 늦출 수 있음'});IT('선악과',{},{fx:'apple',nodeck:1,txt:'신성력 +3 (지금은 덱에서 빠짐)'});IT('술',{},{fx:'sul',nodeck:1,txt:'혼돈의 힘 +1 (지금은 덱에서 빠짐)'});IT('악의 파편',{a:5,d:5});IT('요새',{},{fx:'fort',cap:5,txt:'설치하면 카드를 5장까지 보관 (설치할 때 행동 1, 넣기·빼기는 여러 장 한 번에 · 행동 안 씀, 파괴 안 됨). 보관한 카드는 모두에게 공개. 안에 든 순간 이동·저주 무효화·수호천사·최후의 저항·부활·용암 루비도 발동'});IT('카드 보관함',{},{fx:'fort',cap:3,txt:'설치하면 카드를 3장까지 보관 (설치할 때 행동 1, 넣기·빼기는 여러 장 한 번에 · 행동 안 씀, 파괴 안 됨). 보관한 카드는 모두에게 공개. 안에 든 순간 이동·저주 무효화·수호천사·최후의 저항·부활·용암 루비도 발동'});IT('승전보',{},{fx:'victory',txt:'모든 상대 공격 -5'});IT('그림자 팔찌 (좌)',{d:10,m:10},{fx:'shadow',txt:'방어 +10, 마력 +10. 은신 1번 (내 차례에 쓰면 1턴간 절대 방어). 그림자 팔찌 (우)와 함께 차면 두 팔찌 능력치 2배'});IT('그림자 팔찌 (우)',{a:10,h:5},{fx:'shadow',txt:'공격 +10, 체력 +5. 은신 1번 (내 차례에 쓰면 1턴간 절대 방어). 그림자 팔찌 (좌)와 함께 차면 두 팔찌 능력치 2배'});IT('갈망의 돌',{},{fx:'desire',txt:'둘 중 하나: 카드 2장 뽑기, 또는 체력 -15 하고 3턴 뒤 원하는 전직 (특수 전직 제외)'});IT('파괴된 석판',{},{fx:'slab',txt:'필드에 따라: 천계·제국 마력 +5, 밤의 무덤·마계 공격 +5, 중립지대·지하도시 방어 +5, 낙원·별들의 세계 체력 +5'});
 IT('덫',{},{fx:'snare',txt:'설치해 두면 몬스터가 나올 때 자동으로 1번 발동: 그 몬스터의 등장 공격을 막고 몬스터에게 20 데미지. 발동하면 사라짐'});IT('상점',{},{fx:'shop',free:1,txt:'손패를 원하는 만큼(최대 6장) 버리고 그만큼 덱에서 뽑기 (행동 안 씀)'});
 IT('저주 강화',{},{fx:'curseUp',txt:'다음에 쓰는 저주 카드 1장의 효과가 2배'});IT('저주 무효화',{},{react:'curse',txt:'저주에 걸릴 때 쓰면 그 저주를 막음 (상대 차례에도). 저주 카드와 함께 묘지로'},2);
 IT('가시갑옷',{d:10},{fx:'thorn',txt:'방어 +10, 그리고 3턴간 받는 데미지 50% 감소 (방어로 막고 남은 데미지의 절반을 줄임, 고정 데미지는 그대로)'});IT('블랙 드래곤 아머',{d:10},{fx:'bda',txt:'방어 +10, 그리고 다음 공격 1번을 완전히 막음 (절대 방어 1번)'});
@@ -660,7 +660,7 @@ def('악마','mon',{hp:25,every:3,txt:'체력 25. 나올 때는 모두를, 그 �
 def('창세신의 축복','abs',{txt:'뽑은 턴에 바로 공격 +10, 1턴 뒤 마력 +10, 2턴 뒤 방어 +10, 3턴 뒤 체력 +10 (기본 능력치). 어떤 카드 효과도 받지 않음'});def('사신의 부름','abs',{txt:'뽑자마자 걸림. 3턴 뒤 죽음. 사신의 낫(1턴 늦춤) 말고는 어떤 카드로도 막을 수 없음'});
 /* 저주: 스킬처럼 대상을 정해 쓰고 한 번 쓰면 사라짐 (행동 1, 비용 없음). 디버프 판정이라 백신·절대 면역으로 풀고, 저주 무효화·순간 이동으로 막음 */
 const CU=(n,fx,txt,o={})=>def(n,'curse',Object.assign({fx,txt},o));
-CU('고대의 저주 - 파괴','c_dest','상대 1명에게 고정 데미지 10');CU('고대의 저주 - 혼돈','c_chaos','나를 포함한 모두의 행동 수가 2가 됨 (게임 끝까지)',{noT:1});CU('고대의 저주 - 봉인','c_seal','상대 1명 3턴 빙결');
+CU('고대의 저주 - 파괴','c_dest','상대 1명에게 고정 데미지 10');CU('고대의 저주 - 혼돈','c_chaos','상대 1명의 행동 수를 2로 고정 (게임 끝까지, 저주 강화로 2배면 1)');CU('고대의 저주 - 봉인','c_seal','상대 1명 3턴 빙결');
 CU('심연의 저주 - 침식','c_erode','3턴간 상대 1명이 자기 차례가 끝날 때마다 손패 1장을 랜덤으로 버림');CU('심연의 저주 - 전염','c_plague','상대 1명에게 걸림. 걸린 사람은 자기 차례가 시작될 때 손패 2장을 잃고, 저주는 랜덤한 사람(그 사람 포함)에게 옮겨감 (3번). 겹쳐 걸 수 있음');
 /* 전직 카드 */
 CARDJOBS.forEach(j=>def('전직:'+j,'job',{n:j,job:j}));
@@ -729,6 +729,11 @@ function valkGrave(){if(!S||!S.players)return;for(const q of S.players){if(q.dea
  if(q.soul>=3){q.soul=0;q.ein=(q.ein||0)+1;log(`🪽 ${q.name}: 영혼 3개로 에인헤랴르 소환! (에인헤랴르 ${q.ein}명)`);fx('note',{p:ix(q),l:`🪽 에인헤랴르 소환! (${q.ein}명)`})}else log(`${q.name}: 영혼의 인도자, 영혼 ${q.soul}/3`)}}
 function rmHand(p,c){const i=p.hand.indexOf(c);if(i>=0)p.hand.splice(i,1)}
 function hasN(p,n){return p.hand.find(c=>cname(c)===n)}
+/* 대응·자동 발동 카드는 손패에 없어도 요새·카드 보관함 안에 있으면 씀 (손패에 있는 것부터) */
+function fortOf(p,c){return(p.forts||[]).find(f=>f.cards.includes(c))||null}
+function hasR(p,n){const h=hasN(p,n);if(h)return h;for(const f of p.forts||[]){const c=f.cards.find(x=>cname(x)===n);if(c)return c}return null}
+function rmAny(p,c){const i=p.hand.indexOf(c);if(i>=0){p.hand.splice(i,1);return}const f=fortOf(p,c);if(f)f.cards.splice(f.cards.indexOf(c),1)}
+function fromF(p,c){const f=fortOf(p,c);return f?` (${cname(f.c)}에 있던 카드)`:''}
 function regen(p){K3.forEach(k=>p.cur[k]=maxS(p,k))}
 function addPend(o){S.pend.push(o)}
 function ord(){if(!S)return[];if(!Array.isArray(S.order)||S.order.length!==S.players.length)S.order=S.players.map((_,i)=>i);return S.order}
@@ -753,8 +758,9 @@ function showLocal(sp){
   $('#mb').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(done)return;done=true;b.classList.add('flip');setTimeout(()=>closeM(+b.dataset.i),200)});return pr}
  if(sp.k==='c'){const pr=openM(`<h2>${esc(sp.title)}</h2>${sp.text?`<p>${esc(sp.text)}</p>`:''}<div class="opts">${sp.opts.map((x,i)=>`<button data-i="${i}" ${x.dis?'disabled':''}>${esc(x.l)}${x.s?`<small>${esc(x.s)}</small>`:''}</button>`).join('')}</div>${sp.noCancel?'':'<div class="row"><button data-c>취소</button></div>'}`);
   $('#mb').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>closeM(+b.dataset.i));const c=$('#mb [data-c]');if(c)c.onclick=()=>closeM(null);return pr}
- if(sp.k==='p'){const sel=new Set(),n=sp.n;const pr=openM(`<h2>${esc(sp.title)}</h2><p>${esc(n)}장 고르세요.</p><div class="grid">${sp.cards.map(c=>cardHTML(c)).join('')}</div><div class="row">${sp.noCancel?'':'<button data-c>취소</button>'}<button class="pri" data-ok ${n?'disabled':''}>확인</button></div>`);
-  const okb=$('#mb [data-ok]');$('#mb').querySelectorAll('.cd').forEach(b=>b.onclick=()=>{const u=+b.dataset.u;if(sel.has(u)){sel.delete(u);b.classList.remove('sel')}else if(sel.size<n){sel.add(u);b.classList.add('sel')}okb.disabled=sel.size!==n});
+ if(sp.k==='p'){const sel=new Set(),n=sp.n,mn=sp.min!=null&&sp.min<n?sp.min:n,multi=mn<n;const pr=openM(`<h2>${esc(sp.title)}</h2><p>${multi?`${mn===1?'':esc(mn)+'장부터 '}최대 ${esc(n)}장까지 한 번에 고를 수 있어요.`:`${esc(n)}장 고르세요.`}</p><div class="grid">${sp.cards.map(c=>cardHTML(c)).join('')}</div><div class="row">${multi&&n>1?'<button data-all>모두 고르기</button>':''}${sp.noCancel?'':'<button data-c>취소</button>'}<button class="pri" data-ok ${n?'disabled':''}>확인</button></div>`);
+  const okb=$('#mb [data-ok]'),upd=()=>{okb.disabled=sel.size<mn||sel.size>n;if(multi)okb.textContent=sel.size?`확인 (${sel.size}장)`:'확인'};$('#mb').querySelectorAll('.cd').forEach(b=>b.onclick=()=>{const u=+b.dataset.u;if(sel.has(u)){sel.delete(u);b.classList.remove('sel')}else if(sel.size<n){sel.add(u);b.classList.add('sel')}upd()});
+  const ab=$('#mb [data-all]');if(ab)ab.onclick=()=>{$('#mb').querySelectorAll('.cd').forEach(b=>{const u=+b.dataset.u;if(!sel.has(u)&&sel.size<n){sel.add(u);b.classList.add('sel')}});upd()};
   okb.onclick=()=>closeM([...sel]);const c=$('#mb [data-c]');if(c)c.onclick=()=>closeM(null);return pr}
  if(sp.k==='f'){const pr=openM(`<h2>${esc(sp.title)}</h2>${sp.text?`<p>${esc(sp.text)}</p>`:''}<div class="frm">${sp.fields.map(f=>`<label>${esc(f.l)}<input type="number" min="0" ${f.max!=null?`max="${esc(f.max)}"`:''} data-k="${esc(f.k)}" value="${esc(f.v??0)}"></label>`).join('')}</div><p id="fmsg" style="color:var(--hp)"></p><div class="row"><button data-c>취소</button><button class="pri" data-ok>확인</button></div>`);
   $('#mb [data-c]').onclick=()=>closeM(null);
@@ -765,7 +771,7 @@ function defAns(sp){if(sp.k==='h')return R(Math.max(1,sp.n|0));if(sp.k==='c'){if
 function validAns(sp,v){
  if(sp.k==='h')return Number.isInteger(v)&&v>=0&&v<sp.n?v:defAns(sp);
  if(sp.k==='c'){if(v===null&&!sp.noCancel)return null;return Number.isInteger(v)&&v>=0&&v<sp.opts.length&&!sp.opts[v].dis?v:defAns(sp)}
- if(sp.k==='p'){if(v===null&&!sp.noCancel)return null;const ok=new Set(sp.cards.map(c=>c.u));return Array.isArray(v)&&v.length===sp.n&&new Set(v).size===v.length&&v.every(u=>ok.has(u))?v:defAns(sp)}
+ if(sp.k==='p'){if(v===null&&!sp.noCancel)return null;const ok=new Set(sp.cards.map(c=>c.u)),mn=sp.min!=null&&sp.min<sp.n?sp.min:sp.n;return Array.isArray(v)&&v.length>=mn&&v.length<=sp.n&&new Set(v).size===v.length&&v.every(u=>ok.has(u))?v:defAns(sp)}
  if(sp.k==='f'){if(!v||typeof v!=='object')return null;const r={};sp.fields.forEach(f=>r[f.k]=Math.floor(+v[f.k]||0));return formBad(sp,r)?null:r}
  return true}
 function autoAns(sp){if(sp.k==='h')return R(Math.max(1,sp.n|0));if(sp.k==='c'){const ok=sp.opts.map((x,i)=>x.dis?-1:i).filter(i=>i>=0);return ok.length?ok[R(ok.length)]:null}
@@ -781,7 +787,7 @@ async function ask(sp,who){if(window.AUTO)return window.BOTAI?botAns(sp,who==nul
 async function choose(title,opts,o={}){const sp={k:'c',title:String(title),text:o.text?String(o.text):'',opts:opts.map(x=>({l:String(x.l),s:x.s?String(x.s):'',dis:!!x.dis})),noCancel:!!o.noCancel,def:o.def??null};
  Object.defineProperty(sp,'_v',{value:opts.map(x=>x.v),enumerable:false});if(o.meta)Object.defineProperty(sp,'_m',{value:o.meta,enumerable:false});
  const i=await ask(sp,o.who??(S?S.cur:null));return i==null||!opts[i]?null:opts[i].v}
-async function pickCards(title,cards,n,o={}){if(n<=0)return[];const sp={k:'p',title:String(title),cards:cards.map(c=>({u:c.u,k:c.k,job:c.job??null,ready:c.ready??null})),n,noCancel:!!o.noCancel};return ask(sp,o.who??(S?S.cur:null))}
+async function pickCards(title,cards,n,o={}){if(n<=0)return[];const sp={k:'p',title:String(title),cards:cards.map(c=>({u:c.u,k:c.k,job:c.job??null,ready:c.ready??null})),n,noCancel:!!o.noCancel};if(o.min!=null&&o.min<n)sp.min=Math.max(1,o.min|0);return ask(sp,o.who??(S?S.cur:null))}
 async function form(title,fields,o={}){const sp={k:'f',title:String(title),text:o.text?String(o.text):'',fields:fields.map(f=>({k:f.k,l:f.l,max:f.max??null,v:f.v??0})),total:o.total??null,exact:o.exact??null};return ask(sp,o.who??(S?S.cur:null))}
 async function info(title,text,o={}){return ask({k:'i',title:String(title),text:String(text)},o.who??(S?S.cur:null))}
 
@@ -867,12 +873,12 @@ function dmgTo(t,dmg,o={}){if(t.dead)return 0;qSync();const atk=o.kind!=='true';
 
 /* 대응 카드 묻기 */
 async function reactTo(src,t,d,label){if(t.dead||t.frozen>0||src===t)return'ok';
- const opts=[];const tele=hasN(t,'순간 이동');if(tele)opts.push({l:'순간 이동',s:'이 카드 효과를 무시',v:'tele'});
- const cn=d.curse?hasN(t,'저주 무효화'):null;if(cn)opts.push({l:'저주 무효화',s:'이 저주를 막음',v:'curseNo'});
+ const opts=[];const tele=hasR(t,'순간 이동');if(tele)opts.push({l:'순간 이동'+fromF(t,tele),s:'이 카드 효과를 무시',v:'tele'});
+ const cn=d.curse?hasR(t,'저주 무효화'):null;if(cn)opts.push({l:'저주 무효화'+fromF(t,cn),s:'이 저주를 막음',v:'curseNo'});
  if(!opts.length)return'ok';opts.push({l:'그냥 받기',v:'ok'});
  const r=await choose(`${t.name}님, 대응할까요?`,opts,{noCancel:1,who:ix(t),def:opts.length-1,meta:{dmg:d.dmg||0,curse:!!d.curse,src:ix(src)},text:`${src.name}님이 「${label}」${kj(label,'으로')} ${t.name}님을 노려요.`+(MODE==='on'||S.botMode?'':' 다른 분은 잠깐 화면을 보지 마세요.')});
- if(r==='tele'){rmHand(t,tele);toGrave(tele);log(`${t.name}: 순간 이동으로 ${label} 무시`);useFx(t,tele.k,null,src.name,'');return'tele'}
- if(r==='curseNo'){rmHand(t,cn);toGrave(cn);log(`${t.name}: 저주 무효화로 「${label}」${kj(label,'을')} 막음`);useFx(t,cn.k,null,src.name,'');return'tele'}
+ if(r==='tele'){const fw=fromF(t,tele);rmAny(t,tele);toGrave(tele);log(`${t.name}: 순간 이동으로 ${label} 무시${fw}`);useFx(t,tele.k,null,src.name,'');return'tele'}
+ if(r==='curseNo'){const fw=fromF(t,cn);rmAny(t,cn);toGrave(cn);log(`${t.name}: 저주 무효화로 「${label}」${kj(label,'을')} 막음${fw}`);useFx(t,cn.k,null,src.name,'');return'tele'}
  return'ok'}
 async function strike(p,ref,base,d,o={}){/* ref: {p:idx}|{m:id} */
  if(ref.m!=null){const m=S.mons.find(x=>x.id===ref.m);if(!m)return;const dmg=o.fixed?base:base+gv(p,null,d);hitMon(m,dmg,p);return}
@@ -892,10 +898,10 @@ function deaths(){let any=false;
   if(p.reaper){die(p);any=true;continue}
   if(p.absGuard>0){p.absGuard--;p.hp=p.hpPre>0?p.hpPre:1;log(`${p.name}: 창세신의 축복 · 무료 수호천사로 되살아남 (체력 ${p.hp})`);fx('note',{p:ix(p),l:'✨ 창세신의 축복! 수호천사로 되살아남'});continue}
   if(p.assUntil&&S.round<p.assUntil){p.hp=1;log(`${p.name}: 암습 전이라 체력 1로 버팀`);fx('note',{p:ix(p),l:'🗡️ 암습으로 체력 1로 버팀'});continue}
-  let c=hasN(p,'수호천사');if(c){rmHand(p,c);toGrave(c);p.hp=p.hpPre>0?p.hpPre:1;log(`${p.name}: 수호천사로 되살아남 (체력 ${p.hp})`);useFx(p,c.k,null,'','');continue}
-  c=hasN(p,'최후의 저항');if(c){rmHand(p,c);toGrave(c);p.hp=1;log(`${p.name}: 최후의 저항으로 체력 1`);useFx(p,c.k,null,'','');continue}
+  let c=hasR(p,'수호천사');if(c){const fw=fromF(p,c);rmAny(p,c);toGrave(c);p.hp=p.hpPre>0?p.hpPre:1;log(`${p.name}: 수호천사로 되살아남 (체력 ${p.hp})${fw}`);useFx(p,c.k,null,'','');continue}
+  c=hasR(p,'최후의 저항');if(c){const fw=fromF(p,c);rmAny(p,c);toGrave(c);p.hp=1;log(`${p.name}: 최후의 저항으로 체력 1${fw}`);useFx(p,c.k,null,'','');continue}
   if(p.job==='메딕'&&!p.medRev){p.medRev=true;p.hp=15;p.frozen+=1;log(`${p.name}: 자가재생으로 체력 15 부활, 1턴 빙결`);fx('note',{p:ix(p),l:'💉 자가재생! 체력 15로 부활'});continue}
-  c=hasN(p,'부활');if(c){rmHand(p,c);toGrave(c);p.eq.forEach(e=>toGrave(e.c));p.eq=[];p.xa={a:0,d:0,m:0};p.ov=null;p.job=p.base;p.jh=[];p.ult=null;if(p.mado){p.mado=false;p.gvB-=10}p.dsUntil=0;p.swp=null;regen(p);p.hp=JOB[p.base].h+fd(p,'h')+gB(p,'h');p.noArrest=true;log(`${p.name}: 부활 (기본 캐릭터 ${p.base})`);useFx(p,c.k,null,'','');continue}
+  c=hasR(p,'부활');if(c){const fw=fromF(p,c);if(fw)log(`${p.name}: 부활${fw}`);rmAny(p,c);toGrave(c);p.eq.forEach(e=>toGrave(e.c));p.eq=[];p.xa={a:0,d:0,m:0};p.ov=null;p.job=p.base;p.jh=[];p.ult=null;if(p.mado){p.mado=false;p.gvB-=10}p.dsUntil=0;p.swp=null;regen(p);p.hp=JOB[p.base].h+fd(p,'h')+gB(p,'h');p.noArrest=true;log(`${p.name}: 부활 (기본 캐릭터 ${p.base})`);useFx(p,c.k,null,'','');continue}
   die(p);any=true}
  return any}
 function die(p){const kb=p.lastBy!=null&&p.lastBy>=0?P(p.lastBy):null;if(kb&&kb!==p&&!kb.dead&&kb.dsUntil&&S.round<=kb.dsUntil)kb.dsKill=true;p.dead=true;p.batch=S.batch;p.dOrder=++S.dc;fx('death',{p:ix(p),by:p.lastBy!=null&&p.lastBy>=0?p.lastBy:-1});
@@ -987,9 +993,9 @@ async function trap(p,c){const d=D(c);toGrave(c);fx('trap',{p:ix(p),k:c.k});
  if(p.crusade){log(`${p.name}: 최후의 성전으로 함정 「${d.n}」 무시`);fxB(p,'함정 무시 (최후의 성전)');return}
  if(p.tguard>0){p.tguard--;log(`${p.name}: 함정 방어로 「${d.n}」 막음 (남은 ${p.tguard}번)`);fxB(p,`함정 방어 (남은 ${p.tguard}번)`);return}
  if(d.n==='모기'&&p.fkill){log(`${p.name}: 에프킬라 덕분에 모기에 물리지 않음`);fx('note',{p:ix(p),l:'🦟 에프킬라로 모기 퇴치'});return}
- const tl=hasN(p,'순간 이동');
- if(tl){const r=await choose(`${p.name}님, 「${d.n}」${kj(d.n,'을')} 막을까요?`,[{l:'순간 이동 사용',v:tl},{l:'그냥 받기',v:0}],{noCancel:1,who:ix(p),text:d.txt});
-  if(r){rmHand(p,r);toGrave(r);log(`${p.name}: ${cname(r)}${kj(cname(r),'으로')} 함정 무시`);useFx(p,r.k,null,'함정 무시','');return}}
+ const tl=hasR(p,'순간 이동');
+ if(tl){const r=await choose(`${p.name}님, 「${d.n}」${kj(d.n,'을')} 막을까요?`,[{l:'순간 이동 사용'+fromF(p,tl),v:tl},{l:'그냥 받기',v:0}],{noCancel:1,who:ix(p),text:d.txt});
+  if(r){const fw=fromF(p,r);rmAny(p,r);toGrave(r);log(`${p.name}: ${cname(r)}${kj(cname(r),'으로')} 함정 무시${fw}`);useFx(p,r.k,null,'함정 무시','');return}}
  switch(d.n){
  case'지진':for(const q of alive()){const g=await pickRand(q,q.hand,2,`${q.name}: 지진으로 삭제할 카드`);g.forEach(x=>{rmHand(q,x);toGrave(x)});}log('지진: 모두 카드 2장 삭제');break;
  case'푸른 달의 밤':if(peace()){log(`🌙 ${PEACE}턴까지는 전직할 수 없어서 푸른 달의 밤이 그냥 지나갔어요`);break}if(jsealed(p)){log(`${p.name}: 전직 봉인으로 구미호 전직을 막음`);break}setJob(p,'구미호',{noUlt:1,h:'🌙 푸른 달의 밤!'});break;
@@ -1226,7 +1232,7 @@ async function attackCard(p,c,d,multiMag){let dmg=d.dmg,cost=d.cost||{},label=d.
  if(d.fx==='ram'){const max=Math.max(0,Math.ceil(p.hp/5)-1);const r=await form('람쥐썬더',[{k:'n',l:'몇 번 쓸까요? (체력 5씩)',max,v:1}]);if(!r||!r.n)return false;dmg=10*r.n;cost={h:5*r.n};label=`람쥐썬더 x${r.n}`}
  if(d.fx==='halve'){const r=await choose('일도양단 비용',[{l:'공격 55',v:'a',dis:capAvail(p,'a')<55},{l:'마력 55',v:'m',dis:capAvail(p,'m')<55}]);if(!r)return false;cost={[r]:55}}
  if(d.fx==='bigbang'){const r=await form('빅뱅',[{k:'a',l:'공격 쓰기',max:Math.max(0,avail(p,'a'))},{k:'m',l:'마력 쓰기',max:Math.max(0,avail(p,'m'))}],{text:'쓴 만큼 데미지가 들어가요 (합쳐서 최대 100).',total:100});if(!r)return false;cost={a:r.a,m:r.m};dmg=Math.min(100,r.a+r.m)}
- let chU=null;if(d.fx==='charge'){const pool=p.hand.filter(x=>x!==c&&!x.x);const mx=Math.min(4,pool.length);const n=await choose('차지샷: 손패 몇 장을 버릴까요?',Array.from({length:mx+1},(_,i)=>({l:i?`${i}장 버리기 → ${20+15*i} 데미지`:'안 버리기 → 20 데미지',v:i})));if(n==null)return false;if(n>0){chU=await pickCards(`차지샷: 버릴 카드 ${n}장`,pool,n);if(!chU||chU.length!==n)return false}dmg=20+15*n;label=n?`차지샷 (+${n}장)`:d.n}
+ let chU=null;if(d.fx==='charge'){const pool=p.hand.filter(x=>x!==c&&!x.x);const mx=Math.min(4,pool.length);const n=await choose('차지샷: 손패 몇 장을 버릴까요?',Array.from({length:mx+1},(_,i)=>({l:i?`${i}장 버리기 → ${20+20*i} 데미지`:'안 버리기 → 20 데미지',v:i})));if(n==null)return false;if(n>0){chU=await pickCards(`차지샷: 버릴 카드 ${n}장`,pool,n);if(!chU||chU.length!==n)return false}dmg=20+20*n;label=n?`차지샷 (+${n}장)`:d.n}
  let xo=null;if(d.fx==='nobreak'){xo=await choose('임전무퇴',[{l:'체력 -20 · 2턴간 원하는 일반 전직'+(peace()?` (${PEACE+1}턴부터)`:jsealed(p)?' (전직 봉인)':''),v:'j',dis:p.hp<=20||jsealed(p)||peace()},{l:'체력 -40 · 덱에서 원하는 카드 3장',v:'c',dis:p.hp<=40||!S.deck.some(okPick)}]);if(!xo)return false;cost={h:xo==='j'?20:40}}
  if(d.fx==='nofield'){const n3=3*(p.x2on?2:1);xo=await choose('칠성진',[{l:'필드 효과 끄기',s:`${n3}턴간 필드 효과 없음`,v:'off'},{l:'필드 효과 2배',s:`${n3}턴간 필드 효과 2배 (+5는 +10, -5는 -10)`,v:'x2'}]);if(!xo)return false}
  if(d.fx==='trans'){xo=await choose('초월: 2배로 만들 능력치 2개',[['a','d'],['a','m'],['d','m']].map(ks=>({l:ks.map(k=>KN[k]).join('·'),s:ks.map(k=>`${KN[k]} 추가 ${xtra(p,k)}`).join(', '),v:ks})));if(!xo)return false}
@@ -1256,8 +1262,8 @@ async function attackCard(p,c,d,multiMag){let dmg=d.dmg,cost=d.cost||{},label=d.
   case'halve':{const t=P(ref.p);if((await reactTo(p,t,{},label))==='tele')return true;hurt(t,t.hp-Math.ceil(t.hp/(2*X)),label,'skill',p);log(`${t.name} 체력 ${X>1?'4분의 1':'절반'} → ${t.hp}`);return true}
   case'steal':{const t=P(ref.p);if((await reactTo(p,t,{},label))==='tele')return true;const g=await pickRand(p,t.hand.filter(x=>!x.x),2*X,`${t.name}의 카드 고르기`);g.forEach(x=>{rmHand(t,x);p.hand.push(x)});log(`${t.name}의 카드 ${g.length}장을 가져옴`);return true}
   case'freeze2':{const t=P(ref.p);if((await reactTo(p,t,{},label))==='tele')return true;
-   const rb=hasN(t,'용암 루비');if(rb&&!t.dead&&t.frozen<=0&&capAvail(t,'m')>=20){const r=await choose(`${t.name}님, 용암 루비로 서리감옥을 녹일까요?`,[{l:'용암 루비 사용 (마력 20)',s:'빙결을 막음',v:1},{l:'그냥 받기',v:0}],{noCancel:1,who:ix(t)});
-    if(r){rmHand(t,rb);toGrave(rb);payStat(t,'m',20);log(`${t.name}: 용암 루비로 서리감옥을 녹임`);useFx(t,rb.k,null,p.name,'서리감옥 해제');return true}}
+   const rb=hasR(t,'용암 루비');if(rb&&!t.dead&&t.frozen<=0&&capAvail(t,'m')>=20){const r=await choose(`${t.name}님, 용암 루비로 서리감옥을 녹일까요?`,[{l:'용암 루비 사용 (마력 20)'+fromF(t,rb),s:'빙결을 막음',v:1},{l:'그냥 받기',v:0}],{noCancel:1,who:ix(t)});
+    if(r){rmAny(t,rb);toGrave(rb);payStat(t,'m',20);log(`${t.name}: 용암 루비로 서리감옥을 녹임`);useFx(t,rb.k,null,p.name,'서리감옥 해제');return true}}
    frz(t,2*X);return true}
   case'oreo':{if(ref.m!=null){hitMon(S.mons.find(m=>m.id===ref.m),20*X,p)}else{const t=P(ref.p);if((await reactTo(p,t,{},label))!=='tele')dmgTo(t,20*X,{src:p,fixed:1,kind:'skill',why:label})}dmgTo(p,10,{fixed:1,kind:'true',why:'오레오 폭탄 반동'});return true}
   case'fb':{const r=await strike(p,ref,dmg,d,{label});if(ref.p!=null&&hitOK(r)&&!P(ref.p).dead)frz(P(ref.p),2*X);return true}
@@ -1265,7 +1271,7 @@ async function attackCard(p,c,d,multiMag){let dmg=d.dmg,cost=d.cost||{},label=d.
   case'backflow':{const t=P(ref.p);if(magBlock(p,t,label))return true;if((await reactTo(p,t,{},label))==='tele')return true;if(t.crusade){log(`${t.name}: 최후의 성전으로 역류 무시`);return true}
    t.bf=(t.bf||0)+X;t.bfSrc=ix(p);addPend({seat:ix(t),at:tAt(t,2),ty:'bfEnd',p:ix(t),n:X});log(`${t.name}: 역류! 2턴간 마력 15를 쓸 때마다 고정 데미지 ${5*t.bf}`);fx('note',{p:ix(t),l:'🌊 역류! 마력을 쓰면 데미지'});return true}
   case'mcircle':p.mcircle=(p.mcircle||0)+X;log(`${p.name}: 마법 무효화 서클 설치 (마법 카드 ${p.mcircle}장 무시)`);return true;
-  case'ruby':p.xa.a+=5*X;p.rubyD=Math.max(p.rubyD||0,tAt(p,2*X));log(`${p.name}: 용암 루비, 공격 +${5*X} · ${2*X}턴간 주는 데미지 +5`);fx('note',{p:ix(p),l:`🔥 용암 루비! ${2*X}턴간 주는 데미지 +5`});return true;
+  case'ruby':p.xa.a+=15*X;p.rubyD=Math.max(p.rubyD||0,tAt(p,2*X));log(`${p.name}: 용암 루비, 공격 +${15*X} · ${2*X}턴간 주는 데미지 +5`);fx('note',{p:ix(p),l:`🔥 용암 루비! ${2*X}턴간 주는 데미지 +5`});return true;
   case'peek':{const src=xo==='deck'?S.deck.slice(-10*X).reverse():S.grave.slice(-10*X).reverse();log(`${p.name}: 투시로 ${xo==='deck'?'덱 맨 위':'묘지'} ${src.length}장을 확인`);
    await choose(`투시: ${xo==='deck'?'덱 맨 위부터':'묘지 최근 순'} ${src.length}장`,[...src.map(x=>({l:cname(x),s:short(x),v:0,dis:true})),{l:'확인',v:1}],{noCancel:1,who:ix(p)});return true}
   case'trans':{const add={};xo.forEach(k=>{add[k]=xtra(p,k)*(X>1?3:1);p.xa[k]+=add[k]});addPend({seat:ix(p),at:S.round+3,ty:'inflEnd',p:ix(p),add,l:'초월'});log(`${p.name}: 초월! ${xo.map(k=>`${KN[k]} +${add[k]}`).join(', ')} (3턴)`);fx('note',{p:ix(p),l:'🌟 초월! 추가 능력치 2배'});return true}
@@ -1454,8 +1460,11 @@ function passives(p){const b=[];if(S.phase!=='play')return b;
   p.hand.filter(x=>u.includes(x.u)).forEach(x=>{rmHand(p,x);toGrave(x)});const c=S.grave.find(x=>x.u===r);if(c){S.grave.splice(S.grave.indexOf(c),1);p.hand.push(c);log(`${p.name}: 시간의 신, 「${cname(c)}」 되살림`)}}})}
  if((p.stealth||0)>0)b.push({l:`은신: 1턴간 절대 방어 (남은 ${p.stealth}번)`,dis:!!p.hide,f:async()=>{if(!(p.stealth>0)||p.hide)return;p.stealth--;p.hide=true;addPend({seat:ix(p),at:S.round+1,ty:'hideEnd',p:ix(p)});log(`${p.name}: 은신! 다음 내 차례까지 절대 방어`);fx('note',{p:ix(p),l:'🌑 은신! 1턴간 절대 방어'})}});
  (p.forts||[]).forEach(f=>{const nm=cname(f.c);
-  b.push({l:`${nm}에 넣기 (${f.cards.length}/${f.cap})`,dis:f.cards.length>=f.cap||!p.hand.some(x=>!x.x),f:async()=>{const u=await pickCards(`${nm}에 넣을 카드`,p.hand.filter(x=>!x.x),1);if(!u||!u.length)return;const c=p.hand.find(x=>x.u===u[0]);if(!c||f.cards.length>=f.cap)return;rmHand(p,c);f.cards.push(c);log(`${p.name}: ${nm}에 「${cname(c)}」 보관`)}});
-  if(f.cards.length)b.push({l:`${nm}에서 꺼내기`,f:async()=>{const r=await choose(`${nm}에서 꺼낼 카드`,f.cards.map(x=>({l:cname(x),s:short(x),v:x.u})));if(r==null)return;const c=f.cards.find(x=>x.u===r);if(!c)return;f.cards.splice(f.cards.indexOf(c),1);p.hand.push(c);log(`${p.name}: ${nm}에서 「${cname(c)}」 꺼냄`)}})});
+  b.push({l:`${nm}에 넣기 (${f.cards.length}/${f.cap})`,dis:f.cards.length>=f.cap||!p.hand.some(x=>!x.x),f:async()=>{const pool=p.hand.filter(x=>!x.x),room=Math.min(f.cap-f.cards.length,pool.length);if(room<=0)return;
+   const u=await pickCards(`${nm}에 넣을 카드 (빈 칸 ${f.cap-f.cards.length})`,pool,room,{min:1});if(!u||!u.length)return;const put=[];
+   for(const x of u){const c=p.hand.find(y=>y.u===x&&!y.x);if(!c||f.cards.length>=f.cap)continue;rmHand(p,c);f.cards.push(c);put.push(`「${cname(c)}」`)}if(put.length)log(`${p.name}: ${nm}에 ${put.join(', ')} 보관 (${put.length}장)`)}});
+  if(f.cards.length)b.push({l:`${nm}에서 꺼내기 (${f.cards.length}장)`,f:async()=>{if(!f.cards.length)return;const u=await pickCards(`${nm}에서 꺼낼 카드`,f.cards.slice(),f.cards.length,{min:1});if(!u||!u.length)return;const got=[];
+   for(const x of u){const c=f.cards.find(y=>y.u===x);if(!c)continue;f.cards.splice(f.cards.indexOf(c),1);p.hand.push(c);got.push(`「${cname(c)}」`)}if(got.length)log(`${p.name}: ${nm}에서 ${got.join(', ')} 꺼냄 (${got.length}장)`)}})});
  if(p.job==='미지의 별'){if(p.starJ)b.push({l:`🌟 ${p.starJ.j}${kj(p.starJ.j,'으로')} 변하는 중 (${p.starJ.at}턴 내 차례에 전직)`,dis:true,f:async()=>{}});else [['atk','알데바란',2],['mag','리겔',2],['item','베텔게우스',3],['sp','라스알하게',2]].forEach(([t,j,n])=>b.push({l:`${j}${kj(j,'으로')} 전직 예약 (${TYPE[t]} ${Math.min(n,p.cnt[t])}/${n})`+(peace()?` · ${PEACE+1}턴부터`:''),dis:p.cnt[t]<n||jsealed(p)||peace(),f:async()=>{if(p.starJ||p.job!=='미지의 별'||jsealed(p)||peace())return;p.starJ={j,at:Math.max(S.round+1,PEACE+1)};log(`${p.name}: 형상 변환! ${p.starJ.at}턴 내 차례에 ${j}${kj(j,'으로')} 전직`);fx('note',{p:ix(p),l:`🌟 ${p.starJ.at}턴에 ${j}${kj(j,'으로')} 전직`})}}))}
  for(const j of Object.keys(QUEST)){const q=qGet(p),dn=q.done||{},us=q.used||{};if(p.job===j||!dn[j]||us[j])continue;const early=S.round<SJ_AT;
   b.push({l:!p.everJob?`${j} 퀘스트 완료 · 전직을 한 번 하면 전직 가능`:early?`${j} 퀘스트 완료 · ${SJ_AT}턴부터 전직 가능`:`${j}${kj(j,'으로')} 전직 (퀘스트 완료 · 행동 1 · 한 번만)`,dis:!p.everJob||early||jsealed(p)||S.acts<=0,f:async()=>{const qq=qOf(p);if(!p.everJob||S.round<SJ_AT||jsealed(p)||S.acts<=0||p.job===j||(qq.used&&qq.used[j]))return;S.acts--;(qq.used=qq.used||{})[j]=1;setJob(p,j,{h:'🌟 특수 전직!'})}})}
@@ -1967,6 +1976,8 @@ function logRows(lines){let last=null;return lines.map(t=>{const m=/^\[(\d+)턴\
 /* ---------- 패치노트 (메인 화면) ---------- */
 /* s: [제목, 항목들, 카드칩 여부]. 카드칩 항목은 [이름, 설명, 종류] */
 const NOTES=[
+ {v:'v8.4',d:'12월 21일',t:'마이너 패치 · 요새·보관함, 용암 루비, 혼돈 저주, 차지샷',sum:'요새·보관함 여러 장 넣고 빼기·안에 든 대응 카드 발동, 용암 루비 공격 +15, 혼돈 저주 상대 1명 행동 2, 차지샷 장당 +20, 임전무퇴 잠시 빠짐',s:[
+  ['🔧 바뀐 카드',[['요새·카드 보관함','아이템 · 여러 장을 한 번에 넣고 꺼낼 수 있어요. 안에 든 순간 이동·저주 무효화·수호천사·최후의 저항·부활·용암 루비도 발동해요','item'],['용암 루비','스킬 · 공격 +5 → +15','skill'],['고대의 저주 - 혼돈','저주 · 나를 포함한 모두 → 고른 상대 1명의 행동 수를 2로 고정','curse'],['차지샷','공격 · 버린 카드 1장마다 +15 → +20 (4장까지, 최대 100)','atk'],['임전무퇴','스킬 · 잠시 덱에서 빠졌어요','skill']],1]]},
  {v:'v8.3',d:'12월 20일',t:'자폭·갈망의 돌, 새 필드 배경, 임시 튜토리얼',sum:'자폭 2턴 뒤 발동·쓴 사람이 처치되면 무효, 갈망의 돌 체력 감소 삭제, 필드 배경 새 그림, 임시 튜토리얼',s:[
   ['🔧 바뀐 카드',[['자폭','특수 · 1턴 뒤 → 2턴 뒤 발동. 그 전에 자폭을 쓴 사람이 처치되면 바로 무효','sp'],['갈망의 돌','아이템 · 카드 2장 뽑기를 고르면 체력이 줄지 않아요 (전직 선택지는 그대로 체력 -15)','item']],1],
   ['🎨 화면',['필드 배경을 새로 그렸어요. 필드 카드에 직접 그린 그림을 빛나는 선으로 살리고, 필드마다 하늘·빛·안개를 더했어요','필드가 바뀌면 그림이 부드럽게 바뀌고, 게임 판(테이블) 색도 필드에 맞춰 바뀌어요','필드마다 움직이는 효과가 있어요 (마계 불티, 천계 금빛 가루, 별들의 세계 반짝임과 별똥별, 밤의 무덤 도깨비불, 낙원 꽃잎 등)']],
@@ -2122,7 +2133,7 @@ function botCardScore(p,c){if(c.k==='ult')return c.job==='발키리'?(foes(p).so
  const loss=selfLoss(p,c);if(loss>0&&p.hp-loss<=15)return 0;
  const fs=foes(p),low=p.hp<45;
  if(d.t==='job'){if(!canJob(p,d.job))return 12;const gain=jobPow(d.job)-jobPow(p.job);return p.job===p.base?85:gain>15?60:0}
- if(d.t==='curse')return d.fx==='c_chaos'?(baseActs(p)<=2?40:10):48;
+ if(d.t==='curse')return 48;
  if(d.t==='sp'){const m={turn2:72,absdef:low?60:8,unjob:Math.max(-1,...ujTargets(p).map(q=>ujGain(p,q)))>=40?58:0,tele:0,trapguard:22,multi:p.hand.filter(x=>x!==c&&isT(D(x),'mag')).length>=2?45:5,guard:0,revive:0,immune:(K3.some(k=>p.xa[k]<0)||p.cc||p.erode||p.bf)?50:6,wipe:30,super:80,boom:p.hp<35?55:0,grudge:40,nuke:66,laststand:0,fieldc:Math.max(...FIELDS.filter(f=>f!==S.field).map(f=>fdScore(p,f)))-fdScore(p,S.field)>=5?30:4,x2:p.hand.some(x=>x!==c&&(D(x).dmg||0)>=40)?46:0,sjob:90,crusade:0};return m[d.fx]??30}
  if(isAtk(d)){if(!fs.length&&!S.mons.length)return 0;const dm=d.modes?Math.max(...d.modes.map(x=>x.dmg||0)):(d.dmg||{ram:30,halve:60,oreo:20,bigbang:80,boom:40}[d.fx]||0);if(d.fx==='nuke')return 66;return 45+Math.min(100,dm)/2.5+(d.fx==='bind'||d.fx==='fb'?8:0)}
  if(d.t==='skill'||isT(d,'mag')){const m={weak:46,grave2:40,nofield:fdScore(p,S.field)!==0?28:6,soul:30,steal:46,freeze2:56,backflow:40,mcircle:34,ruby:p.hand.some(x=>x!==c&&isAtk(D(x))&&!why(p,x))?34:14,peek:8,trans:xsum(p)>=20?44:8,desp:xtra(p,'a')>=15?40:6,nobreak:p.hp>70?34:0,rroul:95,frenzy:30,invert:invV(p),jseal:foes(p).some(q=>q.job===q.base&&!jsealed(q))?34:20};return m[d.fx]??30}
