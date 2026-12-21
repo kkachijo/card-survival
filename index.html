@@ -613,7 +613,7 @@ def('사념의 손길','skill',{cost:{m:25},fx:'grave2',txt:'묘지에서 카드
 def('서리감옥','skill',{cost:{m:25},fx:'freeze2',txt:'상대 1명 2턴 빙결. 마력 25'});
 def('프로즌 브레이크','skill',{dmg:35,cost:{m:30},fx:'fb',txt:'35 데미지, 2턴 빙결. 마력 30'});
 def('오레오 폭탄','skill',{cost:{m:30},fx:'oreo',txt:'상대 1명에게 고정 데미지 20, 나도 고정 데미지 10. 마력 30'});
-def('용암 루비','skill',{cost:{m:20},fx:'ruby',txt:'공격 +15, 그리고 2턴간 주는 데미지 +5. 누가 나에게 서리감옥을 쓸 때 쓰면 대신 빙결을 막음 (상대 차례에도, 요새·보관함 안에 있어도). 마력 20'});
+def('용암 루비','skill',{cost:{m:20},fx:'ruby',txt:'공격 +15, 그리고 2턴간 주는 데미지 +5. 누가 나에게 서리감옥을 쓸 때 쓰면 대신 빙결을 막음 (상대 차례에도). 마력 20'});
 def('투시','skill',{cost:{m:20},fx:'peek',txt:'덱 맨 위 10장이나 묘지의 최근 10장을 나만 확인. 마력 20'});
 def('초월','skill',{cost:{m:25},fx:'trans',txt:'공격·방어·마력 중 2개를 골라 3턴간 그 추가 능력치 2배. 마력 25'});
 def('필사즉생','skill',{cost:{m:25},fx:'desp',txt:'3턴간 추가 공격 3배, 대신 방어 0. 마력 25'});
@@ -628,7 +628,7 @@ IT('검은 진주',{},{fx:'pearl',txt:'모든 상대 방어 -5, 마력 -10'});IT
 IT('푸른 불꽃',{a:10,m:10});IT('에너제틱 실드',{},{fx:'shield',txt:'받는 데미지를 35만큼 흡수 (여러 장 쓰면 합쳐짐)'});IT('영광의 트로피',{a:10,d:10,m:10,h:10});IT('철갑',{d:25},{req:'hpLow35',txt:'방어 +25. 체력이 35 이상이면 못 씀'});
 IT('메딕의 구급상자',{h:15});IT('재생물약',{},{fx:'regen',txt:'내 차례마다 체력 +5 (5번)'});IT('선풍기',{a:5,d:5,m:5});IT('완벽한 DNA 샘플',{a:25,d:25,m:25},{fx:'dna2',txt:'공격·방어·마력 +25, 주는 데미지 +5'});IT('마나 불꽃',{m:20});IT('구급상자',{h:10},{},2);
 IT('도깨비불',{a:10});IT('광폭화 물약',{a:35,d:-5,m:-5,h:-5});IT('마력 물약',{m:10});IT('가죽 갑옷',{d:10});IT('망령목',{a:15,d:10,h:5});IT('태극기',{},{fx:'flag',txt:'공격·방어·체력·마력에 합쳐서 15를 원하는 대로 나눠 받음'});
-IT('블랙 드래곤 알 후라이',{a:5});IT('잿가루',{a:5});IT('최초의 별',{h:5,m:5},{fx:'star',txt:'체력 +5, 마력 +5, 그리고 원하는 능력치 +5'});IT('고대신의 가호',{a:10,d:10,m:10,h:-10});IT('시간의 수레바퀴',{h:10});IT('사신의 낫',{a:15},{fx:'scythe',txt:'공격 +15. 사신의 부름이 걸려 있으면 대신 사신을 1턴 늦출 수 있음'});IT('선악과',{},{fx:'apple',nodeck:1,txt:'신성력 +3 (지금은 덱에서 빠짐)'});IT('술',{},{fx:'sul',nodeck:1,txt:'혼돈의 힘 +1 (지금은 덱에서 빠짐)'});IT('악의 파편',{a:5,d:5});IT('요새',{},{fx:'fort',cap:5,txt:'설치하면 카드를 5장까지 보관 (설치할 때 행동 1, 넣기·빼기는 여러 장 한 번에 · 행동 안 씀, 파괴 안 됨). 보관한 카드는 모두에게 공개. 안에 든 순간 이동·저주 무효화·수호천사·최후의 저항·부활·용암 루비도 발동'});IT('카드 보관함',{},{fx:'fort',cap:3,txt:'설치하면 카드를 3장까지 보관 (설치할 때 행동 1, 넣기·빼기는 여러 장 한 번에 · 행동 안 씀, 파괴 안 됨). 보관한 카드는 모두에게 공개. 안에 든 순간 이동·저주 무효화·수호천사·최후의 저항·부활·용암 루비도 발동'});IT('승전보',{},{fx:'victory',txt:'모든 상대 공격 -5'});IT('그림자 팔찌 (좌)',{d:10,m:10},{fx:'shadow',txt:'방어 +10, 마력 +10. 은신 1번 (내 차례에 쓰면 1턴간 절대 방어). 그림자 팔찌 (우)와 함께 차면 두 팔찌 능력치 2배'});IT('그림자 팔찌 (우)',{a:10,h:5},{fx:'shadow',txt:'공격 +10, 체력 +5. 은신 1번 (내 차례에 쓰면 1턴간 절대 방어). 그림자 팔찌 (좌)와 함께 차면 두 팔찌 능력치 2배'});IT('갈망의 돌',{},{fx:'desire',txt:'둘 중 하나: 카드 2장 뽑기, 또는 체력 -15 하고 3턴 뒤 원하는 전직 (특수 전직 제외)'});IT('파괴된 석판',{},{fx:'slab',txt:'필드에 따라: 천계·제국 마력 +5, 밤의 무덤·마계 공격 +5, 중립지대·지하도시 방어 +5, 낙원·별들의 세계 체력 +5'});
+IT('블랙 드래곤 알 후라이',{a:5});IT('잿가루',{a:5});IT('최초의 별',{h:5,m:5},{fx:'star',txt:'체력 +5, 마력 +5, 그리고 원하는 능력치 +5'});IT('고대신의 가호',{a:10,d:10,m:10,h:-10});IT('시간의 수레바퀴',{h:10});IT('사신의 낫',{a:15},{fx:'scythe',txt:'공격 +15. 사신의 부름이 걸려 있으면 대신 사신을 1턴 늦출 수 있음'});IT('선악과',{},{fx:'apple',nodeck:1,txt:'신성력 +3 (지금은 덱에서 빠짐)'});IT('술',{},{fx:'sul',nodeck:1,txt:'혼돈의 힘 +1 (지금은 덱에서 빠짐)'});IT('악의 파편',{a:5,d:5});IT('요새',{},{fx:'fort',cap:5,txt:'설치하면 카드를 5장까지 보관 (설치할 때 행동 1, 넣기·빼기는 여러 장 한 번에 · 행동 안 씀, 파괴 안 됨). 보관한 카드는 모두에게 공개. 안에 든 순간 이동·수호천사·최후의 저항·부활은 맞았을 때 그대로 발동'});IT('카드 보관함',{},{fx:'fort',cap:3,txt:'설치하면 카드를 3장까지 보관 (설치할 때 행동 1, 넣기·빼기는 여러 장 한 번에 · 행동 안 씀, 파괴 안 됨). 보관한 카드는 모두에게 공개. 안에 든 순간 이동·수호천사·최후의 저항·부활은 맞았을 때 그대로 발동'});IT('승전보',{},{fx:'victory',txt:'모든 상대 공격 -5'});IT('그림자 팔찌 (좌)',{d:10,m:10},{fx:'shadow',txt:'방어 +10, 마력 +10. 은신 1번 (내 차례에 쓰면 1턴간 절대 방어). 그림자 팔찌 (우)와 함께 차면 두 팔찌 능력치 2배'});IT('그림자 팔찌 (우)',{a:10,h:5},{fx:'shadow',txt:'공격 +10, 체력 +5. 은신 1번 (내 차례에 쓰면 1턴간 절대 방어). 그림자 팔찌 (좌)와 함께 차면 두 팔찌 능력치 2배'});IT('갈망의 돌',{},{fx:'desire',txt:'둘 중 하나: 카드 2장 뽑기, 또는 체력 -15 하고 3턴 뒤 원하는 전직 (특수 전직 제외)'});IT('파괴된 석판',{},{fx:'slab',txt:'필드에 따라: 천계·제국 마력 +5, 밤의 무덤·마계 공격 +5, 중립지대·지하도시 방어 +5, 낙원·별들의 세계 체력 +5'});
 IT('덫',{},{fx:'snare',txt:'설치해 두면 몬스터가 나올 때 자동으로 1번 발동: 그 몬스터의 등장 공격을 막고 몬스터에게 20 데미지. 발동하면 사라짐'});IT('상점',{},{fx:'shop',free:1,txt:'손패를 원하는 만큼(최대 6장) 버리고 그만큼 덱에서 뽑기 (행동 안 씀)'});
 IT('저주 강화',{},{fx:'curseUp',txt:'다음에 쓰는 저주 카드 1장의 효과가 2배'});IT('저주 무효화',{},{react:'curse',txt:'저주에 걸릴 때 쓰면 그 저주를 막음 (상대 차례에도). 저주 카드와 함께 묘지로'},2);
 IT('가시갑옷',{d:10},{fx:'thorn',txt:'방어 +10, 그리고 3턴간 받는 데미지 50% 감소 (방어로 막고 남은 데미지의 절반을 줄임, 고정 데미지는 그대로)'});IT('블랙 드래곤 아머',{d:10},{fx:'bda',txt:'방어 +10, 그리고 다음 공격 1번을 완전히 막음 (절대 방어 1번)'});
@@ -729,7 +729,7 @@ function valkGrave(){if(!S||!S.players)return;for(const q of S.players){if(q.dea
  if(q.soul>=3){q.soul=0;q.ein=(q.ein||0)+1;log(`🪽 ${q.name}: 영혼 3개로 에인헤랴르 소환! (에인헤랴르 ${q.ein}명)`);fx('note',{p:ix(q),l:`🪽 에인헤랴르 소환! (${q.ein}명)`})}else log(`${q.name}: 영혼의 인도자, 영혼 ${q.soul}/3`)}}
 function rmHand(p,c){const i=p.hand.indexOf(c);if(i>=0)p.hand.splice(i,1)}
 function hasN(p,n){return p.hand.find(c=>cname(c)===n)}
-/* 대응·자동 발동 카드는 손패에 없어도 요새·카드 보관함 안에 있으면 씀 (손패에 있는 것부터) */
+/* 맞았을 때 발동하는 카드(순간 이동·수호천사·최후의 저항·부활)는 손패에 없어도 요새·카드 보관함 안에 있으면 씀 (손패에 있는 것부터) */
 function fortOf(p,c){return(p.forts||[]).find(f=>f.cards.includes(c))||null}
 function hasR(p,n){const h=hasN(p,n);if(h)return h;for(const f of p.forts||[]){const c=f.cards.find(x=>cname(x)===n);if(c)return c}return null}
 function rmAny(p,c){const i=p.hand.indexOf(c);if(i>=0){p.hand.splice(i,1);return}const f=fortOf(p,c);if(f)f.cards.splice(f.cards.indexOf(c),1)}
@@ -874,11 +874,11 @@ function dmgTo(t,dmg,o={}){if(t.dead)return 0;qSync();const atk=o.kind!=='true';
 /* 대응 카드 묻기 */
 async function reactTo(src,t,d,label){if(t.dead||t.frozen>0||src===t)return'ok';
  const opts=[];const tele=hasR(t,'순간 이동');if(tele)opts.push({l:'순간 이동'+fromF(t,tele),s:'이 카드 효과를 무시',v:'tele'});
- const cn=d.curse?hasR(t,'저주 무효화'):null;if(cn)opts.push({l:'저주 무효화'+fromF(t,cn),s:'이 저주를 막음',v:'curseNo'});
+ const cn=d.curse?hasN(t,'저주 무효화'):null;if(cn)opts.push({l:'저주 무효화',s:'이 저주를 막음',v:'curseNo'});
  if(!opts.length)return'ok';opts.push({l:'그냥 받기',v:'ok'});
  const r=await choose(`${t.name}님, 대응할까요?`,opts,{noCancel:1,who:ix(t),def:opts.length-1,meta:{dmg:d.dmg||0,curse:!!d.curse,src:ix(src)},text:`${src.name}님이 「${label}」${kj(label,'으로')} ${t.name}님을 노려요.`+(MODE==='on'||S.botMode?'':' 다른 분은 잠깐 화면을 보지 마세요.')});
  if(r==='tele'){const fw=fromF(t,tele);rmAny(t,tele);toGrave(tele);log(`${t.name}: 순간 이동으로 ${label} 무시${fw}`);useFx(t,tele.k,null,src.name,'');return'tele'}
- if(r==='curseNo'){const fw=fromF(t,cn);rmAny(t,cn);toGrave(cn);log(`${t.name}: 저주 무효화로 「${label}」${kj(label,'을')} 막음${fw}`);useFx(t,cn.k,null,src.name,'');return'tele'}
+ if(r==='curseNo'){rmHand(t,cn);toGrave(cn);log(`${t.name}: 저주 무효화로 「${label}」${kj(label,'을')} 막음`);useFx(t,cn.k,null,src.name,'');return'tele'}
  return'ok'}
 async function strike(p,ref,base,d,o={}){/* ref: {p:idx}|{m:id} */
  if(ref.m!=null){const m=S.mons.find(x=>x.id===ref.m);if(!m)return;const dmg=o.fixed?base:base+gv(p,null,d);hitMon(m,dmg,p);return}
@@ -1262,8 +1262,8 @@ async function attackCard(p,c,d,multiMag){let dmg=d.dmg,cost=d.cost||{},label=d.
   case'halve':{const t=P(ref.p);if((await reactTo(p,t,{},label))==='tele')return true;hurt(t,t.hp-Math.ceil(t.hp/(2*X)),label,'skill',p);log(`${t.name} 체력 ${X>1?'4분의 1':'절반'} → ${t.hp}`);return true}
   case'steal':{const t=P(ref.p);if((await reactTo(p,t,{},label))==='tele')return true;const g=await pickRand(p,t.hand.filter(x=>!x.x),2*X,`${t.name}의 카드 고르기`);g.forEach(x=>{rmHand(t,x);p.hand.push(x)});log(`${t.name}의 카드 ${g.length}장을 가져옴`);return true}
   case'freeze2':{const t=P(ref.p);if((await reactTo(p,t,{},label))==='tele')return true;
-   const rb=hasR(t,'용암 루비');if(rb&&!t.dead&&t.frozen<=0&&capAvail(t,'m')>=20){const r=await choose(`${t.name}님, 용암 루비로 서리감옥을 녹일까요?`,[{l:'용암 루비 사용 (마력 20)'+fromF(t,rb),s:'빙결을 막음',v:1},{l:'그냥 받기',v:0}],{noCancel:1,who:ix(t)});
-    if(r){rmAny(t,rb);toGrave(rb);payStat(t,'m',20);log(`${t.name}: 용암 루비로 서리감옥을 녹임`);useFx(t,rb.k,null,p.name,'서리감옥 해제');return true}}
+   const rb=hasN(t,'용암 루비');if(rb&&!t.dead&&t.frozen<=0&&capAvail(t,'m')>=20){const r=await choose(`${t.name}님, 용암 루비로 서리감옥을 녹일까요?`,[{l:'용암 루비 사용 (마력 20)',s:'빙결을 막음',v:1},{l:'그냥 받기',v:0}],{noCancel:1,who:ix(t)});
+    if(r){rmHand(t,rb);toGrave(rb);payStat(t,'m',20);log(`${t.name}: 용암 루비로 서리감옥을 녹임`);useFx(t,rb.k,null,p.name,'서리감옥 해제');return true}}
    frz(t,2*X);return true}
   case'oreo':{if(ref.m!=null){hitMon(S.mons.find(m=>m.id===ref.m),20*X,p)}else{const t=P(ref.p);if((await reactTo(p,t,{},label))!=='tele')dmgTo(t,20*X,{src:p,fixed:1,kind:'skill',why:label})}dmgTo(p,10,{fixed:1,kind:'true',why:'오레오 폭탄 반동'});return true}
   case'fb':{const r=await strike(p,ref,dmg,d,{label});if(ref.p!=null&&hitOK(r)&&!P(ref.p).dead)frz(P(ref.p),2*X);return true}
@@ -1976,8 +1976,8 @@ function logRows(lines){let last=null;return lines.map(t=>{const m=/^\[(\d+)턴\
 /* ---------- 패치노트 (메인 화면) ---------- */
 /* s: [제목, 항목들, 카드칩 여부]. 카드칩 항목은 [이름, 설명, 종류] */
 const NOTES=[
- {v:'v8.4',d:'12월 21일',t:'마이너 패치 · 요새·보관함, 용암 루비, 혼돈 저주, 차지샷',sum:'요새·보관함 여러 장 넣고 빼기·안에 든 대응 카드 발동, 용암 루비 공격 +15, 혼돈 저주 상대 1명 행동 2, 차지샷 장당 +20, 임전무퇴 잠시 빠짐',s:[
-  ['🔧 바뀐 카드',[['요새·카드 보관함','아이템 · 여러 장을 한 번에 넣고 꺼낼 수 있어요. 안에 든 순간 이동·저주 무효화·수호천사·최후의 저항·부활·용암 루비도 발동해요','item'],['용암 루비','스킬 · 공격 +5 → +15','skill'],['고대의 저주 - 혼돈','저주 · 나를 포함한 모두 → 고른 상대 1명의 행동 수를 2로 고정','curse'],['차지샷','공격 · 버린 카드 1장마다 +15 → +20 (4장까지, 최대 100)','atk'],['임전무퇴','스킬 · 잠시 덱에서 빠졌어요','skill']],1]]},
+ {v:'v8.4',d:'12월 21일',t:'마이너 패치 · 요새·보관함, 용암 루비, 혼돈 저주, 차지샷',sum:'요새·보관함 여러 장 넣고 빼기·안에 든 순간 이동·수호천사 등 발동, 용암 루비 공격 +15, 혼돈 저주 상대 1명 행동 2, 차지샷 장당 +20, 임전무퇴 잠시 빠짐',s:[
+  ['🔧 바뀐 카드',[['요새·카드 보관함','아이템 · 여러 장을 한 번에 넣고 꺼낼 수 있어요. 안에 든 순간 이동·수호천사·최후의 저항·부활처럼 맞았을 때 발동하는 카드는 보관 중에도 발동해요','item'],['용암 루비','스킬 · 공격 +5 → +15','skill'],['고대의 저주 - 혼돈','저주 · 나를 포함한 모두 → 고른 상대 1명의 행동 수를 2로 고정','curse'],['차지샷','공격 · 버린 카드 1장마다 +15 → +20 (4장까지, 최대 100)','atk'],['임전무퇴','스킬 · 잠시 덱에서 빠졌어요','skill']],1]]},
  {v:'v8.3',d:'12월 20일',t:'자폭·갈망의 돌, 새 필드 배경, 임시 튜토리얼',sum:'자폭 2턴 뒤 발동·쓴 사람이 처치되면 무효, 갈망의 돌 체력 감소 삭제, 필드 배경 새 그림, 임시 튜토리얼',s:[
   ['🔧 바뀐 카드',[['자폭','특수 · 1턴 뒤 → 2턴 뒤 발동. 그 전에 자폭을 쓴 사람이 처치되면 바로 무효','sp'],['갈망의 돌','아이템 · 카드 2장 뽑기를 고르면 체력이 줄지 않아요 (전직 선택지는 그대로 체력 -15)','item']],1],
   ['🎨 화면',['필드 배경을 새로 그렸어요. 필드 카드에 직접 그린 그림을 빛나는 선으로 살리고, 필드마다 하늘·빛·안개를 더했어요','필드가 바뀌면 그림이 부드럽게 바뀌고, 게임 판(테이블) 색도 필드에 맞춰 바뀌어요','필드마다 움직이는 효과가 있어요 (마계 불티, 천계 금빛 가루, 별들의 세계 반짝임과 별똥별, 밤의 무덤 도깨비불, 낙원 꽃잎 등)']],
