@@ -771,7 +771,7 @@ IT('가시갑옷',{d:10},{fx:'thorn',txt:'방어 +10, 그리고 3턴간 받는 �
 IT('에프킬라',{},{fx:'fkill',nodeck:1,txt:'써 두면 그 뒤로 모기 함정에 물리지 않음 (지금은 덱에서 빠짐)'});IT('남극의 핵',{},{fx:'core',txt:'3턴간 공격·방어·마력 +10'});IT('사막모래',{},{fx:'sand',txt:'상대 1명의 공격·방어·마력 -5'});IT('마나 수갑',{m:10});
 IT('보급품',{},{fx:'draw3',txt:'카드 3장 뽑기'});IT('카드 +2',{},{fx:'draw2',txt:'카드 2장 뽑기'});IT('피버타임',{},{fx:'draw5',txt:'카드 5장 뽑기'});IT('무지개 달걀',{a:5,d:5,m:5,h:5});
 IT('무한한 공격 생산기',{h:-10},{fx:'gen',txt:'체력 -10, 내 차례마다 공격 +5 (죽거나 싱크홀을 만날 때까지)'});IT('마르지 않는 샘',{m:40,d:10},{req:'hpHigh35',txt:'마력 +40, 방어 +10. 체력이 35 이하면 못 씀'});
-IT('산삼',{h:20},{req:'am100',txt:'체력 +20. 공격+마력이 100 이하면 못 씀'});IT('수상한 물약',{},{fx:'potion',txt:'50% 확률로 랜덤 능력치 +5, 50% 확률로 랜덤 능력치 -5'});
+IT('산삼',{h:20},{req:'am100',txt:'체력 +20. 공격+마력 합이 100 이하면 못 씀'});IT('수상한 물약',{},{fx:'potion',txt:'50% 확률로 랜덤 능력치 +5, 50% 확률로 랜덤 능력치 -5'});
 const STV=n=>[0,5,10,10,15,15,20][Math.min(n,6)];
 [['망령검',['a','m']],['마나석',['m']],['도약의 신발',['a','h']],['티타늄 합금 강화 플레이트',['d']],['의지의 왕관',['a','d','m']],['타락의 반지',['a','d']]].forEach(([n,ks])=>def(n,'item',{s:{},stack:ks,txt:ks.map(k=>KN[k]).join('·')+' +5. 중첩템: 함께 장착한 중첩템이 2·4·6개가 되면 수치가 각각 10·15·20으로 올라감'}));
 /* 무기류 아이템 (v9: 무기 카테고리를 없애고 아이템으로 옮김. 능력치·직업 보너스·총기류는 그대로) */
@@ -1364,7 +1364,7 @@ function why(p,c){const d=D(c);if(S.phase!=='play')return'지금은 쓸 수 없�
  const others=p.hand.filter(x=>x!==c);
  if(d.dA&&others.filter(x=>D(x).t==='atk').length<d.dA)return`공격 카드 ${d.dA}장이 더 필요해요`;
  if(d.dM&&others.filter(x=>isT(D(x),'mag')).length<d.dM)return`마법 카드 ${d.dM}장이 더 필요해요`;
- if(d.req==='hpLow35'&&p.hp>=35)return'체력 35 이상이면 못 써요';if(d.req==='hpHigh35'&&p.hp<=35)return'체력 35 이하면 못 써요';if(d.req==='hpHigh30'&&p.hp<=30)return'체력 30 이하면 못 써요';if(d.req==='am100'&&avail(p,'a')+avail(p,'m')<=100)return'공격+마력이 100 이하면 못 써요';
+ if(d.req==='hpLow35'&&p.hp>=35)return'체력 35 이상이면 못 써요';if(d.req==='hpHigh35'&&p.hp<=35)return'체력 35 이하면 못 써요';if(d.req==='hpHigh30'&&p.hp<=30)return'체력 30 이하면 못 써요';if(d.req==='am100'&&fullS(p,'a')+fullS(p,'m')<=100)return'공격+마력 합이 100 이하면 못 써요';
  if(d.fx==='grudge'&&!S.players.some(q=>q.dead&&q.lastHand&&q.lastHand.length))return'가져올 죽은 사람의 카드가 없어요';
  if(d.fx==='unjob'&&!ujTargets(p).length)return jsealed(p)&&ujPrev(p)!=null?'전직 봉인에 걸려서 지금은 전직할 수 없어요':'되돌릴 전직이 있는 사람이 없어요';
  if(d.fx==='rroul'&&!S.pend.some(e=>e.ty==='nuke'&&e.t===ix(p)))return'나에게 걸린 뉴클리어가 없을 때는 못 써요';
